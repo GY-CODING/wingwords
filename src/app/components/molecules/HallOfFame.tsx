@@ -18,6 +18,7 @@ import { useAppSelector } from '@/store/hooks';
 import { BookHelpers } from '@/domain/HardcoverBook';
 import { HallOfFameEmpty } from './halloffame/HallOfFameEmpty';
 import { HallOfFameQuoteInput } from './halloffame/HallOfFameQuoteInput';
+import { logger } from '@/utils/logger';
 
 const MotionBox = motion(Box);
 
@@ -79,12 +80,10 @@ export default function HallOfFame({ userId }: { userId: string }) {
 
   const handleUpdate = async () => {
     try {
-      const formData = new FormData();
-      formData.append('quote', editedQuote);
-      await handleUpdateHallOfFame(formData);
+      await handleUpdateHallOfFame(editedQuote);
       setIsEditing(false);
     } catch (error) {
-      console.error('Failed to update quote:', error);
+      logger.error('Hall of Fame quote could not be updated', {}, error);
     }
   };
 

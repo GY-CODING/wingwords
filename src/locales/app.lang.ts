@@ -389,11 +389,28 @@ const appMessages = defineMessages({
   // ── Book detail page ──────────────────────────────────────────────────────
   bookDetailHallOfFameAdd: {
     id: 'book.detail.hallOfFame.add',
-    defaultMessage: 'Hall of Fame',
+    defaultMessage: 'Add to Hall of Fame',
   },
   bookDetailHallOfFameIn: {
     id: 'book.detail.hallOfFame.in',
-    defaultMessage: 'In Hall of Fame',
+    defaultMessage: 'In your Hall of Fame',
+  },
+  bookDetailHallOfFameRemove: {
+    id: 'book.detail.hallOfFame.remove',
+    defaultMessage: 'Remove',
+  },
+  bookDetailHallOfFameRemoveAria: {
+    id: 'book.detail.hallOfFame.remove.aria',
+    defaultMessage: 'Remove from Hall of Fame',
+  },
+  bookDetailHallOfFameFull: {
+    id: 'book.detail.hallOfFame.full',
+    defaultMessage: 'Hall of Fame is full',
+  },
+  bookDetailHallOfFameFullHint: {
+    id: 'book.detail.hallOfFame.full.hint',
+    defaultMessage:
+      'You can have up to {max} books. Remove one to add this one.',
   },
   bookDetailPages: {
     id: 'book.detail.pages',
@@ -1403,10 +1420,6 @@ const appMessages = defineMessages({
     id: 'lists.tab.empty',
     defaultMessage: 'No lists yet. Create your first one!',
   },
-  listsTabEmptyOther: {
-    id: 'lists.tab.empty.other',
-    defaultMessage: 'No lists yet.',
-  },
   listsTabNewList: {
     id: 'lists.tab.new-list',
     defaultMessage: 'New list',
@@ -1414,6 +1427,10 @@ const appMessages = defineMessages({
   listsTabCreate: {
     id: 'lists.tab.create',
     defaultMessage: 'Create list',
+  },
+  listsTabDragToReorder: {
+    id: 'lists.tab.drag-to-reorder',
+    defaultMessage: 'Drag to reorder',
   },
 
   // ListCard
@@ -1450,6 +1467,32 @@ const appMessages = defineMessages({
   listsModalCreating: {
     id: 'lists.modal.creating',
     defaultMessage: 'Creating…',
+  },
+  listsModalVisibilityLabel: {
+    id: 'lists.modal.visibility.label',
+    defaultMessage: 'Public list',
+  },
+
+  // List visibility
+  listsVisibilityPublic: {
+    id: 'lists.visibility.public',
+    defaultMessage: 'Public',
+  },
+  listsVisibilityPrivate: {
+    id: 'lists.visibility.private',
+    defaultMessage: 'Private',
+  },
+  listsVisibilityPublicHint: {
+    id: 'lists.visibility.public.hint',
+    defaultMessage: 'Your friends can see it on your profile',
+  },
+  listsVisibilityPrivateHint: {
+    id: 'lists.visibility.private.hint',
+    defaultMessage: 'Only you can see it',
+  },
+  listsVisibilityToggle: {
+    id: 'lists.visibility.toggle',
+    defaultMessage: 'Change list visibility',
   },
 
   // List detail page — status badges

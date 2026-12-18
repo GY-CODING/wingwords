@@ -5,6 +5,8 @@ import { HallOfFameSkeleton } from '../../../components/molecules/HallOfFameSkel
 import StatsSkeleton from '../../../components/molecules/StatsSkeleton';
 import { UserProfileBook } from '@/domain/user.model';
 import { UUID } from 'crypto';
+import { BookList } from '@/domain/list.model';
+import { PROFILE_TABS } from '../../utils/profileTabs';
 
 const Stats = React.lazy(() => import('../../../components/organisms/Stats'));
 const HallOfFame = React.lazy(
@@ -25,6 +27,7 @@ interface ProfileTabContentProps {
   books: UserProfileBook[];
   booksLoading: boolean;
   isOwnProfile?: boolean;
+  visitorLists?: BookList[];
   children?: React.ReactNode;
 }
 
@@ -34,23 +37,28 @@ export function ProfileTabContent({
   books,
   booksLoading,
   isOwnProfile = false,
+  visitorLists,
   children,
 }: ProfileTabContentProps) {
-  if (tab === 0 && children) {
+  if (tab === PROFILE_TABS.LIBRARY && children) {
     return <>{children}</>;
   }
 
-  if (tab === 1) {
+  if (tab === PROFILE_TABS.LISTS) {
     return (
       <Box sx={{ mt: 4 }}>
         <Suspense fallback={<CircularProgress />}>
-          <ListsTab isOwnProfile={isOwnProfile} />
+          <ListsTab
+            isOwnProfile={isOwnProfile}
+            userId={userId}
+            visitorLists={visitorLists}
+          />
         </Suspense>
       </Box>
     );
   }
 
-  if (tab === 2) {
+  if (tab === PROFILE_TABS.HALL_OF_FAME) {
     return (
       <Box
         sx={{
@@ -67,7 +75,7 @@ export function ProfileTabContent({
     );
   }
 
-  if (tab === 3) {
+  if (tab === PROFILE_TABS.STATS) {
     if (booksLoading) {
       return (
         <Box
@@ -99,7 +107,7 @@ export function ProfileTabContent({
     );
   }
 
-  if (tab === 4) {
+  if (tab === PROFILE_TABS.ACTIVITY) {
     return (
       <Box
         sx={{

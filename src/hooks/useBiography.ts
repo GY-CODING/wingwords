@@ -1,8 +1,10 @@
-import updateBiography from '@/app/actions/book/updateBiography';
+import { updateBiography } from '@/app/actions/gy-books/profile';
 import { User } from '@/domain/user.model';
 import { useState } from 'react';
 import { mutate } from 'swr';
-import { SWR_KEYS } from '@/lib/swrKeys';
+import { API_ROUTES } from '@/lib/apiRoutes';
+import { useCacheSync } from '@/hooks/cache/useCacheSync';
+import { logger } from '@/utils/logger';
 
 /**
  * Hook para manejar la actualización de biografía con optimistic updates.
@@ -30,6 +32,7 @@ export function useBiography(): UseBiographyProps {
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdated, setIsUpdated] = useState(false);
   const [isError, setIsError] = useState(false);
+  const cacheSync = useCacheSync();
 
   /**
    * Actualiza la biografía con optimistic update.
@@ -52,7 +55,7 @@ export function useBiography(): UseBiographyProps {
 
       // Después del éxito, actualizar el cache
       await mutate(
-        SWR_KEYS.user,
+        API_ROUTES.me,
         (currentUser: User | undefined) => {
           if (!currentUser) return currentUser;
           return {
@@ -65,10 +68,11 @@ export function useBiography(): UseBiographyProps {
         }
       );
 
+      await cacheSync.ownProfileChanged();
       setIsUpdated(true);
       setIsError(false);
     } catch (error) {
-      console.error('[useBiography] Error updating biography:', error);
+      logger.error('Biography could not be updated', {}, error);
       setIsError(true);
       setIsUpdated(false);
     } finally {

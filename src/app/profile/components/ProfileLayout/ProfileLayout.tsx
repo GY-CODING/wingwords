@@ -1,8 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import { Box, Container } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useProfile } from '@/hooks/useProfile';
 import { BooksTab } from '../BooksTab/BooksTab';
 import { CompactBooksFilter } from '../BooksFilter/CompactBooksFilter';
 import { ProfileHeader } from '../ProfileHeader/ProfileHeader';
@@ -16,6 +17,12 @@ import type {
   ViewType,
 } from '../../utils/profileTypes';
 import type { UserProfileBook } from '@/domain/user.model';
+import type { BookList } from '@/domain/list.model';
+import {
+  PROFILE_TABS,
+  profileTabHref,
+  resolveProfileTab,
+} from '../../utils/profileTabs';
 
 export interface ProfileEditProps {
   friendsCount: number;
@@ -36,6 +43,8 @@ export interface ProfileVisitorProps {
   isRemovingFriend: boolean;
   onAddFriend: () => void;
   onRemoveFriend: () => void;
+  /** Public lists of the visited profile. */
+  lists: BookList[];
 }
 
 interface ProfileLayoutProps {
@@ -74,9 +83,20 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
   visitorProps,
 }) => {
   const isOwnProfile = !!editProps;
-  const hallOfFameCount = books.filter(
-    (b) => (b.userData as any)?.hallOfFame
-  ).length;
+  const visitorLists = visitorProps?.lists ?? [];
+  const showListsTab = isOwnProfile || visitorLists.length > 0;
+  const activeTab = resolveProfileTab(tab, showListsTab);
+  const router = useRouter();
+
+  // A link to the Lists tab of a profile without public lists lands on the next tab.
+  useEffect(() => {
+    if (activeTab === tab) return;
+    router.replace(profileTabHref(basePath, activeTab));
+    onTabChange(activeTab);
+  }, [activeTab, tab, basePath, router, onTabChange]);
+  // Hall of Fame lives in the profile, not in each book.
+  const { profile } = useProfile(user.id as string);
+  const hallOfFameCount = profile?.hallOfFame?.books.length ?? 0;
 
   return (
     <Container
@@ -139,14 +159,14 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
           }}
         >
           <ProfileNavigation
-            activeTab={tab}
+            activeTab={activeTab}
             onTabChange={onTabChange}
             booksCount={books.length}
             hallOfFameCount={hallOfFameCount}
             basePath={basePath}
-            isOwnProfile={isOwnProfile}
+            showListsTab={showListsTab}
           >
-            {tab === 0 && (
+            {activeTab === PROFILE_TABS.LIBRARY && (
               <CompactBooksFilter
                 statusOptions={filterOptions.statusOptions}
                 statusFilter={filters.status}
@@ -181,11 +201,12 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
             }}
           >
             <ProfileTabContent
-              tab={tab}
+              tab={activeTab}
               userId={user.id as string}
               books={books}
               booksLoading={booksLoading}
               isOwnProfile={isOwnProfile}
+              visitorLists={visitorLists}
             >
               <BooksTab
                 books={books}

@@ -1,68 +1,55 @@
-import { useState, useEffect } from 'react';
-import { useDebounce } from '@/hooks/useDebounce';
-import { Friend, User } from '@/domain/friend.model';
-import queryUsers from '@/app/actions/accounts/user/fetchUsers';
-import addFriend from '@/app/actions/accounts/user/friend/addFriend';
 import { Profile } from '@gycoding/nebula';
+import { useMemo, useState } from 'react';
+import useSWR from 'swr';
+import { sendFriendRequest } from '@/app/actions/gy-books/friends';
+import { Friend, User } from '@/domain/friend.model';
+import { useDebounce } from '@/hooks/useDebounce';
+import { API_ROUTES } from '@/lib/apiRoutes';
+import { fetchJson } from '@/lib/http/fetchJson';
+import { toCommunityUser } from '@/mapper/profile.mapper';
 
-function profileToUser(profile: Profile, friendIdSet: Set<string>): User {
-  return {
-    id: profile.id as User['id'],
-    username: profile.username,
-    phoneNumber: profile.phoneNumber,
-    picture: profile.picture,
-    biography: profile.biography,
-    isFriend: friendIdSet.has(profile.id as string),
-  };
-}
+const SEARCH_DEBOUNCE_MS = 250;
+const EMPTY_USERS: User[] = [];
 
 export function useUserSearch(currentUserId?: string, friends: Friend[] = []) {
   const [search, setSearch] = useState('');
-  const [users, setUsers] = useState<User[]>([]);
   const [isAddingFriend, setIsAddingFriend] = useState(false);
   const [successMessage, setSuccessMessage] = useState(false);
   const [errorMessage, setErrorMessage] = useState(false);
-  const debouncedSearch = useDebounce(search, 250);
+  /** Requests sent in this session, shown as friends right away. */
+  const [requestedIds, setRequestedIds] = useState<Set<string>>(new Set());
+  const query = useDebounce(search, SEARCH_DEBOUNCE_MS).trim();
 
-  // Stable set of friend IDs to avoid infinite re-renders from array reference changes
-  const friendIds = friends.map((f) => f.id).join(',');
+  const { data: results } = useSWR<Profile[]>(
+    query ? API_ROUTES.profiles(query) : null,
+    fetchJson,
+    {
+      revalidateOnFocus: false,
+      keepPreviousData: true,
+      dedupingInterval: 30_000,
+    }
+  );
 
-  useEffect(() => {
-    const friendIdSet = new Set(friendIds.split(',').filter(Boolean));
-    const fetchUsers = async () => {
-      if (debouncedSearch) {
-        const formData = new FormData();
-        formData.append('username', debouncedSearch);
-        const result = await queryUsers(formData);
-        setUsers(
-          result
-            .map((p) => profileToUser(p, friendIdSet))
-            .filter((u) => !currentUserId || u.id !== currentUserId)
-        );
-      } else {
-        setUsers([]);
-      }
-    };
-
-    fetchUsers();
-  }, [debouncedSearch, currentUserId, friendIds]);
+  const users = useMemo(() => {
+    if (!query || !results) return EMPTY_USERS;
+    const friendIds = new Set<string>(friends.map((friend) => friend.id));
+    return results
+      .filter((profile) => profile.id !== currentUserId)
+      .map(toCommunityUser)
+      .map((user) => ({
+        ...user,
+        isFriend:
+          user.isFriend || friendIds.has(user.id) || requestedIds.has(user.id),
+      }));
+  }, [query, results, friends, currentUserId, requestedIds]);
 
   const handleAddFriend = async (userId: string) => {
+    setIsAddingFriend(true);
     try {
-      setIsAddingFriend(true);
-      const formData = new FormData();
-      formData.append('userId', userId);
-      await addFriend(formData);
+      await sendFriendRequest(userId);
+      setRequestedIds((current) => new Set(current).add(userId));
       setSuccessMessage(true);
-
-      // Actualizar la lista para marcar al usuario como amigo
-      setUsers((prev) =>
-        prev.map((user) =>
-          user.id === userId ? { ...user, isFriend: true } : user
-        )
-      );
-    } catch (error) {
-      console.error('Error adding friend:', error);
+    } catch {
       setErrorMessage(true);
     } finally {
       setIsAddingFriend(false);

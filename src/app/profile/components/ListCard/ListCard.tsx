@@ -7,7 +7,10 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { lora } from '@/utils/fonts/fonts';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
-import { BookList } from '@/domain/list.model';
+import { BookList, EListVisibility } from '@/domain/list.model';
+import { sortBooksByOrder } from '@/mapper/list.mapper';
+import { ListVisibilityBadge } from '@/app/components/atoms/ListVisibilityBadge';
+import { DonutChart } from '@/app/components/atoms/DonutChart';
 import { useHardcoverBatch } from '@/hooks/books/useHardcoverBatch';
 import useLibrary from '@/hooks/books/useLibrary';
 import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
@@ -19,65 +22,30 @@ const MotionBox = motion(Box);
 
 interface ListCardProps {
   list: BookList;
+  href: string;
+  /** Owner only: renders the visibility badge as a toggle. */
+  onVisibilityChange?: (list: BookList, visibility: EListVisibility) => void;
 }
 
 const MAX_COVERS = 4;
+const CARD_MIN_HEIGHT = 200;
 // Fan rotation angles (deg) and bottom-center pivot for each card position
 const FAN_ANGLES = [-30, -10, 9, 28];
 
-// ─── Donut chart ──────────────────────────────────────────────────────────────
-
-const DonutChart: React.FC<{ percent: number; size?: number }> = ({
-  percent,
-  size = 48,
-}) => {
-  const sw = 5;
-  const r = (size - sw * 2) / 2;
-  const circ = 2 * Math.PI * r;
-  const dash = (Math.min(percent, 100) / 100) * circ;
-  const cx = size / 2;
-  const cy = size / 2;
-
-  return (
-    <svg width={size} height={size} style={{ display: 'block', flexShrink: 0 }}>
-      <circle
-        cx={cx}
-        cy={cy}
-        r={r}
-        fill="none"
-        stroke="rgba(255,255,255,0.08)"
-        strokeWidth={sw}
-      />
-      <circle
-        cx={cx}
-        cy={cy}
-        r={r}
-        fill="none"
-        stroke="#a855f7"
-        strokeWidth={sw}
-        strokeDasharray={`${dash} ${circ}`}
-        strokeLinecap="round"
-        transform={`rotate(-90 ${cx} ${cy})`}
-        style={{ transition: 'stroke-dasharray 0.6s ease' }}
-      />
-    </svg>
-  );
-};
-
 // ─── ListCard ─────────────────────────────────────────────────────────────────
 
-export const ListCard: React.FC<ListCardProps> = ({ list }) => {
+export const ListCard: React.FC<ListCardProps> = ({
+  list,
+  href,
+  onVisibilityChange,
+}) => {
   const router = useRouter();
   const { user } = useGyCodingUser();
   const { t } = useTranslation();
 
   // Covers for the fan
   const previewBooks = useMemo(
-    () =>
-      list.books
-        .slice()
-        .sort((a, b) => a.order - b.order)
-        .slice(0, MAX_COVERS),
+    () => sortBooksByOrder(list.books).slice(0, MAX_COVERS),
     [list.books]
   );
   const previewIds = useMemo(
@@ -131,6 +99,13 @@ export const ListCard: React.FC<ListCardProps> = ({ list }) => {
     };
   }, [userMergedBooks, list.books]);
 
+  const visibilityBadge = onVisibilityChange && (
+    <ListVisibilityBadge
+      visibility={list.visibility}
+      onToggle={(next) => onVisibilityChange(list, next)}
+    />
+  );
+
   const COVER_H = 190;
   const COVER_W = Math.round(COVER_H * (2 / 3));
 
@@ -166,7 +141,7 @@ export const ListCard: React.FC<ListCardProps> = ({ list }) => {
         whileHover={{ y: -1 }}
         whileTap={{ scale: 0.99 }}
         transition={{ duration: 0.18 }}
-        onClick={() => router.push(`/lists/${list.id}`)}
+        onClick={() => router.push(href)}
         sx={{
           ...sharedCardSx,
           display: { xs: 'flex', sm: 'none' },
@@ -195,7 +170,7 @@ export const ListCard: React.FC<ListCardProps> = ({ list }) => {
               lineHeight: 1.3,
               overflow: 'hidden',
               display: '-webkit-box',
-              WebkitLineClamp: 1,
+              WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
             }}
           >
@@ -217,6 +192,7 @@ export const ListCard: React.FC<ListCardProps> = ({ list }) => {
               {list.description}
             </Typography>
           )}
+          {visibilityBadge && <Box sx={{ mt: 0.5 }}>{visibilityBadge}</Box>}
         </Box>
 
         {/* Right: chip + donut */}
@@ -234,7 +210,7 @@ export const ListCard: React.FC<ListCardProps> = ({ list }) => {
             size="small"
             sx={{ ...chipSx, fontSize: 10, height: 18, px: 0.5 }}
           />
-          <DonutChart percent={readPercent} size={32} />
+          <DonutChart percent={readPercent} size={32} strokeWidth={5} />
           <Typography
             sx={{
               fontFamily: lora.style.fontFamily,
@@ -253,14 +229,14 @@ export const ListCard: React.FC<ListCardProps> = ({ list }) => {
         whileHover={{ y: -2 }}
         whileTap={{ scale: 0.99 }}
         transition={{ duration: 0.18 }}
-        onClick={() => router.push(`/lists/${list.id}`)}
+        onClick={() => router.push(href)}
         sx={{
           ...sharedCardSx,
           display: { xs: 'none', sm: 'flex' },
           flexDirection: 'row',
-          height: 200,
-          minHeight: 200,
-          maxHeight: 200,
+          // Grows with long names instead of clipping them; cards in a row share height.
+          height: '100%',
+          minHeight: CARD_MIN_HEIGHT,
         }}
       >
         {/* Left: info */}
@@ -274,7 +250,7 @@ export const ListCard: React.FC<ListCardProps> = ({ list }) => {
             flexShrink: 0,
             width: '42%',
             minWidth: 0,
-            overflow: 'hidden',
+            '& > *': { flexShrink: 0 },
           }}
         >
           <Tooltip title={list.name} placement="top" arrow>
@@ -312,20 +288,30 @@ export const ListCard: React.FC<ListCardProps> = ({ list }) => {
             </Typography>
           )}
 
-          <Chip
-            label={
-              list.books.length === 1
-                ? t('lists.card.books', { count: list.books.length })
-                : t('lists.card.books.plural', { count: list.books.length })
-            }
-            size="small"
-            sx={chipSx}
-          />
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.75,
+              flexWrap: 'wrap',
+            }}
+          >
+            <Chip
+              label={
+                list.books.length === 1
+                  ? t('lists.card.books', { count: list.books.length })
+                  : t('lists.card.books.plural', { count: list.books.length })
+              }
+              size="small"
+              sx={chipSx}
+            />
+            {visibilityBadge}
+          </Box>
 
           <Box
             sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mt: 0.5 }}
           >
-            <DonutChart percent={readPercent} size={44} />
+            <DonutChart percent={readPercent} size={44} strokeWidth={5} />
             <Box>
               <Typography
                 sx={{

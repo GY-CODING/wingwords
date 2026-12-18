@@ -55,6 +55,27 @@ const librarySlice = createSlice({
     invalidateLibrary(state) {
       state.cachedAt = null;
     },
+    /** Saves one book of the loaded library (added or updated) without refetching it. */
+    upsertLibraryBook(
+      state,
+      action: PayloadAction<{ userId: string; book: HardcoverBook }>
+    ) {
+      const { userId, book } = action.payload;
+      if (state.userId !== userId) return;
+      const index = state.books.findIndex(
+        (b) => String(b.id) === String(book.id)
+      );
+      if (index === -1) state.books.unshift(book);
+      else state.books[index] = { ...state.books[index], ...book };
+    },
+    removeLibraryBook(
+      state,
+      action: PayloadAction<{ userId: string; bookId: string }>
+    ) {
+      const { userId, bookId } = action.payload;
+      if (state.userId !== userId) return;
+      state.books = state.books.filter((b) => String(b.id) !== bookId);
+    },
   },
 });
 
@@ -64,6 +85,8 @@ export const {
   setLibraryError,
   clearLibrary,
   invalidateLibrary,
+  upsertLibraryBook,
+  removeLibraryBook,
 } = librarySlice.actions;
 
 /** Selector que comprueba si el cache sigue siendo válido */

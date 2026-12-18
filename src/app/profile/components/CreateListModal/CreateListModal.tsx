@@ -7,7 +7,9 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   IconButton,
+  Switch,
   TextField,
   Typography,
 } from '@mui/material';
@@ -15,12 +17,17 @@ import CloseIcon from '@mui/icons-material/Close';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/hooks/useTranslation';
+import {
+  CreateBookListPayload,
+  DEFAULT_LIST_VISIBILITY,
+  EListVisibility,
+} from '@/domain/list.model';
 
 interface CreateListModalProps {
   open: boolean;
   isSubmitting: boolean;
   onClose: () => void;
-  onSubmit: (payload: { name: string; description?: string }) => void;
+  onSubmit: (payload: CreateBookListPayload) => void;
 }
 
 export const CreateListModal: React.FC<CreateListModalProps> = ({
@@ -31,7 +38,15 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [visibility, setVisibility] = useState(DEFAULT_LIST_VISIBILITY);
   const { t } = useTranslation();
+  const isPublic = visibility === EListVisibility.PUBLIC;
+
+  const resetForm = () => {
+    setName('');
+    setDescription('');
+    setVisibility(DEFAULT_LIST_VISIBILITY);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,14 +54,13 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
     onSubmit({
       name: name.trim(),
       description: description.trim() || undefined,
+      visibility,
     });
-    setName('');
-    setDescription('');
+    resetForm();
   };
 
   const handleClose = () => {
-    setName('');
-    setDescription('');
+    resetForm();
     onClose();
   };
 
@@ -135,6 +149,53 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
             rows={3}
             inputProps={{ maxLength: 500 }}
             sx={inputSx}
+          />
+          <FormControlLabel
+            control={
+              <Switch
+                checked={isPublic}
+                onChange={(e) =>
+                  setVisibility(
+                    e.target.checked
+                      ? EListVisibility.PUBLIC
+                      : EListVisibility.PRIVATE
+                  )
+                }
+                sx={{
+                  '& .MuiSwitch-switchBase.Mui-checked': { color: '#a855f7' },
+                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                    backgroundColor: '#9333ea',
+                  },
+                }}
+              />
+            }
+            label={
+              <Box>
+                <Typography
+                  sx={{
+                    fontFamily: lora.style.fontFamily,
+                    fontSize: 14,
+                    color: '#fff',
+                  }}
+                >
+                  {t('lists.modal.visibility.label')}
+                </Typography>
+                <Typography
+                  sx={{
+                    fontFamily: lora.style.fontFamily,
+                    fontSize: 12,
+                    color: 'rgba(255,255,255,0.45)',
+                  }}
+                >
+                  {t(
+                    isPublic
+                      ? 'lists.visibility.public.hint'
+                      : 'lists.visibility.private.hint'
+                  )}
+                </Typography>
+              </Box>
+            }
+            sx={{ mx: 0, gap: 1, alignItems: 'center' }}
           />
           <Button
             type="submit"

@@ -1,22 +1,9 @@
-import fetchHallOfFame from '@/app/actions/book/halloffame/fetchHallOfFame';
-import { SWR_KEYS } from '@/lib/swrKeys';
-import useSWR from 'swr';
+import { useProfile } from './useProfile';
 
-export function useUserQuote(userId: string): {
+export function useUserQuote(profileId: string): {
   quote: string;
   isLoading: boolean;
 } {
-  const { data, isLoading } = useSWR(
-    userId ? SWR_KEYS.hallOfFame(userId) : null,
-    () => fetchHallOfFame(userId),
-    {
-      revalidateOnFocus: false,
-      revalidateIfStale: false,
-    }
-  );
-
-  return {
-    quote: data?.quote || '',
-    isLoading,
-  };
+  const { profile, isLoading } = useProfile(profileId);
+  return { quote: profile?.hallOfFame?.quote ?? '', isLoading };
 }

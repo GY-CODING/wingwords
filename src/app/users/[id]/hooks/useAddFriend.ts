@@ -1,11 +1,13 @@
 'use client';
-import addFriend from '@/app/actions/accounts/user/friend/addFriend';
-import deleteFriend from '@/app/actions/accounts/user/friend/deleteFriend';
-import { Friend } from '@/domain/friend.model';
-import { useFriends } from '@/hooks/useFriends';
 import { useState } from 'react';
 import { useSWRConfig } from 'swr';
-import { SWR_KEYS } from '@/lib/swrKeys';
+import {
+  removeFriend,
+  sendFriendRequest,
+} from '@/app/actions/gy-books/friends';
+import { useCacheSync } from '@/hooks/cache/useCacheSync';
+import { useFriends } from '@/hooks/useFriends';
+import { API_ROUTES } from '@/lib/apiRoutes';
 
 interface UseAddFriendReturn {
   isFriend: boolean;
@@ -26,6 +28,7 @@ interface UseAddFriendReturn {
 export function useAddFriend(targetUserId: string): UseAddFriendReturn {
   const { data: friends } = useFriends();
   const { mutate } = useSWRConfig();
+  const cacheSync = useCacheSync();
 
   const [isAdding, setIsAdding] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -35,18 +38,17 @@ export function useAddFriend(targetUserId: string): UseAddFriendReturn {
   const [isRemoveSuccess, setIsRemoveSuccess] = useState(false);
   const [isRemoveError, setIsRemoveError] = useState(false);
 
-  const isFriend = friends?.some((f: Friend) => f.id === targetUserId) ?? false;
+  const isFriend =
+    friends?.some((friend) => friend.id === targetUserId) ?? false;
 
   const handleAddFriend = async () => {
     if (isFriend || isAdding) return;
     setIsAdding(true);
     setIsError(false);
     try {
-      const formData = new FormData();
-      formData.set('userId', targetUserId);
-      await addFriend(formData);
+      await sendFriendRequest(targetUserId);
       setIsSuccess(true);
-      mutate(SWR_KEYS.friends);
+      mutate(API_ROUTES.friends);
     } catch {
       setIsError(true);
     } finally {
@@ -59,9 +61,9 @@ export function useAddFriend(targetUserId: string): UseAddFriendReturn {
     setIsRemoving(true);
     setIsRemoveError(false);
     try {
-      await deleteFriend(targetUserId);
+      await removeFriend(targetUserId);
       setIsRemoveSuccess(true);
-      mutate(SWR_KEYS.friends);
+      await cacheSync.friendshipChanged(targetUserId);
     } catch {
       setIsRemoveError(true);
     } finally {

@@ -1,6 +1,7 @@
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
 import { EBookStatus } from '@gycoding/nebula';
 import type HardcoverBook from '@/domain/HardcoverBook';
+import { logger } from '@/utils/logger';
 
 interface HardcoverAPIBook {
   id: string;
@@ -71,7 +72,9 @@ export function mapHardcoverToBook(
 
   let imageUrl = hardcoverBook.image?.url || '';
   if (imageUrl && !imageUrl.startsWith('http')) {
-    console.warn(`Invalid image URL for book ${hardcoverBook.id}: ${imageUrl}`);
+    logger.warn('Invalid book image URL', {
+      additionalData: { bookId: hardcoverBook.id, imageUrl },
+    });
     imageUrl = DEFAULT_COVER_IMAGE;
   } else if (!imageUrl) {
     imageUrl = DEFAULT_COVER_IMAGE;

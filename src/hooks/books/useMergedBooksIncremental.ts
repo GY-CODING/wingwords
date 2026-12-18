@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 import type HardcoverBook from '../../domain/HardcoverBook';
+import { API_ROUTES } from '@/lib/apiRoutes';
 
 export type ProfileUserData = {
   editionId?: string;
@@ -46,9 +47,7 @@ async function fetchSummaryPage(
   page: number,
   pageSize: number
 ): Promise<ProfileBookSummary[]> {
-  const res = await fetch(
-    `/api/public/books?profileId=${profileId}&page=${page}&size=${pageSize}`
-  );
+  const res = await fetch(API_ROUTES.profileBooks(profileId, page, pageSize));
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
   const data = (await res.json()) as ProfileBookSummary[];
   return Array.isArray(data) ? data : [];
@@ -123,6 +122,16 @@ async function fetchAllMergedBooks(
   }));
 }
 
+const MERGED_BOOKS_KEY_PREFIX = '/api/merged-books/';
+
+/** SWR key of a profile's merged library (GY Books data + Hardcover metadata). */
+export const mergedBooksKey = (profileId: string, pageSize: number) =>
+  [`${MERGED_BOOKS_KEY_PREFIX}${profileId}`, pageSize] as const;
+
+/** Matches every cached page size of a profile's merged library. */
+export const isMergedBooksKeyOf = (profileId: string) => (key: unknown) =>
+  Array.isArray(key) && key[0] === `${MERGED_BOOKS_KEY_PREFIX}${profileId}`;
+
 export default function useMergedBooksIncremental(
   profileId?: string,
   pageSize = 5
@@ -130,7 +139,7 @@ export default function useMergedBooksIncremental(
   const [isDone, setIsDone] = useState(false);
 
   const { data, isLoading, error } = useSWR(
-    profileId ? [`/api/merged-books/${profileId}`, pageSize] : null,
+    profileId ? mergedBooksKey(profileId, pageSize) : null,
     ([, size]) => fetchAllMergedBooks(profileId!, size as number),
     {
       revalidateOnFocus: false,

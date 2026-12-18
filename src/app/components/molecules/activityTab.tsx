@@ -14,7 +14,7 @@ import type HardcoverBook from '@/domain/HardcoverBook';
 import { BookHelpers } from '@/domain/HardcoverBook';
 import { useHardcoverBatch } from '@/hooks/books/useHardcoverBatch';
 import { useAppSelector } from '@/store/hooks';
-import { useActivities } from '@/hooks/useActivities';
+import { ProfileActivity, useActivities } from '@/hooks/useActivities';
 import { useTranslation } from '@/hooks/useTranslation';
 import { translateActivityMessage } from '@/hooks/activities/utils/activityHelpers';
 import { lora } from '@/utils/fonts/fonts';
@@ -36,7 +36,7 @@ import { useActivityLike } from '@/hooks/activities/useActivityLike';
 
 const MotionBox = motion(Box);
 
-type ActivityEntry = Activity & { activityId?: string; likes?: string[] };
+type ActivityEntry = ProfileActivity;
 
 interface ActivityTabProps {
   id: UUID;

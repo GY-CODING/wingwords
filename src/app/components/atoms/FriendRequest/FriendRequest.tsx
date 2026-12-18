@@ -1,5 +1,5 @@
 import { User } from '@/domain/friend.model';
-import { ECommands } from '@/utils/constants/ECommands';
+import { EFriendRequestCommand } from '@gycoding/nebula';
 import { lora } from '@/utils/fonts/fonts';
 import { Check, Close } from '@mui/icons-material';
 import { Box, CircularProgress, IconButton } from '@mui/material';
@@ -7,7 +7,10 @@ import Image from 'next/image';
 
 interface FriendRequestProps {
   user: User | null;
-  handleManageRequest: (requestId: string, command: ECommands) => Promise<void>;
+  handleManageRequest: (
+    requestId: string,
+    command: EFriendRequestCommand
+  ) => Promise<void>;
   isLoadingManageRequest: (requestId: string) => boolean;
   requestId: string;
 }
@@ -121,7 +124,7 @@ export default function FriendRequest({
               }}
               onClick={(e) => {
                 e.preventDefault();
-                handleManageRequest(requestId, ECommands.ACCEPT);
+                handleManageRequest(requestId, EFriendRequestCommand.ACCEPT);
               }}
               disabled={isThisRequestLoading}
             >
@@ -144,7 +147,7 @@ export default function FriendRequest({
               }}
               onClick={(e) => {
                 e.preventDefault();
-                handleManageRequest(requestId, ECommands.DENY);
+                handleManageRequest(requestId, EFriendRequestCommand.DENY);
               }}
               disabled={isThisRequestLoading}
             >

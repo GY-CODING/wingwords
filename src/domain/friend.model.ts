@@ -1,3 +1,4 @@
+import { FriendRequest as ApiFriendRequest } from '@gycoding/nebula';
 import { UUID } from 'crypto';
 
 export interface Friend {
@@ -17,14 +18,7 @@ export interface User extends Friend {
   isFriend?: boolean;
 }
 
-export interface FriendRequest {
-  id: UUID;
-  from: string | UUID;
-  to: UUID;
-  user?: User;
-}
-
-// Extended interface that combines FriendRequest with User data
-export interface FriendRequestWithUser extends FriendRequest {
+/** A received friend request together with its sender. */
+export interface FriendRequestWithUser extends ApiFriendRequest {
   user: User;
 }

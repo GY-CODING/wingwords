@@ -1,3 +1,4 @@
+import { truncatePercent } from '@/utils/functions/progress';
 export enum ActivityType {
   STARTED = 'started',
   FINISHED = 'finished',
@@ -50,10 +51,9 @@ export function extractProgress(message: string): number | null {
   const activityType = getActivityType(message);
   if (activityType !== ActivityType.PROGRESS) return null;
 
-  const pattern = /\((\d+)%\)/;
-  const match = message.match(pattern);
-  if (match && match[1]) {
-    return parseInt(match[1], 10);
+  const match = message.match(/\((\d+(?:\.\d+)?)%\)/);
+  if (match?.[1]) {
+    return truncatePercent(Number(match[1]));
   }
   return null;
 }

@@ -10,6 +10,17 @@ module.exports = {
     'src/**/*.{ts,tsx,js,jsx}',
     '!src/**/*.d.ts',
     '!src/**/__mocks__/**',
+    // UI sin lógica propia (se prueba en e2e con Cypress): componentes, páginas, layouts y providers.
+    '!src/**/*.tsx',
+    // Datos y configuración puros: constantes, textos, temas y re-exports.
+    '!src/utils/constants/{Query,MenuItems,homepage.constants,Books.data,theme.enum}.ts',
+    '!src/app/changelog/constants/**',
+    '!src/styles/**',
+    '!src/app/theme.ts',
+    '!src/locales/**',
+    '!src/lib/i18n/defineMessages.ts',
+    '!src/hooks/useTranslation.ts',
+    '!src/setupTests.ts',
   ],
   coverageReporters: ['html', 'lcov', 'text', 'cobertura'],
   reporters: [
@@ -37,6 +48,7 @@ module.exports = {
   moduleNameMapper: {
     '^@/app/components/atoms/BookCardCompact(\\.(ts|tsx|js|jsx))?$':
       '<rootDir>/__mocks__/BookCardCompact.js',
+    '^server-only$': '<rootDir>/__mocks__/serverOnlyMock.js',
     '^@/(.*)$': '<rootDir>/src/$1',
     '^next/font/google$': '<rootDir>/__mocks__/nextFontGoogleMock.js',
     '^next/image$': '<rootDir>/__mocks__/next-image-mock.js',
