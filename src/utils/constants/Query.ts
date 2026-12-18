@@ -62,8 +62,10 @@ export const GET_BOOKS_BY_IDS_QUERY = `
       title
       description
       release_date
+      pages
       image {
         url
+        color
       }
       contributions(limit: 1) {
         author {

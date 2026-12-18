@@ -44,22 +44,33 @@ export default function HallOfFame({ userId }: { userId: string }) {
   const { books: cachedBooks, userId: cachedLibraryUserId } = useAppSelector(
     (s) => s.library
   );
-  const libraryBooks = cachedLibraryUserId === user?.id ? cachedBooks : [];
-  const libraryBookCoverMap = useMemo(() => {
-    const map = new Map<string, string>();
-    libraryBooks?.forEach((b) => {
-      map.set(String(b.id), BookHelpers.getDisplayCoverUrl(b));
+  // The library in the store is the one of the profile on screen (owner or friend).
+  const libraryEditionMap = useMemo(() => {
+    const map = new Map<string, { title: string; cover: string }>();
+    if (cachedLibraryUserId !== userId) return map;
+    cachedBooks?.forEach((b) => {
+      map.set(String(b.id), {
+        title: BookHelpers.getDisplayTitle(b),
+        cover: BookHelpers.getDisplayCoverUrl(b),
+      });
     });
     return map;
-  }, [libraryBooks]);
+  }, [cachedBooks, cachedLibraryUserId, userId]);
 
   const booksWithEditionCovers = useMemo(
     () =>
-      (books ?? []).map((b) => ({
-        ...b,
-        cover: { url: libraryBookCoverMap.get(b.id) ?? b.cover?.url },
-      })),
-    [books, libraryBookCoverMap]
+      (books ?? []).map((b) => {
+        const edition = libraryEditionMap.get(b.id);
+        return {
+          ...b,
+          title: edition?.title || b.title,
+          cover: {
+            url: edition?.cover || b.cover?.url,
+            color: b.cover?.color,
+          },
+        };
+      }),
+    [books, libraryEditionMap]
   );
 
   React.useEffect(() => {

@@ -3,6 +3,7 @@ import { EActivity } from '@/utils/constants/formatActivity';
 import {
   assertValidRating,
   buildUserDataUpdate,
+  DEFAULT_EDITION_ID,
   detectRatingActivities,
   normalizeStatus,
 } from './bookRating.service';
@@ -86,6 +87,20 @@ describe('buildUserDataUpdate', () => {
       review: 'Better',
       progress: 0.9,
       editionId: '88',
+    });
+  });
+
+  it('keeps the previous edition when none is given', () => {
+    expect(buildUserDataUpdate(input, { editionId: '77' })).toMatchObject({
+      editionId: '77',
+    });
+  });
+
+  it('goes back to the default edition with null (sent as an empty id)', () => {
+    expect(
+      buildUserDataUpdate({ ...input, editionId: null }, { editionId: '77' })
+    ).toMatchObject({
+      editionId: DEFAULT_EDITION_ID,
     });
   });
 

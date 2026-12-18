@@ -88,33 +88,28 @@ export function useEditionSelection({
     setIsSaving(true);
 
     try {
-      if (Book?.userData && newEdition && hasValidStatus) {
-        // Actualizar localmente primero (optimista)
-        setSelectedEdition(newEdition);
+      // Optimista: se ve al momento y se guarda detrás.
+      setSelectedEdition(newEdition);
 
-        // Actualizar la edición en la base de datos
-        const savedBook = await rateBook(
-          {
-            bookId: Book.id,
-            rating: Book.userData.rating || 0,
-            status: Book.userData.status,
-            startDate: Book.userData.startDate || '',
-            endDate: Book.userData.endDate || '',
-            progress: Book.userData.progress || 0,
-            editionId: newEdition.id.toString(),
-          },
-          { username: user.username, previous: Book.userData }
-        );
-        await cacheSync.bookSaved({
-          id: Book.id,
-          userData: savedBook.userData,
-        });
+      // `null` es "Default edition": también se guarda, para que no vuelva la anterior.
+      const savedBook = await rateBook(
+        {
+          bookId: Book.id,
+          rating: Book.userData.rating || 0,
+          status: Book.userData.status,
+          startDate: Book.userData.startDate || '',
+          endDate: Book.userData.endDate || '',
+          progress: Book.userData.progress || 0,
+          editionId: newEdition ? newEdition.id.toString() : null,
+        },
+        { username: user.username, previous: Book.userData }
+      );
+      await cacheSync.bookSaved({
+        id: Book.id,
+        userData: savedBook.userData,
+      });
 
-        onEditionSaved?.(true, 'Edition updated successfully!');
-      } else {
-        // Solo cambiar la selección visual sin guardar
-        setSelectedEdition(newEdition);
-      }
+      onEditionSaved?.(true, 'Edition updated successfully!');
     } catch (error) {
       logger.error(
         'Book edition could not be saved',

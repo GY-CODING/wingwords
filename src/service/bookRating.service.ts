@@ -10,7 +10,8 @@ export interface RateBookInput {
   endDate?: string;
   progress?: number;
   review?: string;
-  editionId?: string;
+  /** Missing: keep the previous one. `null`: back to the default edition. */
+  editionId?: string | null;
 }
 
 export interface RatingActivity {
@@ -18,6 +19,12 @@ export interface RatingActivity {
   progress?: number;
   rating?: number;
 }
+
+/**
+ * The API ignores null fields on update, so the default edition is stored as
+ * an empty id (the UI reads an empty id as "no edition chosen").
+ */
+export const DEFAULT_EDITION_ID = '';
 
 const MIN_RATING = 0;
 const MAX_RATING = 5;
@@ -60,7 +67,10 @@ export function buildUserDataUpdate(
   const status = normalizeStatus(
     input.status || previous?.status || EBookStatus.WANT_TO_READ
   );
-  const editionId = input.editionId || previous?.editionId;
+  const editionId =
+    input.editionId === null
+      ? DEFAULT_EDITION_ID
+      : input.editionId || previous?.editionId;
 
   return {
     status,
@@ -70,7 +80,7 @@ export function buildUserDataUpdate(
     review: input.review || previous?.review || '',
     progress:
       PROGRESS_BY_STATUS[status] ?? input.progress ?? previous?.progress ?? 0,
-    ...(editionId && { editionId }),
+    ...(editionId !== undefined && { editionId }),
   };
 }
 

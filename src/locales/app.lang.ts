@@ -1116,6 +1116,24 @@ const appMessages = defineMessages({
     defaultMessage: 'Error loading statistics: {message}',
   },
 
+  // Who liked an activity
+  activityLikesTitle: {
+    id: 'activity.likes.title',
+    defaultMessage: 'Likes',
+  },
+  activityLikesShow: {
+    id: 'activity.likes.show',
+    defaultMessage: 'See who liked it',
+  },
+  activityLikesClose: {
+    id: 'activity.likes.close',
+    defaultMessage: 'Close',
+  },
+  activityLikesUnknown: {
+    id: 'activity.likes.unknown',
+    defaultMessage: 'User not available',
+  },
+
   // Activity empty state
   activityEmptyTitle: {
     id: 'activity.empty.title',
