@@ -14,7 +14,6 @@ import {
 } from '@dnd-kit/core';
 import {
   SortableContext,
-  arrayMove,
   rectSortingStrategy,
   sortableKeyboardCoordinates,
   useSortable,
@@ -26,7 +25,7 @@ import { ListCard } from '../ListCard/ListCard';
 interface SortableListsGridProps {
   lists: BookList[];
   getHref: (list: BookList) => string;
-  onReorder: (orderedIds: string[]) => void;
+  onReorder: (listId: string, toIndex: number) => void;
   onVisibilityChange: (list: BookList, visibility: EListVisibility) => void;
 }
 
@@ -56,13 +55,7 @@ export function SortableListsGrid({
       isDraggingRef.current = false;
     });
     if (!over || active.id === over.id) return;
-    onReorder(
-      arrayMove(
-        ids,
-        ids.indexOf(active.id as string),
-        ids.indexOf(over.id as string)
-      )
-    );
+    onReorder(active.id as string, ids.indexOf(over.id as string));
   };
 
   return (
@@ -125,7 +118,12 @@ function SortableListCard({
         if (isDraggingRef.current) event.stopPropagation();
       }}
       style={{
-        transform: CSS.Transform.toString(transform),
+        transform: [
+          CSS.Transform.toString(transform),
+          isDragging && 'scale(1.02)',
+        ]
+          .filter(Boolean)
+          .join(' '),
         transition,
       }}
       sx={{
@@ -136,6 +134,15 @@ function SortableListCard({
         zIndex: isDragging ? 2 : 'auto',
         opacity: isDragging ? 0.85 : 1,
         cursor: isDragging ? 'grabbing' : 'grab',
+        // Long press starts the drag on touch: without this the browser opens
+        // its own menu or selects text first and the card never moves.
+        WebkitTouchCallout: 'none',
+        WebkitUserSelect: 'none',
+        userSelect: 'none',
+        WebkitTapHighlightColor: 'transparent',
+        '& img': { WebkitUserDrag: 'none', pointerEvents: 'none' },
+        // The lifted card shows the drag has started.
+        boxShadow: isDragging ? '0 12px 32px rgba(0,0,0,0.5)' : 'none',
         borderRadius: '18px',
         outline: 'none',
         '&:focus-visible': { boxShadow: '0 0 0 2px rgba(168,85,247,0.7)' },

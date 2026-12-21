@@ -12,8 +12,7 @@ import { sortBooksByOrder } from '@/mapper/list.mapper';
 import { ListVisibilityBadge } from '@/app/components/atoms/ListVisibilityBadge';
 import { DonutChart } from '@/app/components/atoms/DonutChart';
 import { useHardcoverBatch } from '@/hooks/books/useHardcoverBatch';
-import useLibrary from '@/hooks/books/useLibrary';
-import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
+import { useAppSelector } from '@/store/hooks';
 import HardcoverBook, { BookHelpers } from '@/domain/HardcoverBook';
 import { EBookStatus } from '@gycoding/nebula';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -40,7 +39,6 @@ export const ListCard: React.FC<ListCardProps> = ({
   onVisibilityChange,
 }) => {
   const router = useRouter();
-  const { user } = useGyCodingUser();
   const { t } = useTranslation();
 
   // Covers for the fan
@@ -54,8 +52,10 @@ export const ListCard: React.FC<ListCardProps> = ({
   );
   const { data: hardcoverBooks } = useHardcoverBatch(previewIds);
 
-  // Read % from user's merged library (Redux store, populated by useProfilePage)
-  const { data: userMergedBooks } = useLibrary(user?.id as string | undefined);
+  // Read-only: the store holds the library of the profile on screen (useProfilePage
+  // loads it). Calling useLibrary(viewer) here fought with useLibrary(friend) over
+  // the same slot and looped forever on a friend's lists.
+  const userMergedBooks = useAppSelector((s) => s.library.books);
 
   // Build cover map from raw Hardcover data
   const hardcoverCoverMap = useMemo(() => {

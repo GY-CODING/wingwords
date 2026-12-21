@@ -29,6 +29,7 @@ export const BOOKS_ENDPOINTS = {
 
   lists: '/lists',
   list: (listId: string) => `/lists/${encode(listId)}`,
+  listOrder: (listId: string) => `/lists/${encode(listId)}/order`,
   listBooks: (listId: string) => `/lists/${encode(listId)}/books`,
   listBook: (listId: string, bookId: string) =>
     `/lists/${encode(listId)}/books/${encode(bookId)}`,

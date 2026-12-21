@@ -506,6 +506,42 @@ const appMessages = defineMessages({
     id: 'book.rating.apply',
     defaultMessage: 'Apply Changes',
   },
+  bookReadingTitle: {
+    id: 'book.reading.title',
+    defaultMessage: 'Your reading',
+  },
+  bookReadingStatusWantToReadShort: {
+    id: 'book.reading.status.wantToRead.short',
+    defaultMessage: 'Bookmark',
+  },
+  bookReadingSectionDates: {
+    id: 'book.reading.section.dates',
+    defaultMessage: 'Dates',
+  },
+  bookReadingSectionReview: {
+    id: 'book.reading.section.review',
+    defaultMessage: 'Your review',
+  },
+  bookReadingAdd: {
+    id: 'book.reading.add',
+    defaultMessage: 'Add',
+  },
+  bookReadingProgressPercent: {
+    id: 'book.reading.progress.percent',
+    defaultMessage: 'Percentage',
+  },
+  bookReadingProgressPages: {
+    id: 'book.reading.progress.pages',
+    defaultMessage: 'Pages',
+  },
+  bookReadingSave: {
+    id: 'book.reading.save',
+    defaultMessage: 'Save changes',
+  },
+  bookReadingRemove: {
+    id: 'book.reading.remove',
+    defaultMessage: 'Remove from library',
+  },
   bookRatingReviewPlaceholder: {
     id: 'book.rating.review.placeholder',
     defaultMessage: 'Write your review...',
@@ -573,6 +609,15 @@ const appMessages = defineMessages({
   dashboardStatsMiniRead: {
     id: 'dashboard.stats.read',
     defaultMessage: 'Read',
+  },
+
+  dashboardCalendarReading: {
+    id: 'dashboard.calendar.reading',
+    defaultMessage: 'Reading',
+  },
+  dashboardCalendarFinished: {
+    id: 'dashboard.calendar.finished',
+    defaultMessage: 'Finished',
   },
 
   dashboardQuickActionsTitle: {
@@ -1679,15 +1724,6 @@ const appMessages = defineMessages({
   },
 
   // ── Translation banner ────────────────────────────────────────────────────
-  translationBannerTitle: {
-    id: 'translation.banner.title',
-    defaultMessage: 'Translations in progress',
-  },
-  translationBannerMessage: {
-    id: 'translation.banner.message',
-    defaultMessage:
-      "We're actively working on translating the app. If something doesn't look right, English is the default fallback language.",
-  },
 });
 
 export default appMessages;

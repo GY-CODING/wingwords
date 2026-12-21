@@ -3,6 +3,8 @@ export interface ShowcaseItem {
   title: string;
   cover?: { url?: string; color?: string };
   author?: { name?: string };
+  /** The profile owner's rating (0 = none). */
+  rating?: number;
 }
 
 export const GOLD = '#fbbf24';

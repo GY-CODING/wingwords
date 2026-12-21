@@ -39,6 +39,9 @@ async function publishRatingActivities(
         )
       )
     );
+    logger.info('Rating activities published', {
+      additionalData: { bookId, types: activities.map((a) => a.type) },
+    });
   } catch (error) {
     logger.warn('Rating activities could not be published', {
       additionalData: { bookId, error: String(error) },
@@ -50,19 +53,35 @@ export async function rateBook(
   input: RateBookInput,
   { username, previous }: RateBookOptions
 ): Promise<Book> {
+  // What the back has now, not what the client remembers: a stale cache (another
+  // tab, the iOS app, an earlier save) made "finished reading" publish twice.
+  const before = (await readStoredUserData(input.bookId)) ?? previous;
   const book = await bookRepository.updateUserData(
     input.bookId,
-    buildUserDataUpdate(input, previous)
+    buildUserDataUpdate(input, before)
   );
   if (book.userData) {
     await publishRatingActivities(
       input.bookId,
       username,
-      previous,
+      before,
       book.userData
     );
   }
   return book;
+}
+
+async function readStoredUserData(
+  bookId: string
+): Promise<PreviousReadingData | undefined> {
+  try {
+    return (await bookRepository.get(bookId))?.userData ?? undefined;
+  } catch (error) {
+    logger.warn('Stored reading data could not be read before saving', {
+      additionalData: { bookId, error: String(error) },
+    });
+    return undefined;
+  }
 }
 
 export async function removeBook(bookId: string): Promise<void> {

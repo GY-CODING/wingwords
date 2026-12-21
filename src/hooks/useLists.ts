@@ -10,6 +10,7 @@ import {
   createList,
   updateList,
   deleteList,
+  moveList,
 } from '@/app/actions/gy-books/lists';
 import { API_ROUTES } from '@/lib/apiRoutes';
 import { useCacheSync } from '@/hooks/cache/useCacheSync';
@@ -20,6 +21,7 @@ import {
   reorderLists,
 } from '@/mapper/list.mapper';
 import { ApiBookList } from '@/domain/list.model';
+import { logger } from '@/utils/logger';
 
 const fetchLists = async (url: string): Promise<BookList[]> =>
   mapApiLists(await fetchJson<ApiBookList[]>(url));
@@ -36,7 +38,8 @@ interface UseListsReturn {
     changes: UpdateBookListMetaPayload
   ) => Promise<BookList | null>;
   setVisibility: (list: BookList, visibility: EListVisibility) => Promise<void>;
-  reorderLists: (orderedIds: string[]) => Promise<void>;
+  /** Moves one list to `toIndex` (0 = first). */
+  reorderLists: (listId: string, toIndex: number) => Promise<void>;
   deleteList: (id: string) => Promise<void>;
 }
 
@@ -104,19 +107,30 @@ export function useLists(): UseListsReturn {
     await handleUpdateList(list, { visibility });
   };
 
-  const handleReorderLists = async (orderedIds: string[]): Promise<void> => {
+  // One drag = one call: the back moves the list, reindexes the rest and
+  // returns them all, which replace the optimistic order.
+  const handleReorderLists = async (
+    listId: string,
+    toIndex: number
+  ): Promise<void> => {
     const current = data ?? [];
-    const reordered = reorderLists(current, orderedIds);
-    const previousOrder = new Map(current.map((l) => [l.id, l.order]));
-    const moved = reordered.filter((l) => previousOrder.get(l.id) !== l.order);
-    if (moved.length === 0) return;
+    const fromIndex = current.findIndex((l) => l.id === listId);
+    if (fromIndex < 0 || fromIndex === toIndex) return;
 
-    await mutate(API_ROUTES.lists, reordered, { revalidate: false });
+    const orderedIds = current.map((l) => l.id as string);
+    orderedIds.splice(toIndex, 0, ...orderedIds.splice(fromIndex, 1));
+    await mutate(API_ROUTES.lists, reorderLists(current, orderedIds), {
+      revalidate: false,
+    });
     try {
-      await Promise.all(
-        moved.map((list) => updateList(buildUpdateListPayload(list)))
+      const saved = await moveList(listId, toIndex);
+      await mutate(API_ROUTES.lists, saved, { revalidate: false });
+    } catch (error) {
+      logger.error(
+        'List order could not be saved',
+        { additionalData: { listId, fromIndex, toIndex } },
+        error
       );
-    } catch {
       await cacheSync.listsChanged();
     }
   };

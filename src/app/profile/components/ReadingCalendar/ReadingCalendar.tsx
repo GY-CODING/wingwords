@@ -9,11 +9,22 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { Box, IconButton, Paper, Tooltip, Typography } from '@mui/material';
-import { format, getDay, parse, startOfWeek } from 'date-fns';
+import { Box, IconButton, Paper, Typography } from '@mui/material';
+import {
+  differenceInCalendarWeeks,
+  endOfMonth,
+  endOfWeek,
+  format,
+  getDay,
+  max,
+  min,
+  parse,
+  startOfMonth,
+  startOfWeek,
+} from 'date-fns';
 import { enUS } from 'date-fns/locale';
 import { motion } from 'framer-motion';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import React, { useCallback, useMemo, useState } from 'react';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { Calendar, dateFnsLocalizer } = require('react-big-calendar');
@@ -62,8 +73,21 @@ interface BookEvent extends CalendarEvent {
 
 const MotionBox = motion(Box);
 
+const WEEK = { weekStartsOn: 1 } as const;
+
+/**
+ * The calendar cuts a book into one line per week; the title goes only on
+ * the middle line of the month shown, so it isn't repeated on every row.
+ */
+function isMiddleLine(event: BookEvent, rowStart: Date, month: Date): boolean {
+  const first = max([event.start, startOfWeek(startOfMonth(month), WEEK)]);
+  const last = min([event.end, endOfWeek(endOfMonth(month), WEEK)]);
+  const lines = differenceInCalendarWeeks(last, first, WEEK) + 1;
+  const line = differenceInCalendarWeeks(rowStart, first, WEEK);
+  return line === Math.floor((lines - 1) / 2);
+}
+
 export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
-  const router = useRouter();
   const { t } = useTranslation();
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -123,105 +147,51 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
 
   // Componente personalizado para el evento
   const EventComponent = useCallback(
-    ({ event }: { event: BookEvent }) => {
+    ({ event, slotStart }: { event: BookEvent; slotStart?: Date }) => {
       const { resource } = event;
+      const showTitle = !slotStart || isMiddleLine(event, slotStart, date);
       return (
-        <Tooltip
-          title={
-            <Box sx={{ display: 'flex', gap: 1.5, p: 1, minWidth: 250 }}>
-              {/* Portada del libro */}
-              <Box
-                sx={{
-                  width: 60,
-                  height: 90,
-                  borderRadius: '8px',
-                  overflow: 'hidden',
-                  flexShrink: 0,
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
-                }}
-              >
-                <Box
-                  component="img"
-                  src={resource.coverUrl}
-                  alt={event.title}
-                  sx={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
-                />
-              </Box>
-              {/* Info del libro */}
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography
-                  sx={{
-                    fontWeight: 'bold',
-                    mb: 0.5,
-                    fontSize: 13,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {event.title}
-                </Typography>
-                <Typography sx={{ fontSize: 11, mb: 0.5, opacity: 0.9 }}>
-                  by {resource.author}
-                </Typography>
-                <Typography sx={{ fontSize: 11, mb: 0.5, opacity: 0.8 }}>
-                  📖 {resource.pageCount} pages
-                </Typography>
-                <Typography sx={{ fontSize: 11, opacity: 0.8 }}>
-                  📅 {format(event.start, 'MMM d')} -{' '}
-                  {format(event.end, 'MMM d, yyyy')}
-                </Typography>
-              </Box>
-            </Box>
-          }
-          arrow
-          PopperProps={{
-            sx: {
-              '& .MuiTooltip-tooltip': {
-                backgroundColor: 'rgba(20, 20, 20, 0.98)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '12px',
-                padding: 0,
-                maxWidth: 'none',
-              },
-              '& .MuiTooltip-arrow': {
-                color: 'rgba(20, 20, 20, 0.98)',
-                '&::before': {
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                },
-              },
+        <Box
+          component={Link}
+          href={`/books/${event.id}`}
+          aria-label={event.title}
+          sx={{
+            textDecoration: 'none',
+            height: '100%',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            padding: '2px 4px',
+            cursor: 'pointer',
+            background: resource.isReading
+              ? 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)'
+              : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+            borderRadius: '4px',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '4px',
+            '&:hover': {
+              transform: 'scale(1.02)',
+              boxShadow: resource.isReading
+                ? '0 4px 12px rgba(59, 130, 246, 0.4)'
+                : '0 4px 12px rgba(16, 185, 129, 0.4)',
             },
+            transition: 'all 0.2s ease',
           }}
         >
+          {/* Hidden rather than removed, so every line keeps the same height. */}
           <Box
-            onClick={() => router.push(`/books/${event.id}`)}
+            component="span"
             sx={{
-              height: '100%',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              padding: '2px 4px',
-              cursor: 'pointer',
-              background: resource.isReading
-                ? 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)'
-                : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              borderRadius: '4px',
-              fontSize: '11px',
-              fontWeight: 600,
-              color: '#fff',
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              '&:hover': {
-                transform: 'scale(1.02)',
-                boxShadow: resource.isReading
-                  ? '0 4px 12px rgba(59, 130, 246, 0.4)'
-                  : '0 4px 12px rgba(16, 185, 129, 0.4)',
-              },
-              transition: 'all 0.2s ease',
+              minWidth: 0,
+              visibility: showTitle ? 'visible' : 'hidden',
             }}
           >
             {resource.isReading ? (
@@ -233,10 +203,10 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
               {event.title}
             </span>
           </Box>
-        </Tooltip>
+        </Box>
       );
     },
-    [router]
+    [date]
   );
 
   // Toolbar personalizado

@@ -46,12 +46,16 @@ export default function HallOfFame({ userId }: { userId: string }) {
   );
   // The library in the store is the one of the profile on screen (owner or friend).
   const libraryEditionMap = useMemo(() => {
-    const map = new Map<string, { title: string; cover: string }>();
+    const map = new Map<
+      string,
+      { title: string; cover: string; rating?: number }
+    >();
     if (cachedLibraryUserId !== userId) return map;
     cachedBooks?.forEach((b) => {
       map.set(String(b.id), {
         title: BookHelpers.getDisplayTitle(b),
         cover: BookHelpers.getDisplayCoverUrl(b),
+        rating: b.userData?.rating,
       });
     });
     return map;
@@ -68,6 +72,8 @@ export default function HallOfFame({ userId }: { userId: string }) {
             url: edition?.cover || b.cover?.url,
             color: b.cover?.color,
           },
+          // The profile owner's rating, shown under the title like on iOS.
+          rating: edition?.rating ?? b.userData?.rating,
         };
       }),
     [books, libraryEditionMap]
@@ -162,18 +168,6 @@ export default function HallOfFame({ userId }: { userId: string }) {
         userSelect: 'none',
         position: 'relative',
         overflow: 'hidden',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: '-60px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '60%',
-          height: '120px',
-          background:
-            'radial-gradient(ellipse, rgba(245,158,11,0.07) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        },
       }}
     >
       {/* Header */}

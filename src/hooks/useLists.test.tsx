@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { SwrTestWrapper } from '@/test-utils/swrTestWrapper';
 import { UUID } from 'crypto';
 import { BookList, EListVisibility } from '@/domain/list.model';
-import { updateList } from '@/app/actions/gy-books/lists';
+import { moveList } from '@/app/actions/gy-books/lists';
 import { fetchJson } from '@/lib/http/fetchJson';
 import { useLists } from './useLists';
 
@@ -22,11 +22,12 @@ jest.mock('@/app/actions/gy-books/lists', () => ({
   createList: jest.fn(),
   updateList: jest.fn(),
   deleteList: jest.fn(),
+  moveList: jest.fn(),
 }));
 jest.mock('@/lib/http/fetchJson', () => ({ fetchJson: jest.fn() }));
 
 const mockFetchJson = fetchJson as jest.Mock;
-const mockUpdateList = updateList as jest.MockedFunction<typeof updateList>;
+const mockMoveList = moveList as jest.MockedFunction<typeof moveList>;
 
 const makeList = (id: string, order: number): BookList => ({
   id: id as UUID,
@@ -56,37 +57,45 @@ describe('useLists.reorderLists', () => {
     mockFetchJson.mockResolvedValue(toApi(serverLists));
   });
 
-  it('reorders at once and only saves the lists that moved', async () => {
-    mockUpdateList.mockImplementation(async (payload) =>
-      makeList(payload.id, payload.order)
-    );
+  it('reorders at once and saves the move with one call', async () => {
+    const saved = [makeList('b', 0), makeList('a', 1), makeList('c', 2)];
+    mockMoveList.mockResolvedValue(saved);
     const { result } = await renderLoadedLists();
 
-    await act(() => result.current.reorderLists(['b', 'a', 'c']));
+    await act(() => result.current.reorderLists('b', 0));
 
     expect(result.current.lists.map((l) => l.id)).toEqual(['b', 'a', 'c']);
-    expect(mockUpdateList).toHaveBeenCalledTimes(2);
-    expect(mockUpdateList).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'b', order: 0 })
-    );
-    expect(mockUpdateList).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'a', order: 1 })
-    );
+    expect(mockMoveList).toHaveBeenCalledTimes(1);
+    expect(mockMoveList).toHaveBeenCalledWith('b', 0);
   });
 
-  it('does nothing when the order did not change', async () => {
+  it('keeps the order the back returns', async () => {
+    // The back reindexes everything: its answer wins over the optimistic one.
+    mockMoveList.mockResolvedValue([
+      makeList('c', 0),
+      makeList('a', 1),
+      makeList('b', 2),
+    ]);
     const { result } = await renderLoadedLists();
 
-    await act(() => result.current.reorderLists(['a', 'b', 'c']));
+    await act(() => result.current.reorderLists('c', 0));
 
-    expect(mockUpdateList).not.toHaveBeenCalled();
+    expect(result.current.lists.map((l) => l.id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('does nothing when the list stays in place', async () => {
+    const { result } = await renderLoadedLists();
+
+    await act(() => result.current.reorderLists('a', 0));
+
+    expect(mockMoveList).not.toHaveBeenCalled();
   });
 
   it('restores the server order when saving fails', async () => {
-    mockUpdateList.mockRejectedValue(new Error('API down'));
+    mockMoveList.mockRejectedValue(new Error('API down'));
     const { result } = await renderLoadedLists();
 
-    await act(() => result.current.reorderLists(['c', 'b', 'a']));
+    await act(() => result.current.reorderLists('c', 0));
 
     await waitFor(() =>
       expect(result.current.lists.map((l) => l.id)).toEqual(['a', 'b', 'c'])

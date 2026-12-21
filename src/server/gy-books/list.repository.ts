@@ -21,9 +21,16 @@ export const listRepository = {
     return gyBooksClient.post<BookList>(BOOKS_ENDPOINTS.lists, { body: list });
   },
 
-  /** Replaces the whole list: send every field, books included. */
+  /** Partial update; the back keeps what is missing and ignores `order`. */
   update(list: UpdateBookListRequest): Promise<BookList> {
     return gyBooksClient.patch<BookList>(BOOKS_ENDPOINTS.lists, { body: list });
+  },
+
+  /** Moves the list to `order` (0 = first) and returns all of them reindexed. */
+  move(listId: string, order: number): Promise<BookList[]> {
+    return gyBooksClient.patch<BookList[]>(BOOKS_ENDPOINTS.listOrder(listId), {
+      body: { order },
+    });
   },
 
   remove(listId: string): Promise<void> {

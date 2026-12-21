@@ -208,3 +208,15 @@ export const GET_AUTHOR_BY_ID_QUERY = `
     }
   }
 `;
+
+/** Only the cover: for lists that show many books (the friends' feed). */
+export const GET_BOOK_COVERS_QUERY = `
+  query GetBookCovers($ids: [Int!]!) {
+    books(where: {id: {_in: $ids}}) {
+      id
+      image {
+        url
+      }
+    }
+  }
+`;

@@ -178,7 +178,12 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
                     color: '#fff',
                   }}
                 >
-                  {t('lists.modal.visibility.label')}
+                  {t('lists.modal.visibility.label')}:{' '}
+                  {t(
+                    isPublic
+                      ? 'lists.visibility.public'
+                      : 'lists.visibility.private'
+                  )}
                 </Typography>
                 <Typography
                   sx={{

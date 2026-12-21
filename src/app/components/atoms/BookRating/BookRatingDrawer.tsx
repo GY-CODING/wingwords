@@ -63,9 +63,11 @@ const BookRatingDrawer: React.FC<Props> = ({
         sx: {
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
-          background: 'rgba(17, 24, 39, 0.95)',
+          // Same look as the iOS sheet: page black with a soft purple glow on top.
+          background:
+            'radial-gradient(520px 280px at 50% 0%, rgba(147,51,234,0.2), transparent 70%), rgba(10, 10, 10, 0.96)',
           backdropFilter: 'blur(24px)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid rgba(192, 132, 252, 0.18)',
           maxHeight: '85vh',
           overflowY: 'auto',
         },

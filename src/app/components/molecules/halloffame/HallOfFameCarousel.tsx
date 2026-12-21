@@ -5,6 +5,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Box, IconButton, Typography, useMediaQuery } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import RatingStars from '../../atoms/RatingStars/RatingStars';
 import { ShowcaseBook } from './showcase/ShowcaseBook';
 import { ShowcaseRail } from './showcase/ShowcaseRail';
 import { GOLD, type ShowcaseItem } from './showcase/showcaseMath';
@@ -87,9 +88,6 @@ export const HallOfFameCarousel: React.FC<HallOfFameCarouselProps> = ({
           borderRadius: '20px',
           '&:active': { cursor: 'grabbing' },
           '&:focus-visible': { boxShadow: `0 0 0 2px ${GOLD}66` },
-          // Spotlight from above
-          background:
-            'radial-gradient(ellipse 55% 75% at 50% 0%, rgba(251,191,36,0.18), rgba(251,191,36,0.04) 55%, transparent 75%)',
         }}
       >
         <Box
@@ -151,6 +149,14 @@ export const HallOfFameCarousel: React.FC<HallOfFameCarouselProps> = ({
           >
             {current.author.name}
           </Typography>
+        )}
+        {!!current?.rating && (
+          <Box
+            sx={{ display: 'flex', justifyContent: 'center', mt: 0.75 }}
+            aria-label={`${current.rating} / 5`}
+          >
+            <RatingStars rating={current.rating} size="small" disabled />
+          </Box>
         )}
       </Box>
 

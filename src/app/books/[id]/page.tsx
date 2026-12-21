@@ -2,7 +2,7 @@
 'use client';
 
 import AnimatedAlert from '@/app/components/atoms/Alert/Alert';
-import { BookRating } from '@/app/components/atoms/BookRating/BookRating';
+import { BookReadingPanel } from '@/app/books/components/BookReadingPanel';
 import { useHallOfFame } from '@/hooks/useHallOfFame';
 import { HallOfFameToggle } from '@/app/books/components/HallOfFameToggle';
 import { HALL_OF_FAME_MAX_BOOKS } from '@/utils/constants/hallOfFame';
@@ -247,40 +247,42 @@ export default function BookDetails() {
                 )}
               </Box>
 
-              {/* Actions below cover */}
+              {/* "Your reading", always open under the cover */}
               <Box
                 sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  mt: 2.5,
+                  mt: 3,
+                  width: { xs: '100%', md: 320 },
+                  maxWidth: 440,
                 }}
               >
-                {/* Rating stars */}
-                <BookRating
+                <BookReadingPanel
                   apiBook={book as any}
                   bookId={book?.id || ''}
                   isRatingLoading={isMergedLoading}
                   mutate={mutate as any}
                   isLoggedIn={isLoggedIn}
                   selectedEdition={selectedEdition}
+                  pageCount={
+                    selectedEdition?.pages || book?.pageCount || undefined
+                  }
+                  hallOfFame={
+                    user &&
+                    book && (
+                      <HallOfFameToggle
+                        isInHallOfFame={isOnHallOfFame}
+                        isFull={isHallOfFameFull}
+                        isLoading={
+                          isLoadingAddToHallOfFame ||
+                          isLoadingDeleteToHallOfFame
+                        }
+                        onAdd={() => handleAddBookToHallOfFame(String(book.id))}
+                        onRemove={() =>
+                          handleDeleteBookToHallOfFame(String(book.id))
+                        }
+                      />
+                    )
+                  }
                 />
-
-                {/* Hall of Fame */}
-                {user && book && (
-                  <HallOfFameToggle
-                    isInHallOfFame={isOnHallOfFame}
-                    isFull={isHallOfFameFull}
-                    isLoading={
-                      isLoadingAddToHallOfFame || isLoadingDeleteToHallOfFame
-                    }
-                    onAdd={() => handleAddBookToHallOfFame(String(book.id))}
-                    onRemove={() =>
-                      handleDeleteBookToHallOfFame(String(book.id))
-                    }
-                  />
-                )}
               </Box>
             </Box>
           </Box>

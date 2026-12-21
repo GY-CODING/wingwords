@@ -4,7 +4,7 @@ import { formatPercent, formatProgress } from '@/domain/userData.model';
 import { useRemoveBook } from '@/hooks/useRemoveBook';
 import { useUser } from '@/hooks/useUser';
 import { EBookStatus } from '@gycoding/nebula';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookRatingProps } from '../types';
 import { logger } from '@/utils/logger';
 
@@ -22,6 +22,9 @@ export function useBookRatingState(props: BookRatingProps) {
   const [tempProgress, setTempProgress] = useState<number>(0);
   const [tempReview, setTempReview] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // State updates land on the next render: a double click got two saves (and
+  // every activity twice) through `isSubmitting`. The ref blocks it at once.
+  const inFlight = useRef(false);
   const [isProgressPercent, setIsProgressPercent] = useState(true);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -54,7 +57,8 @@ export function useBookRatingState(props: BookRatingProps) {
   }, [apiBook]);
 
   const handleApply = async () => {
-    if (!user || isSubmitting) return;
+    if (!user || inFlight.current) return;
+    inFlight.current = true;
     setIsSubmitting(true);
     try {
       let progressValue = tempProgress as unknown as number;
@@ -125,6 +129,7 @@ export function useBookRatingState(props: BookRatingProps) {
         error
       );
     } finally {
+      inFlight.current = false;
       setIsSubmitting(false);
     }
   };
