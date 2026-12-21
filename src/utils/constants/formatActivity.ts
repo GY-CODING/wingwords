@@ -1,4 +1,5 @@
 import HardcoverBook from '@/domain/HardcoverBook';
+import { ratioToPercent } from '@/utils/functions/progress';
 
 export default function formatActivity(
   activity: EActivity,
@@ -9,7 +10,7 @@ export default function formatActivity(
   review?: string
 ): string {
   const formatProgress =
-    progress! <= 1 ? `${progress! * 100}%` : `${progress} pages`;
+    progress! <= 1 ? `${ratioToPercent(progress!)}%` : `${progress} pages`;
 
   const activityMap: Record<EActivity, string> = {
     [EActivity.BOOK_STARED_READING]: `[${book.id}] ${username} has started reading "${book.title}" by ${book.author.name}.`,

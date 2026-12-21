@@ -3,7 +3,7 @@
 import React from 'react';
 import { render, fireEvent, screen } from '@testing-library/react';
 import FriendRequest from './FriendRequest';
-import { ECommands } from '@/utils/constants/ECommands';
+import { EFriendRequestCommand } from '@gycoding/nebula';
 
 // Mock Next.js Image
 jest.mock('next/image', () => ({
@@ -196,7 +196,7 @@ describe('FriendRequest', () => {
       fireEvent.click(buttons[0]);
       expect(mockHandleManageRequest).toHaveBeenCalledWith(
         mockRequestId,
-        ECommands.ACCEPT
+        EFriendRequestCommand.ACCEPT
       );
     });
 
@@ -213,7 +213,7 @@ describe('FriendRequest', () => {
       fireEvent.click(buttons[1]);
       expect(mockHandleManageRequest).toHaveBeenCalledWith(
         mockRequestId,
-        ECommands.DENY
+        EFriendRequestCommand.DENY
       );
     });
 

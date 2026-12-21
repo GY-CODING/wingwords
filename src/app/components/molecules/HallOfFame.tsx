@@ -18,6 +18,7 @@ import { useAppSelector } from '@/store/hooks';
 import { BookHelpers } from '@/domain/HardcoverBook';
 import { HallOfFameEmpty } from './halloffame/HallOfFameEmpty';
 import { HallOfFameQuoteInput } from './halloffame/HallOfFameQuoteInput';
+import { logger } from '@/utils/logger';
 
 const MotionBox = motion(Box);
 
@@ -43,22 +44,39 @@ export default function HallOfFame({ userId }: { userId: string }) {
   const { books: cachedBooks, userId: cachedLibraryUserId } = useAppSelector(
     (s) => s.library
   );
-  const libraryBooks = cachedLibraryUserId === user?.id ? cachedBooks : [];
-  const libraryBookCoverMap = useMemo(() => {
-    const map = new Map<string, string>();
-    libraryBooks?.forEach((b) => {
-      map.set(String(b.id), BookHelpers.getDisplayCoverUrl(b));
+  // The library in the store is the one of the profile on screen (owner or friend).
+  const libraryEditionMap = useMemo(() => {
+    const map = new Map<
+      string,
+      { title: string; cover: string; rating?: number }
+    >();
+    if (cachedLibraryUserId !== userId) return map;
+    cachedBooks?.forEach((b) => {
+      map.set(String(b.id), {
+        title: BookHelpers.getDisplayTitle(b),
+        cover: BookHelpers.getDisplayCoverUrl(b),
+        rating: b.userData?.rating,
+      });
     });
     return map;
-  }, [libraryBooks]);
+  }, [cachedBooks, cachedLibraryUserId, userId]);
 
   const booksWithEditionCovers = useMemo(
     () =>
-      (books ?? []).map((b) => ({
-        ...b,
-        cover: { url: libraryBookCoverMap.get(b.id) ?? b.cover?.url },
-      })),
-    [books, libraryBookCoverMap]
+      (books ?? []).map((b) => {
+        const edition = libraryEditionMap.get(b.id);
+        return {
+          ...b,
+          title: edition?.title || b.title,
+          cover: {
+            url: edition?.cover || b.cover?.url,
+            color: b.cover?.color,
+          },
+          // The profile owner's rating, shown under the title like on iOS.
+          rating: edition?.rating ?? b.userData?.rating,
+        };
+      }),
+    [books, libraryEditionMap]
   );
 
   React.useEffect(() => {
@@ -79,12 +97,10 @@ export default function HallOfFame({ userId }: { userId: string }) {
 
   const handleUpdate = async () => {
     try {
-      const formData = new FormData();
-      formData.append('quote', editedQuote);
-      await handleUpdateHallOfFame(formData);
+      await handleUpdateHallOfFame(editedQuote);
       setIsEditing(false);
     } catch (error) {
-      console.error('Failed to update quote:', error);
+      logger.error('Hall of Fame quote could not be updated', {}, error);
     }
   };
 
@@ -152,18 +168,6 @@ export default function HallOfFame({ userId }: { userId: string }) {
         userSelect: 'none',
         position: 'relative',
         overflow: 'hidden',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: '-60px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '60%',
-          height: '120px',
-          background:
-            'radial-gradient(ellipse, rgba(245,158,11,0.07) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        },
       }}
     >
       {/* Header */}

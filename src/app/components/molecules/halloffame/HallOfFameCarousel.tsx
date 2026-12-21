@@ -1,83 +1,62 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
-import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
 import { lora } from '@/utils/fonts/fonts';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { Box, IconButton, Typography } from '@mui/material';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Box, IconButton, Typography, useMediaQuery } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import React from 'react';
-
-interface Book {
-  id: string;
-  title: string;
-  cover?: { url?: string };
-}
+import RatingStars from '../../atoms/RatingStars/RatingStars';
+import { ShowcaseBook } from './showcase/ShowcaseBook';
+import { ShowcaseRail } from './showcase/ShowcaseRail';
+import { GOLD, type ShowcaseItem } from './showcase/showcaseMath';
+import { useShowcase } from './showcase/useShowcase';
 
 interface HallOfFameCarouselProps {
-  books: Book[];
+  books: ShowcaseItem[];
   currentIndex: number;
   setCurrentIndex: (i: number) => void;
 }
 
+const arrowSx = {
+  width: 44,
+  height: 44,
+  background: 'rgba(255,255,255,0.05)',
+  border: '1px solid rgba(255,255,255,0.08)',
+  color: 'rgba(255,255,255,0.6)',
+  borderRadius: '14px',
+  '&:hover': {
+    background: 'rgba(245,158,11,0.12)',
+    borderColor: 'rgba(245,158,11,0.35)',
+    color: '#f59e0b',
+  },
+  transition: 'background 0.2s ease, color 0.2s ease, border-color 0.2s ease',
+};
+
+/**
+ * The Hall of Fame as a showcase: solid books in an arc that follow the
+ * finger or the mouse, glide on and settle on the nearest one.
+ * The iOS app does the same in `HallOfFameShowcase.swift`.
+ */
 export const HallOfFameCarousel: React.FC<HallOfFameCarouselProps> = ({
   books,
   currentIndex,
   setCurrentIndex,
 }) => {
   const router = useRouter();
+  const small = useMediaQuery('(max-width:600px)');
   const total = books.length;
-  const prev = () =>
-    setCurrentIndex(currentIndex === 0 ? total - 1 : currentIndex - 1);
-  const next = () => setCurrentIndex((currentIndex + 1) % total);
+  const coverW = small ? 132 : 164;
 
-  const visibleCount = Math.min(5, total);
-  const getVisibleBooks = () =>
-    Array.from(
-      { length: visibleCount },
-      (_, i) =>
-        books[(currentIndex - Math.floor(visibleCount / 2) + i + total) % total]
-    );
+  const { pos, spin, still, shown, frac, step, handlers } = useShowcase({
+    total,
+    gap: coverW * 0.95,
+    currentIndex,
+    setCurrentIndex,
+    onOpen: (i) => router.push(`/books/${books[i].id}`),
+  });
 
-  const posVariants = {
-    offLeft: { opacity: 0, scale: 0.62, x: -268, zIndex: 0 },
-    left: { opacity: 0.38, scale: 0.79, x: -134, zIndex: 1 },
-    center: { opacity: 1, scale: 1, x: 0, zIndex: 3 },
-    right: { opacity: 0.38, scale: 0.79, x: 134, zIndex: 1 },
-    offRight: { opacity: 0, scale: 0.62, x: 268, zIndex: 0 },
-  };
-
-  const positionMaps = [
-    ['center'],
-    ['left', 'center'],
-    ['left', 'center', 'right'],
-    ['offLeft', 'left', 'center', 'right'],
-    ['offLeft', 'left', 'center', 'right', 'offRight'],
-  ];
-  const positionMap = positionMaps[visibleCount - 1] ?? positionMaps[4];
-  const currentBook = books[currentIndex];
-  const showDots = total > 1 && total <= 12;
-
-  const arrowSx = {
-    position: 'absolute' as const,
-    top: '50%',
-    transform: 'translateY(-50%)',
-    zIndex: 10,
-    width: 38,
-    height: 38,
-    background: 'rgba(255,255,255,0.05)',
-    backdropFilter: 'blur(12px)',
-    border: '1px solid rgba(255,255,255,0.08)',
-    color: 'rgba(255,255,255,0.55)',
-    borderRadius: '11px',
-    '&:hover': {
-      background: 'rgba(245,158,11,0.12)',
-      borderColor: 'rgba(245,158,11,0.35)',
-      color: '#f59e0b',
-    },
-    transition: 'all 0.2s ease',
-  };
+  const current = books[shown];
+  const settled = Math.max(0, 1 - frac * 2.4);
 
   return (
     <Box
@@ -86,157 +65,136 @@ export const HallOfFameCarousel: React.FC<HallOfFameCarouselProps> = ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: 2.5,
+        gap: 2,
       }}
     >
-      {/* Carousel track */}
       <Box
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={current?.title}
+        tabIndex={0}
+        {...handlers}
         sx={{
           position: 'relative',
           width: '100%',
-          height: 295,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
+          height: coverW * 1.5 + 80,
           overflow: 'hidden',
-          px: 6,
+          perspective: `${coverW * 7.5}px`,
+          perspectiveOrigin: '50% 42%',
+          cursor: 'grab',
+          touchAction: 'pan-y',
+          userSelect: 'none',
+          outline: 'none',
+          borderRadius: '20px',
+          '&:active': { cursor: 'grabbing' },
+          '&:focus-visible': { boxShadow: `0 0 0 2px ${GOLD}66` },
         }}
       >
-        {total > 1 && (
-          <>
-            <IconButton
-              onClick={prev}
-              aria-label="Previous book"
-              sx={{ ...arrowSx, left: 0 }}
-            >
-              <ChevronLeftIcon sx={{ fontSize: 20 }} />
-            </IconButton>
-            <IconButton
-              onClick={next}
-              aria-label="Next book"
-              sx={{ ...arrowSx, right: 0 }}
-            >
-              <ChevronRightIcon sx={{ fontSize: 20 }} />
-            </IconButton>
-          </>
-        )}
-
         <Box
+          aria-hidden
           sx={{
-            position: 'relative',
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
+            position: 'absolute',
+            left: '8%',
+            right: '8%',
+            top: `calc(50% - 10px + ${coverW * 0.75 + 22}px)`,
+            height: 34,
+            borderTop: '1px solid rgba(251,191,36,0.25)',
+            background:
+              'radial-gradient(ellipse 50% 100% at 50% 0%, rgba(251,191,36,0.18), transparent 70%)',
           }}
-        >
-          <AnimatePresence initial={false}>
-            {getVisibleBooks().map((book, i) => {
-              const noCover = !book.cover?.url || book.cover.url === '';
-              const pos = positionMap[i] as keyof typeof posVariants;
-              const isCenter = pos === 'center';
-              return (
-                <motion.div
-                  key={`${book.id}-${i}`}
-                  initial={{ opacity: 0, scale: 0.62, x: 0 }}
-                  animate={posVariants[pos]}
-                  exit={{ opacity: 0, scale: 0.62 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                  style={{
-                    position: 'absolute',
-                    cursor: isCenter ? 'pointer' : 'default',
-                    width: isCenter ? 172 : 118,
-                    height: isCenter ? 250 : 172,
-                    borderRadius: 14,
-                    overflow: 'hidden',
-                    backgroundColor: '#1a1a1a',
-                    userSelect: 'none',
-                    boxShadow: isCenter
-                      ? '0 8px 30px rgba(0,0,0,0.55), 0 0 0 1px rgba(245,158,11,0.22), 0 0 40px rgba(245,158,11,0.08)'
-                      : '0 4px 14px rgba(0,0,0,0.4)',
-                  }}
-                  onClick={() => {
-                    if (isCenter) router.push(`/books/${book.id}`);
-                  }}
-                  whileHover={isCenter ? { scale: 1.035, y: -3 } : {}}
-                >
-                  <img
-                    src={noCover ? DEFAULT_COVER_IMAGE : book.cover?.url}
-                    alt={book.title}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                      userSelect: 'none',
-                      pointerEvents: 'none',
-                    }}
-                    draggable={false}
-                  />
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </Box>
+        />
+        {books.map((book, i) => (
+          <ShowcaseBook
+            key={book.id}
+            book={book}
+            index={i}
+            total={total}
+            pos={pos}
+            spin={spin}
+            coverW={coverW}
+            still={still}
+            isCenter={i === shown}
+          />
+        ))}
       </Box>
 
-      {/* Current book title */}
-      <Box sx={{ textAlign: 'center', px: 4, minHeight: 26 }}>
+      <Box
+        aria-live="polite"
+        sx={{
+          textAlign: 'center',
+          px: 4,
+          minHeight: 92,
+          opacity: settled,
+          transform: `translateY(${(1 - settled) * 8}px)`,
+        }}
+      >
         <Typography
           sx={{
-            color: 'rgba(255,255,255,0.85)',
+            color: GOLD,
             fontFamily: lora.style.fontFamily,
             fontWeight: 700,
-            fontSize: '1.05rem',
-            letterSpacing: '0.01em',
+            fontSize: '1.3rem',
             lineHeight: 1.3,
           }}
         >
-          {currentBook?.title}
+          {current?.title}
         </Typography>
+        {current?.author?.name && (
+          <Typography
+            sx={{
+              fontFamily: lora.style.fontFamily,
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.5)',
+            }}
+          >
+            {current.author.name}
+          </Typography>
+        )}
+        {!!current?.rating && (
+          <Box
+            sx={{ display: 'flex', justifyContent: 'center', mt: 0.75 }}
+            aria-label={`${current.rating} / 5`}
+          >
+            <RatingStars rating={current.rating} size="small" disabled />
+          </Box>
+        )}
       </Box>
 
-      {/* Dot indicators */}
-      {showDots && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-          {books.map((_, i) => (
-            <Box
-              key={i}
-              onClick={() => setCurrentIndex(i)}
-              sx={{
-                width: i === currentIndex ? 22 : 7,
-                height: 7,
-                borderRadius: '100px',
-                background:
-                  i === currentIndex
-                    ? 'linear-gradient(90deg, #f59e0b, #d97706)'
-                    : 'rgba(255,255,255,0.18)',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  background:
-                    i === currentIndex
-                      ? 'linear-gradient(90deg, #f59e0b, #d97706)'
-                      : 'rgba(255,255,255,0.38)',
-                },
-              }}
+      {total > 1 && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <IconButton
+            onClick={() => step(-1)}
+            aria-label="Previous book"
+            sx={arrowSx}
+          >
+            <ChevronLeftIcon sx={{ fontSize: 20 }} />
+          </IconButton>
+          {total <= 12 ? (
+            <ShowcaseRail
+              total={total}
+              shown={shown}
+              pos={pos}
+              onPick={setCurrentIndex}
             />
-          ))}
+          ) : (
+            <Typography
+              sx={{
+                fontFamily: lora.style.fontFamily,
+                fontSize: '12px',
+                color: 'rgba(255,255,255,0.3)',
+              }}
+            >
+              {shown + 1} / {total}
+            </Typography>
+          )}
+          <IconButton
+            onClick={() => step(1)}
+            aria-label="Next book"
+            sx={arrowSx}
+          >
+            <ChevronRightIcon sx={{ fontSize: 20 }} />
+          </IconButton>
         </Box>
-      )}
-
-      {/* Counter for large collections */}
-      {!showDots && total > 1 && (
-        <Typography
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: '12px',
-            color: 'rgba(255,255,255,0.3)',
-          }}
-        >
-          {currentIndex + 1} / {total}
-        </Typography>
       )}
     </Box>
   );

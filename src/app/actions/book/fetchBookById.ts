@@ -2,6 +2,7 @@
 'use server';
 
 import HardcoverBook from '@/domain/HardcoverBook';
+import { logger } from '@/utils/logger';
 
 export default async function fetchBookById(
   id: string
@@ -20,7 +21,13 @@ export default async function fetchBookById(
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('❌ fetchBookById - Error response:', errorText);
+      logger.error('Hardcover book could not be retrieved', {
+        additionalData: {
+          bookId: id,
+          status: response.status,
+          body: errorText,
+        },
+      });
       throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
     }
 
@@ -29,7 +36,11 @@ export default async function fetchBookById(
     // La API ya devuelve el libro mapeado, no necesitamos mapearlo de nuevo
     return data as HardcoverBook;
   } catch (error: any) {
-    console.error('💥 fetchBookById - Error details:', error);
+    logger.error(
+      'Hardcover book could not be retrieved',
+      { additionalData: { bookId: id } },
+      error
+    );
     throw new Error(`Failed to fetch books: ${error.message}`);
   }
 }

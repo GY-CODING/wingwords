@@ -25,7 +25,7 @@ function UserProfileContent() {
   useEffect(() => {
     if (isOwnProfile) router.replace('/profile');
   }, [isOwnProfile, router]);
-  const { data: user, isLoading } = useAccountsUser(userId);
+  const { data: user, lists, isLoading } = useAccountsUser(userId);
   const profilePage = useProfilePage({ userId, basePath: `/users/${userId}` });
   const {
     isFriend,
@@ -68,6 +68,7 @@ function UserProfileContent() {
             isRemovingFriend: isRemoving,
             onAddFriend: handleAddFriend,
             onRemoveFriend: handleRemoveFriend,
+            lists,
           },
         })}
       />

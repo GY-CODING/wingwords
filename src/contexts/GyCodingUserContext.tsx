@@ -3,8 +3,8 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { User } from '@/domain/user.model';
 import useSWR from 'swr';
-import fetchUser from '@/app/actions/accounts/fetchUser';
-import { SWR_KEYS } from '@/lib/swrKeys';
+import { fetchSessionUser } from '@/hooks/useUser';
+import { API_ROUTES } from '@/lib/apiRoutes';
 
 interface GyCodingUserContextType {
   user: User | null;
@@ -29,7 +29,7 @@ export const GyCodingUserProvider = ({
     data: user,
     isLoading,
     error,
-  } = useSWR(SWR_KEYS.user, fetchUser, {
+  } = useSWR(API_ROUTES.me, fetchSessionUser, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
     dedupingInterval: 5000,

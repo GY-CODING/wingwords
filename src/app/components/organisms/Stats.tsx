@@ -1,6 +1,5 @@
 'use client';
 import type HardcoverBook from '@/domain/HardcoverBook';
-import { useStats } from '@/hooks/useStats';
 import { useStatsFromBooks } from '@/hooks/useStatsFromBooks';
 import { useTranslation } from '@/hooks/useTranslation';
 import { RootState } from '@/store';
@@ -22,18 +21,13 @@ import StatsSkeleton from '../molecules/StatsSkeleton';
 
 interface StatsComponentProps {
   id: UUID;
-  books?: HardcoverBook[];
+  books: HardcoverBook[];
   booksLoading?: boolean;
 }
 
 /**
- * Componente de estadísticas optimizado.
- *
- * Calcula stats de dos formas (en orden de prioridad):
- * 1. Si recibe `books` como prop, calcula stats en memoria (rápido)
- * 2. Si no, usa el hook `useStats` tradicional (fetch al backend)
- *
- * También integra Redux para cachear stats del usuario actual.
+ * Statistics computed in memory from the profile's books
+ * (the back has no stats endpoint). The current user's stats are cached in Redux.
  */
 export default function StatsComponent({
   id,
@@ -44,37 +38,15 @@ export default function StatsComponent({
   const { t } = useTranslation();
   const isCurrentUser = storedStats.userId === id.toString();
 
-  // Hook de stats desde libros (si están disponibles)
   const statsFromBooks = useStatsFromBooks(books, booksLoading);
+  const useStoredStats = isCurrentUser && !!storedStats.data;
 
-  // Hook de stats desde API (fallback) - SOLO si books NO se pasó como prop
-  // Si books es undefined, hacer fetch. Si es array (vacío o no), usar statsFromBooks
-  const shouldFetchFromAPI = books === undefined;
-  const statsFromAPI = useStats(shouldFetchFromAPI ? id : null);
-
-  // Decidir qué fuente usar (prioridad: Redux > books prop > API)
-  const data =
-    isCurrentUser && storedStats.data
-      ? storedStats.data
-      : books !== undefined
-        ? statsFromBooks.data
-        : statsFromAPI.data;
-
-  const isLoading =
-    isCurrentUser && storedStats.data
-      ? storedStats.isLoading
-      : books !== undefined
-        ? statsFromBooks.isLoading || booksLoading
-        : statsFromAPI.isLoading;
-
-  const error =
-    isCurrentUser && storedStats.data
-      ? storedStats.error
-        ? new Error(storedStats.error)
-        : null
-      : books !== undefined
-        ? statsFromBooks.error
-        : statsFromAPI.error;
+  const data = useStoredStats ? storedStats.data : statsFromBooks.data;
+  const isLoading = useStoredStats
+    ? storedStats.isLoading
+    : statsFromBooks.isLoading || booksLoading;
+  const storedError = storedStats.error ? new Error(storedStats.error) : null;
+  const error = useStoredStats ? storedError : statsFromBooks.error;
 
   // Mostrar skeleton SOLO cuando está cargando
   if (isLoading) {

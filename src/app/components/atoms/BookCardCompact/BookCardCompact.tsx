@@ -16,6 +16,7 @@ import {
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ratioToPercent, truncatePercent } from '@/utils/functions/progress';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const MotionBox = motion(Box) as any;
@@ -193,9 +194,9 @@ export const BookCardCompact = ({ book, onClick }: BookCardCompactProps) => {
   const progress =
     currentStatus === EBookStatus.READING && rawProgress
       ? rawProgress <= 1
-        ? Math.round(rawProgress * 100)
+        ? ratioToPercent(rawProgress)
         : editionPages && editionPages > 0
-          ? Math.min(100, Math.round((rawProgress / editionPages) * 100))
+          ? Math.min(100, truncatePercent((rawProgress / editionPages) * 100))
           : null
       : null;
 

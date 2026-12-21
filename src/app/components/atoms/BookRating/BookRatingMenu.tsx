@@ -56,9 +56,11 @@ const BookRatingMenu: React.FC<Props> = ({
           borderRadius: '16px',
           minWidth: { xs: 'calc(100vw - 32px)', sm: 560, md: 660 },
           maxWidth: { xs: 'calc(100vw - 32px)', sm: 660, md: 760 },
-          background: 'rgba(17, 24, 39, 0.92)',
+          // Same look as the iOS sheet: page black with a soft purple glow on top.
+          background:
+            'radial-gradient(520px 280px at 50% 0%, rgba(147,51,234,0.2), transparent 70%), rgba(10, 10, 10, 0.96)',
           backdropFilter: 'blur(24px)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          border: '1px solid rgba(192, 132, 252, 0.16)',
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
         },
       }}

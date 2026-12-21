@@ -2,8 +2,10 @@
 'use client';
 
 import AnimatedAlert from '@/app/components/atoms/Alert/Alert';
-import { BookRating } from '@/app/components/atoms/BookRating/BookRating';
+import { BookReadingPanel } from '@/app/books/components/BookReadingPanel';
 import { useHallOfFame } from '@/hooks/useHallOfFame';
+import { HallOfFameToggle } from '@/app/books/components/HallOfFameToggle';
+import { HALL_OF_FAME_MAX_BOOKS } from '@/utils/constants/hallOfFame';
 import { useUser } from '@/hooks/useUser';
 import { ESeverity } from '@/utils/constants/ESeverity';
 import { lora } from '@/utils/fonts/fonts';
@@ -11,8 +13,7 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import NorthEastIcon from '@mui/icons-material/NorthEast';
 import StarIcon from '@mui/icons-material/Star';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-import { Avatar, Box, IconButton, Skeleton, Typography } from '@mui/material';
+import { Avatar, Box, Skeleton, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -111,23 +112,23 @@ export default function BookDetails() {
   const {
     data: hallOfFame,
     handleAddBookToHallOfFame,
-    setIsLoadingToAddHallOfFame,
+    isLoadingAddToHallOfFame,
+    isLoadingDeleteToHallOfFame,
     setIsUpdatedAddToHallOfFame,
     setIsErrorAddToHallOfFame,
     isErrorAddToHallOfFame,
     isUpdatedAddToHallOfFame,
     handleDeleteBookToHallOfFame,
-    setIsLoadingToDeleteHallOfFame,
-    setIsUpdatedDeleteToHallOfFame,
     setIsErrorDeleteToHallOfFame,
     isUpdatedDeleteToHallOfFame,
+    setIsUpdatedDeleteToHallOfFame,
     isErrorDeleteToHallOfFame,
   } = useHallOfFame(user?.id || '');
 
-  const isOnHallOfFame = hallOfFame?.books.some((b) => {
-    const id = typeof b === 'string' ? b : b.id;
-    return id === book?.id;
-  });
+  const isOnHallOfFame =
+    !!book && !!hallOfFame?.books.includes(String(book.id));
+  const isHallOfFameFull =
+    (hallOfFame?.books.length ?? 0) >= HALL_OF_FAME_MAX_BOOKS;
   const isLoggedIn = !!user;
   const { t } = useTranslation();
 
@@ -139,23 +140,6 @@ export default function BookDetails() {
   if (isMergedLoading) {
     return <BookDetailsSkeleton />;
   }
-
-  const handleClick = () => {
-    if (isOnHallOfFame) {
-      setIsLoadingToDeleteHallOfFame(true);
-      setIsUpdatedDeleteToHallOfFame(false);
-      setIsErrorDeleteToHallOfFame(false);
-      handleDeleteBookToHallOfFame(book?.id || '');
-      setIsLoadingToAddHallOfFame(false);
-      setIsUpdatedAddToHallOfFame(false);
-      setIsErrorAddToHallOfFame(false);
-    } else {
-      setIsLoadingToAddHallOfFame(false);
-      setIsUpdatedAddToHallOfFame(false);
-      setIsErrorAddToHallOfFame(false);
-      handleAddBookToHallOfFame(book?.id || '');
-    }
-  };
 
   return (
     <Box
@@ -263,67 +247,42 @@ export default function BookDetails() {
                 )}
               </Box>
 
-              {/* Actions below cover */}
+              {/* "Your reading", always open under the cover */}
               <Box
                 sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  mt: 2.5,
+                  mt: 3,
+                  width: { xs: '100%', md: 320 },
+                  maxWidth: 440,
                 }}
               >
-                {/* Rating stars */}
-                <BookRating
+                <BookReadingPanel
                   apiBook={book as any}
                   bookId={book?.id || ''}
                   isRatingLoading={isMergedLoading}
                   mutate={mutate as any}
                   isLoggedIn={isLoggedIn}
                   selectedEdition={selectedEdition}
+                  pageCount={
+                    selectedEdition?.pages || book?.pageCount || undefined
+                  }
+                  hallOfFame={
+                    user &&
+                    book && (
+                      <HallOfFameToggle
+                        isInHallOfFame={isOnHallOfFame}
+                        isFull={isHallOfFameFull}
+                        isLoading={
+                          isLoadingAddToHallOfFame ||
+                          isLoadingDeleteToHallOfFame
+                        }
+                        onAdd={() => handleAddBookToHallOfFame(String(book.id))}
+                        onRemove={() =>
+                          handleDeleteBookToHallOfFame(String(book.id))
+                        }
+                      />
+                    )
+                  }
                 />
-
-                {/* Hall of Fame */}
-                {user && (
-                  <IconButton
-                    onClick={handleClick}
-                    sx={{
-                      width: '100%',
-                      maxWidth: 260,
-                      minWidth: 220,
-                      borderRadius: '16px',
-                      gap: 1,
-                      py: 1.1,
-                      px: 2,
-                      // Dorado como en la app; más intenso si ya está dentro
-                      color: '#fbbf24',
-                      background: isOnHallOfFame
-                        ? 'rgba(251,191,36,0.16)'
-                        : 'rgba(251,191,36,0.06)',
-                      border: isOnHallOfFame
-                        ? '1px solid rgba(251,191,36,0.45)'
-                        : '1px solid rgba(251,191,36,0.2)',
-                      transition: 'background-color 0.2s, border-color 0.2s',
-                      '&:hover': {
-                        background: 'rgba(251,191,36,0.18)',
-                        borderColor: 'rgba(251,191,36,0.5)',
-                      },
-                    }}
-                  >
-                    <WorkspacePremiumIcon sx={{ fontSize: 18 }} />
-                    <Typography
-                      sx={{
-                        fontFamily: lora.style.fontFamily,
-                        fontSize: '0.8rem',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {isOnHallOfFame
-                        ? t('book.detail.hallOfFame.in')
-                        : t('book.detail.hallOfFame.add')}
-                    </Typography>
-                  </IconButton>
-                )}
               </Box>
             </Box>
           </Box>
@@ -696,7 +655,7 @@ export default function BookDetails() {
       />
       <AnimatedAlert
         open={isUpdatedDeleteToHallOfFame}
-        onClose={() => setIsUpdatedAddToHallOfFame(false)}
+        onClose={() => setIsUpdatedDeleteToHallOfFame(false)}
         message={t('book.detail.hallOfFame.delete.success')}
         severity={ESeverity.SUCCESS}
       />

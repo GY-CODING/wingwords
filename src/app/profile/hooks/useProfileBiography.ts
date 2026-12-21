@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { useBiography } from '@/hooks/useBiography';
 import { User } from '@/domain/user.model';
+import { logger } from '@/utils/logger';
 
 interface UseProfileBiographyReturn {
   biography: string;
@@ -46,7 +47,7 @@ export function useProfileBiography(
         setIsEditingBiography(false);
       }
     } catch (error) {
-      console.error('[useProfileBiography] Error saving biography:', error);
+      logger.error('Biography could not be saved', {}, error);
     }
   }, [localBiography, handleUpdateBiography, isErrorBiography]);
 

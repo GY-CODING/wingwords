@@ -1,5 +1,6 @@
 import useSWR from 'swr';
 import { useMemo } from 'react';
+import { API_ROUTES } from '@/lib/apiRoutes';
 
 export type ProfileUserData = {
   editionId?: string;
@@ -37,7 +38,7 @@ type Result = {
  * - **shouldRetryOnError: false** - No reintenta automáticamente en error (evita spam)
  *
  * ## Paginación:
- * - Llama a `/api/public/books?profileId=${profileId}&page=${page}&size=${size}`
+ * - Llama a `/api/profiles/{profileId}/books?page&size`
  * - Acumula páginas hasta que la página devuelta sea menor al tamaño
  * - La key de SWR incluye profileId y pageSize para cache consistente
  *
@@ -56,7 +57,7 @@ export function useProfileBooks(profileId?: string, pageSize = 50): Result {
     let page = 0;
 
     while (true) {
-      const url = `/api/public/books?profileId=${id}&page=${page}&size=${pageSize}`;
+      const url = API_ROUTES.profileBooks(id, page, pageSize);
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const pageData = (await res.json()) as ProfileBookSummary[];

@@ -10,6 +10,7 @@ import { Box, Chip, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import { PROFILE_TABS, profileTabHref } from '../../utils/profileTabs';
 
 const MotionBox = motion(Box);
 
@@ -29,7 +30,7 @@ interface ProfileNavigationProps {
   hallOfFameCount?: number;
   children?: React.ReactNode;
   basePath?: string;
-  isOwnProfile?: boolean;
+  showListsTab?: boolean;
 }
 
 export const ProfileNavigation: React.FC<ProfileNavigationProps> = ({
@@ -39,24 +40,19 @@ export const ProfileNavigation: React.FC<ProfileNavigationProps> = ({
   hallOfFameCount = 0,
   children,
   basePath = '/profile',
-  isOwnProfile = true,
+  showListsTab = true,
 }) => {
   const router = useRouter();
   const { t } = useTranslation();
 
   const handleTabClick = (tabId: number) => {
-    if (tabId === 0) {
-      // Remove query param for Library tab
-      router.push(basePath);
-    } else {
-      router.push(`${basePath}?tab=${tabId}`);
-    }
+    router.push(profileTabHref(basePath, tabId));
     onTabChange(tabId);
   };
 
   const allNavigationItems: NavigationItem[] = [
     {
-      id: 0,
+      id: PROFILE_TABS.LIBRARY,
       label: t('profile.nav.library'),
       icon: <AutoStoriesIcon sx={{ fontSize: 20 }} />,
       color: '#c084fc',
@@ -64,14 +60,14 @@ export const ProfileNavigation: React.FC<ProfileNavigationProps> = ({
       badge: booksCount,
     },
     {
-      id: 1,
+      id: PROFILE_TABS.LISTS,
       label: t('profile.nav.lists'),
       icon: <FormatListBulletedIcon sx={{ fontSize: 20 }} />,
       color: '#c084fc',
       gradient: 'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
     },
     {
-      id: 2,
+      id: PROFILE_TABS.HALL_OF_FAME,
       label: t('profile.nav.hallOfFame'),
       icon: <WorkspacePremiumIcon sx={{ fontSize: 20 }} />,
       color: '#f59e0b',
@@ -79,14 +75,14 @@ export const ProfileNavigation: React.FC<ProfileNavigationProps> = ({
       badge: hallOfFameCount,
     },
     {
-      id: 3,
+      id: PROFILE_TABS.STATS,
       label: t('profile.nav.stats'),
       icon: <BarChartIcon sx={{ fontSize: 20 }} />,
       color: '#60a5fa',
       gradient: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
     },
     {
-      id: 4,
+      id: PROFILE_TABS.ACTIVITY,
       label: t('profile.nav.activity'),
       icon: <TimelineIcon sx={{ fontSize: 20 }} />,
       color: '#34d399',
@@ -94,9 +90,9 @@ export const ProfileNavigation: React.FC<ProfileNavigationProps> = ({
     },
   ];
 
-  const navigationItems = isOwnProfile
+  const navigationItems = showListsTab
     ? allNavigationItems
-    : allNavigationItems.filter((item) => item.id !== 1);
+    : allNavigationItems.filter((item) => item.id !== PROFILE_TABS.LISTS);
 
   return (
     <Box

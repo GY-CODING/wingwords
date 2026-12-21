@@ -1,5 +1,7 @@
 'use server';
 
+import { logger } from '@/utils/logger';
+
 export interface AuthorSearchResult {
   id: number;
   name: string;
@@ -20,7 +22,9 @@ export default async function queryAuthors(
   });
 
   if (!response.ok) {
-    console.error('queryAuthors error:', await response.text());
+    logger.error('Hardcover author search failed', {
+      additionalData: { status: response.status, body: await response.text() },
+    });
     return [];
   }
 

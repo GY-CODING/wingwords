@@ -1,9 +1,15 @@
-import { Friend } from '@/domain/friend.model';
-import getFriends from '@/app/actions/accounts/user/friend/friends';
-import useSWR, { useSWRConfig } from 'swr';
-import deleteFriend from '@/app/actions/accounts/user/friend/deleteFriend';
+import { Profile } from '@gycoding/nebula';
 import { useState } from 'react';
-import { SWR_KEYS } from '@/lib/swrKeys';
+import useSWR, { useSWRConfig } from 'swr';
+import { removeFriend } from '@/app/actions/gy-books/friends';
+import { useCacheSync } from '@/hooks/cache/useCacheSync';
+import { Friend } from '@/domain/friend.model';
+import { API_ROUTES } from '@/lib/apiRoutes';
+import { fetchJson } from '@/lib/http/fetchJson';
+import { toFriend } from '@/mapper/profile.mapper';
+
+const fetchFriends = async (url: string): Promise<Friend[]> =>
+  (await fetchJson<Profile[]>(url)).map(toFriend);
 
 interface useFriendsProps {
   data: Friend[] | undefined;
@@ -26,17 +32,15 @@ interface useFriendsProps {
 }
 
 export function useFriends(): useFriendsProps {
-  const { data, isLoading, error } = useSWR(SWR_KEYS.friends, getFriends, {
+  const { data, isLoading, error } = useSWR(API_ROUTES.friends, fetchFriends, {
     shouldRetryOnError: false,
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
     dedupingInterval: 60000,
     keepPreviousData: true,
-    onError: (err) => {
-      console.error('Error loading friends:', err);
-    },
   });
   const { mutate } = useSWRConfig();
+  const cacheSync = useCacheSync();
 
   const [isLoadingDelete, setIsLoadingDelete] = useState(false);
   const [errorDelete, setErrorDelete] = useState<Error | null>(null);
@@ -56,7 +60,7 @@ export function useFriends(): useFriendsProps {
       await mutateFn(null, { revalidate: false });
     } else {
       await mutate(
-        SWR_KEYS.friends,
+        API_ROUTES.friends,
         (current: Friend[] | undefined) =>
           current?.filter((f) => f.id !== userId),
         { revalidate: false }
@@ -64,16 +68,17 @@ export function useFriends(): useFriendsProps {
     }
 
     try {
-      await deleteFriend(userId);
+      await removeFriend(userId);
       setIsSuccessDelete(true);
+      await cacheSync.friendshipChanged(userId);
       // Sincronizar con el servidor
       if (!mutateFn) {
-        await mutate(SWR_KEYS.friends);
+        await mutate(API_ROUTES.friends);
       }
     } catch (error) {
       setErrorDelete(error as Error);
       // Rollback: revalidar desde el servidor
-      await mutate(SWR_KEYS.friends);
+      await mutate(API_ROUTES.friends);
     } finally {
       setIsLoadingDelete(false);
     }
@@ -81,7 +86,7 @@ export function useFriends(): useFriendsProps {
 
   const count = data?.length;
   return {
-    data: data as Friend[] | undefined,
+    data,
     isLoading,
     error,
     count: count || 0,
