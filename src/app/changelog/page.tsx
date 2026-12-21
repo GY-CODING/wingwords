@@ -3,14 +3,7 @@
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { lora } from '@/utils/fonts/fonts';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import {
-  Box,
-  Chip,
-  Container,
-  IconButton,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Box, Chip, Container, IconButton, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import React from 'react';
@@ -289,25 +282,24 @@ export default function ChangelogPage() {
           transition={{ duration: 0.4 }}
           sx={{ mb: 2 }}
         >
-          <Tooltip title="Back">
-            <IconButton
-              component={Link}
-              href="/"
-              sx={{
-                color: 'rgba(255,255,255,0.5)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '10px',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  color: '#a855f7',
-                  borderColor: 'rgba(147,51,234,0.4)',
-                  background: 'rgba(147,51,234,0.08)',
-                },
-              }}
-            >
-              <ArrowBackIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          <IconButton
+            aria-label="Back"
+            component={Link}
+            href="/"
+            sx={{
+              color: 'rgba(255,255,255,0.5)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: '10px',
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                color: '#a855f7',
+                borderColor: 'rgba(147,51,234,0.4)',
+                background: 'rgba(147,51,234,0.08)',
+              },
+            }}
+          >
+            <ArrowBackIcon fontSize="small" />
+          </IconButton>
         </MotionBox>
 
         {/* Page header */}

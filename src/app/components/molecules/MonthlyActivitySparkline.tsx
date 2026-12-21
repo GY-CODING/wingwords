@@ -187,7 +187,6 @@ const MonthlyActivitySparkline: React.FC<MonthlyActivitySparklineProps> = ({
           data={monthlyBooksRead}
           height={110}
           plotType="line"
-          showTooltip
           showHighlight
           color="#9333ea"
           valueFormatter={(v) => `${v} book${v !== 1 ? 's' : ''}`}

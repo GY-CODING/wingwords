@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, IconButton, TextField, Tooltip } from '@mui/material';
+import { Box, IconButton, TextField } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import { lora } from '@/utils/fonts/fonts';
@@ -92,39 +92,38 @@ export function ListMetaEditor({
         }}
       />
       <Box sx={{ display: 'flex', gap: 1 }}>
-        <Tooltip title={t('lists.detail.save')}>
-          <IconButton
-            onClick={handleSave}
-            disabled={isSaving || !name.trim()}
-            size="small"
-            sx={{
-              background: 'rgba(168,85,247,0.15)',
-              border: '1px solid rgba(168,85,247,0.4)',
-              color: '#c084fc',
-              '&:hover': { background: 'rgba(168,85,247,0.3)' },
-              '&.Mui-disabled': { opacity: 0.4 },
-            }}
-          >
-            <CheckIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title={t('lists.detail.cancel')}>
-          <IconButton
-            onClick={onCancel}
-            size="small"
-            sx={{
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              color: 'rgba(255,255,255,0.4)',
-              '&:hover': {
-                background: 'rgba(255,255,255,0.08)',
-                color: '#fff',
-              },
-            }}
-          >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
+        <IconButton
+          aria-label={t('lists.detail.save')}
+          onClick={handleSave}
+          disabled={isSaving || !name.trim()}
+          size="small"
+          sx={{
+            background: 'rgba(168,85,247,0.15)',
+            border: '1px solid rgba(168,85,247,0.4)',
+            color: '#c084fc',
+            '&:hover': { background: 'rgba(168,85,247,0.3)' },
+            '&.Mui-disabled': { opacity: 0.4 },
+          }}
+        >
+          <CheckIcon fontSize="small" />
+        </IconButton>
+
+        <IconButton
+          aria-label={t('lists.detail.cancel')}
+          onClick={onCancel}
+          size="small"
+          sx={{
+            background: 'rgba(255,255,255,0.04)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            color: 'rgba(255,255,255,0.4)',
+            '&:hover': {
+              background: 'rgba(255,255,255,0.08)',
+              color: '#fff',
+            },
+          }}
+        >
+          <CloseIcon fontSize="small" />
+        </IconButton>
       </Box>
     </Box>
   );

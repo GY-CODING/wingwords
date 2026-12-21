@@ -1,14 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  Box,
-  Chip,
-  IconButton,
-  Skeleton,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Box, Chip, IconButton, Skeleton, Typography } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -149,25 +142,24 @@ export const BookGridCard: React.FC<BookGridCardProps> = ({
             transition: 'opacity 0.12s ease',
           }}
         >
-          <Tooltip title={t('lists.detail.remove')} placement="top">
-            <IconButton
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                onRemove(item.id);
-              }}
-              sx={{
-                background: 'rgba(0,0,0,0.6)',
-                backdropFilter: 'blur(4px)',
-                color: 'rgba(255,255,255,0.7)',
-                width: 26,
-                height: 26,
-                '&:hover': { background: 'rgba(239,68,68,0.9)', color: '#fff' },
-              }}
-            >
-              <DeleteOutlineIcon sx={{ fontSize: 14 }} />
-            </IconButton>
-          </Tooltip>
+          <IconButton
+            aria-label={t('lists.detail.remove')}
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove(item.id);
+            }}
+            sx={{
+              background: 'rgba(0,0,0,0.6)',
+              backdropFilter: 'blur(4px)',
+              color: 'rgba(255,255,255,0.7)',
+              width: 26,
+              height: 26,
+              '&:hover': { background: 'rgba(239,68,68,0.9)', color: '#fff' },
+            }}
+          >
+            <DeleteOutlineIcon sx={{ fontSize: 14 }} />
+          </IconButton>
         </Box>
       )}
 
@@ -208,23 +200,21 @@ export const BookGridCard: React.FC<BookGridCardProps> = ({
             'linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, transparent 100%)',
         }}
       >
-        <Tooltip title={item.title} arrow placement="top">
-          <Typography
-            sx={{
-              fontFamily: lora.style.fontFamily,
-              fontWeight: 800,
-              fontSize: '0.95rem',
-              color: '#fff',
-              lineHeight: 1.3,
-              letterSpacing: '.04rem',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {item.title || item.id}
-          </Typography>
-        </Tooltip>
+        <Typography
+          sx={{
+            fontFamily: lora.style.fontFamily,
+            fontWeight: 800,
+            fontSize: '0.95rem',
+            color: '#fff',
+            lineHeight: 1.3,
+            letterSpacing: '.04rem',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {item.title || item.id}
+        </Typography>
 
         {item.authorName && (
           <Typography

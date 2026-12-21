@@ -100,7 +100,7 @@ export const ShowcaseBook: React.FC<ShowcaseBookProps> = ({
             backgroundColor: color,
             transform: `translateZ(${depth / 2}px)`,
             boxShadow: isCenter
-              ? '0 0 0 1px rgba(251,191,36,0.45), 0 18px 50px rgba(0,0,0,0.6), 0 0 60px rgba(245,158,11,0.16)'
+              ? '0 0 0 1px rgba(251,191,36,0.45), 0 18px 50px rgba(0,0,0,0.6)'
               : '0 10px 30px rgba(0,0,0,0.55)',
           }}
         >

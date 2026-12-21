@@ -20,7 +20,6 @@ import {
   MenuItem,
   Select,
   TextField,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
@@ -320,29 +319,27 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
   };
 
   const renderOrderButton = () => (
-    <Tooltip title={t('profile.filter.sort')} arrow>
-      <MotionIconButton
-        onClick={handleOrderMenuOpen}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        sx={{
-          background: orderBy
-            ? 'rgba(255, 255, 255, 0.08)'
-            : 'rgba(255, 255, 255, 0.04)',
-          backdropFilter: 'blur(10px)',
-          border: `1px solid rgba(255, 255, 255, ${orderBy ? '0.12' : '0.08'})`,
-          color: 'rgba(255, 255, 255, 0.7)',
-          width: 32,
-          height: 32,
-          '&:hover': {
-            background: 'rgba(255, 255, 255, 0.1)',
-            borderColor: 'rgba(255, 255, 255, 0.15)',
-          },
-        }}
-      >
-        <SortIcon sx={{ fontSize: 16 }} />
-      </MotionIconButton>
-    </Tooltip>
+    <MotionIconButton
+      onClick={handleOrderMenuOpen}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      sx={{
+        background: orderBy
+          ? 'rgba(255, 255, 255, 0.08)'
+          : 'rgba(255, 255, 255, 0.04)',
+        backdropFilter: 'blur(10px)',
+        border: `1px solid rgba(255, 255, 255, ${orderBy ? '0.12' : '0.08'})`,
+        color: 'rgba(255, 255, 255, 0.7)',
+        width: 32,
+        height: 32,
+        '&:hover': {
+          background: 'rgba(255, 255, 255, 0.1)',
+          borderColor: 'rgba(255, 255, 255, 0.15)',
+        },
+      }}
+    >
+      <SortIcon sx={{ fontSize: 16 }} />
+    </MotionIconButton>
   );
 
   // Mobile version - solo botón que abre drawer
@@ -350,29 +347,27 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
     return (
       <>
         {/* Botón de filtros */}
-        <Tooltip title={t('profile.filter.title')} arrow>
-          <Badge badgeContent={activeFiltersCount} color="secondary">
-            <MotionIconButton
-              onClick={() => setMobileDrawerOpen(true)}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              sx={{
-                background: 'rgba(255, 255, 255, 0.04)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: 'rgba(255, 255, 255, 0.7)',
-                width: 36,
-                height: 36,
-                '&:hover': {
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  borderColor: 'rgba(255, 255, 255, 0.15)',
-                },
-              }}
-            >
-              <FilterListIcon sx={{ fontSize: 18 }} />
-            </MotionIconButton>
-          </Badge>
-        </Tooltip>
+        <Badge badgeContent={activeFiltersCount} color="secondary">
+          <MotionIconButton
+            onClick={() => setMobileDrawerOpen(true)}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            sx={{
+              background: 'rgba(255, 255, 255, 0.04)',
+              backdropFilter: 'blur(10px)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              color: 'rgba(255, 255, 255, 0.7)',
+              width: 36,
+              height: 36,
+              '&:hover': {
+                background: 'rgba(255, 255, 255, 0.08)',
+                borderColor: 'rgba(255, 255, 255, 0.15)',
+              },
+            }}
+          >
+            <FilterListIcon sx={{ fontSize: 18 }} />
+          </MotionIconButton>
+        </Badge>
 
         {/* Mobile Drawer con todo (view toggle + filtros + orden) */}
         <BooksFilterMobileDrawer
@@ -432,61 +427,52 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
         )}
 
         {/* Botón de expandir/colapsar filtros */}
-        <Tooltip
-          title={
-            filtersExpanded
-              ? t('library.filters.hide')
-              : t('profile.filter.title')
-          }
-          arrow
+        <MotionIconButton
+          onClick={() => setFiltersExpanded(!filtersExpanded)}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          sx={{
+            background: filtersExpanded
+              ? 'rgba(255, 255, 255, 0.08)'
+              : 'rgba(255, 255, 255, 0.04)',
+            backdropFilter: 'blur(10px)',
+            border: `1px solid rgba(255, 255, 255, ${filtersExpanded ? '0.12' : '0.08'})`,
+            color: 'rgba(255, 255, 255, 0.7)',
+            width: 32,
+            height: 32,
+            position: 'relative',
+            '&:hover': {
+              background: 'rgba(255, 255, 255, 0.1)',
+              borderColor: 'rgba(255, 255, 255, 0.15)',
+            },
+          }}
         >
-          <MotionIconButton
-            onClick={() => setFiltersExpanded(!filtersExpanded)}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <Badge
+            badgeContent={activeFiltersCount}
+            color="secondary"
             sx={{
-              background: filtersExpanded
-                ? 'rgba(255, 255, 255, 0.08)'
-                : 'rgba(255, 255, 255, 0.04)',
-              backdropFilter: 'blur(10px)',
-              border: `1px solid rgba(255, 255, 255, ${filtersExpanded ? '0.12' : '0.08'})`,
-              color: 'rgba(255, 255, 255, 0.7)',
-              width: 32,
-              height: 32,
-              position: 'relative',
-              '&:hover': {
-                background: 'rgba(255, 255, 255, 0.1)',
-                borderColor: 'rgba(255, 255, 255, 0.15)',
+              '& .MuiBadge-badge': {
+                right: 2,
+                top: 2,
+                fontSize: 9,
+                height: 14,
+                minWidth: 14,
+                padding: '0 4px',
               },
             }}
           >
-            <Badge
-              badgeContent={activeFiltersCount}
-              color="secondary"
-              sx={{
-                '& .MuiBadge-badge': {
-                  right: 2,
-                  top: 2,
-                  fontSize: 9,
-                  height: 14,
-                  minWidth: 14,
-                  padding: '0 4px',
-                },
-              }}
-            >
-              {filtersExpanded ? (
-                <ExpandLessIcon sx={{ fontSize: 16 }} />
-              ) : (
-                <FilterAltIcon
-                  sx={{
-                    fontSize: 16,
-                    color: activeFiltersCount > 0 ? '#a855f7' : undefined,
-                  }}
-                />
-              )}
-            </Badge>
-          </MotionIconButton>
-        </Tooltip>
+            {filtersExpanded ? (
+              <ExpandLessIcon sx={{ fontSize: 16 }} />
+            ) : (
+              <FilterAltIcon
+                sx={{
+                  fontSize: 16,
+                  color: activeFiltersCount > 0 ? '#a855f7' : undefined,
+                }}
+              />
+            )}
+          </Badge>
+        </MotionIconButton>
       </Box>
 
       {/* Panel de filtros expandido */}
@@ -747,40 +733,33 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
                 </Typography>
                 {renderOrderButton()}
                 {orderBy && (
-                  <Tooltip
-                    title={`Sort ${
-                      orderDirection === 'asc' ? 'Ascending' : 'Descending'
-                    }`}
-                    arrow
+                  <MotionIconButton
+                    onClick={() =>
+                      onOrderDirectionChange(
+                        orderDirection === 'asc' ? 'desc' : 'asc'
+                      )
+                    }
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    sx={{
+                      background: 'rgba(255, 255, 255, 0.06)',
+                      backdropFilter: 'blur(10px)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      color: 'rgba(255, 255, 255, 0.7)',
+                      width: 32,
+                      height: 32,
+                      '&:hover': {
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        borderColor: 'rgba(255, 255, 255, 0.15)',
+                      },
+                    }}
                   >
-                    <MotionIconButton
-                      onClick={() =>
-                        onOrderDirectionChange(
-                          orderDirection === 'asc' ? 'desc' : 'asc'
-                        )
-                      }
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      sx={{
-                        background: 'rgba(255, 255, 255, 0.06)',
-                        backdropFilter: 'blur(10px)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                        color: 'rgba(255, 255, 255, 0.7)',
-                        width: 32,
-                        height: 32,
-                        '&:hover': {
-                          background: 'rgba(255, 255, 255, 0.1)',
-                          borderColor: 'rgba(255, 255, 255, 0.15)',
-                        },
-                      }}
-                    >
-                      {orderDirection === 'asc' ? (
-                        <ArrowUpwardIcon sx={{ fontSize: 16 }} />
-                      ) : (
-                        <ArrowDownwardIcon sx={{ fontSize: 16 }} />
-                      )}
-                    </MotionIconButton>
-                  </Tooltip>
+                    {orderDirection === 'asc' ? (
+                      <ArrowUpwardIcon sx={{ fontSize: 16 }} />
+                    ) : (
+                      <ArrowDownwardIcon sx={{ fontSize: 16 }} />
+                    )}
+                  </MotionIconButton>
                 )}
               </Box>
             </Box>

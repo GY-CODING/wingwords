@@ -10,7 +10,6 @@ import {
   LinearProgress,
   Rating,
   Skeleton,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import { motion } from 'framer-motion';
@@ -316,24 +315,23 @@ export const BookCardCompact = ({ book, onClick }: BookCardCompactProps) => {
             gap: { xs: '2px', sm: '4px' },
           }}
         >
-          <Tooltip title={title} arrow placement="top">
-            <Typography
-              variant="subtitle1"
-              sx={{
-                color: '#FFFFFF',
-                fontWeight: '700',
-                fontSize: { xs: '0.95rem', sm: '1.05rem' },
-                fontFamily: lora.style.fontFamily,
-                lineHeight: 1.3,
-                textOverflow: 'ellipsis',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                textShadow: 'none',
-              }}
-            >
-              {title}
-            </Typography>
-          </Tooltip>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              color: '#FFFFFF',
+              fontWeight: '700',
+              fontSize: { xs: '0.95rem', sm: '1.05rem' },
+              fontFamily: lora.style.fontFamily,
+              lineHeight: 1.3,
+              textOverflow: 'ellipsis',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textShadow: 'none',
+            }}
+          >
+            {title}
+          </Typography>
+
           <Typography
             sx={{
               color: 'rgba(255, 255, 255, 0.75)',

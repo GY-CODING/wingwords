@@ -3,6 +3,7 @@
 import type { UserProfileBook } from '@/domain/user.model';
 import { getBookDisplayData } from '@/hooks/useBookDisplay';
 import { useTranslation } from '@/hooks/useTranslation';
+import { SummaryPills, SUMMARY_COLORS } from '../SummaryPills/SummaryPills';
 import { lora } from '@/utils/fonts/fonts';
 import { EBookStatus } from '@gycoding/nebula';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
@@ -342,75 +343,29 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
         }}
       >
         {/* Resumen en píldoras, como en la app: "● 29 Terminados" */}
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 1,
-            justifyContent: 'flex-start',
-            flexWrap: 'wrap',
-            mb: 2,
-          }}
-        >
-          {[
-            {
-              key: 'finished',
-              color: '#5ee6a8',
-              value: stats.completed,
-              label: t('profile.calendar.stats.finished'),
-            },
-            {
-              key: 'reading',
-              color: '#818cf8',
-              value: stats.reading,
-              label: t('profile.calendar.stats.reading'),
-            },
-            {
-              key: 'pages',
-              color: '#fbbf24',
-              value: stats.totalPages.toLocaleString(),
-              label: t('profile.calendar.stats.pages'),
-            },
-          ]
-            .filter((p) => p.key !== 'reading' || stats.reading > 0)
-            .map((p) => (
-              <Box
-                key={p.key}
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 0.9,
-                  height: 34,
-                  px: 1.5,
-                  borderRadius: 999,
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  fontFamily: lora.style.fontFamily,
-                  fontSize: 13.5,
-                  color: 'rgba(255, 255, 255, 0.6)',
-                }}
-              >
-                <Box
-                  component="span"
-                  sx={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: '50%',
-                    background: p.color,
-                  }}
-                />
-                <Box
-                  component="span"
-                  sx={{
-                    color: '#fff',
-                    fontWeight: 700,
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
-                >
-                  {p.value}
-                </Box>
-                {p.label}
-              </Box>
-            ))}
+        <Box sx={{ mb: 2 }}>
+          <SummaryPills
+            pills={[
+              {
+                key: 'finished',
+                color: SUMMARY_COLORS.finished,
+                value: stats.completed,
+                label: t('profile.calendar.stats.finished'),
+              },
+              {
+                key: 'reading',
+                color: SUMMARY_COLORS.reading,
+                value: stats.reading,
+                label: t('profile.calendar.stats.reading'),
+              },
+              {
+                key: 'pages',
+                color: SUMMARY_COLORS.pages,
+                value: stats.totalPages.toLocaleString(),
+                label: t('profile.calendar.stats.pages'),
+              },
+            ].filter((p) => p.key !== 'reading' || stats.reading > 0)}
+          />
         </Box>
       </MotionBox>
 

@@ -7,14 +7,7 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import CakeIcon from '@mui/icons-material/Cake';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import {
-  Avatar,
-  Box,
-  IconButton,
-  Skeleton,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Avatar, Box, IconButton, Skeleton, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -175,22 +168,21 @@ function AuthorBookCard({ book }: { book: AuthorBook }) {
         >
           {book.series}
         </Typography>
-        <Tooltip title={book.title} arrow placement="top">
-          <Typography
-            sx={{
-              color: '#fff',
-              fontFamily: lora.style.fontFamily,
-              fontWeight: 700,
-              fontSize: { xs: '14px', md: '15px' },
-              overflow: 'hidden',
-              whiteSpace: 'nowrap',
-              textOverflow: 'ellipsis',
-              lineHeight: 1.3,
-            }}
-          >
-            {book.title}
-          </Typography>
-        </Tooltip>
+        <Typography
+          sx={{
+            color: '#fff',
+            fontFamily: lora.style.fontFamily,
+            fontWeight: 700,
+            fontSize: { xs: '14px', md: '15px' },
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
+            textOverflow: 'ellipsis',
+            lineHeight: 1.3,
+          }}
+        >
+          {book.title}
+        </Typography>
+
         {book.description && (
           <Typography
             sx={{

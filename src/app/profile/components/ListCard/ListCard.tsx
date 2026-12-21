@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Box, Typography, Chip, Tooltip } from '@mui/material';
+import { Box, Typography, Chip } from '@mui/material';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -253,23 +253,21 @@ export const ListCard: React.FC<ListCardProps> = ({
             '& > *': { flexShrink: 0 },
           }}
         >
-          <Tooltip title={list.name} placement="top" arrow>
-            <Typography
-              sx={{
-                fontFamily: lora.style.fontFamily,
-                fontWeight: 800,
-                fontSize: 18,
-                color: '#fff',
-                lineHeight: 1.25,
-                overflow: 'hidden',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-              }}
-            >
-              {list.name}
-            </Typography>
-          </Tooltip>
+          <Typography
+            sx={{
+              fontFamily: lora.style.fontFamily,
+              fontWeight: 800,
+              fontSize: 18,
+              color: '#fff',
+              lineHeight: 1.25,
+              overflow: 'hidden',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+            }}
+          >
+            {list.name}
+          </Typography>
 
           {list.description && (
             <Typography
