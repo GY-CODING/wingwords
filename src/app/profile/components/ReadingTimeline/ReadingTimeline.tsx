@@ -4,12 +4,10 @@ import { useTranslation } from '@/hooks/useTranslation';
 import type HardcoverBook from '@/domain/HardcoverBook';
 import type { UserProfileBook } from '@/domain/user.model';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
+import { SummaryPills, SUMMARY_COLORS } from '../SummaryPills/SummaryPills';
 import { lora } from '@/utils/fonts/fonts';
 import { EBookStatus } from '@gycoding/nebula';
-import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import SpeedIcon from '@mui/icons-material/Speed';
 import { Box, Chip, Paper, Typography } from '@mui/material';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
@@ -62,10 +60,14 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
 
         if (!startDate) return null;
 
-        // Calcular duración en DÍAS (no meses)
+        // Started and finished the same day counts as one day, as on iOS.
         const duration = endDate
-          ? Math.ceil(
-              (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)
+          ? Math.max(
+              Math.ceil(
+                (endDate.getTime() - startDate.getTime()) /
+                  (1000 * 60 * 60 * 24)
+              ),
+              1
             )
           : 0;
 
@@ -99,7 +101,11 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
         }
 
         const pagesPerDay =
-          duration > 0 ? Math.round(displayData.pageCount / duration) : 0;
+          duration > 0 &&
+          displayData.pageCount > 0 &&
+          book.userData?.status !== EBookStatus.NOT_FINISHED
+            ? Math.max(Math.floor(displayData.pageCount / duration), 1)
+            : 0;
 
         return {
           ...book,
@@ -113,6 +119,37 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
       .filter((book): book is TimelineBook => book !== null)
       .sort((a, b) => a.startDate!.getTime() - b.startDate!.getTime());
   }, [books]);
+
+  const withPages = timelineBooks.filter((b) => b.pagesPerDay > 0);
+  const summaryPills = [
+    {
+      key: 'finished',
+      color: SUMMARY_COLORS.finished,
+      value: timelineBooks.filter(
+        (b) => b.userData?.status === EBookStatus.READ
+      ).length,
+      label: t('profile.calendar.stats.finished'),
+    },
+    {
+      key: 'reading',
+      color: SUMMARY_COLORS.reading,
+      value: timelineBooks.filter(
+        (b) => b.userData?.status === EBookStatus.READING
+      ).length,
+      label: t('profile.calendar.stats.reading'),
+    },
+    {
+      key: 'pages',
+      color: SUMMARY_COLORS.pages,
+      value: withPages.length
+        ? Math.round(
+            withPages.reduce((sum, b) => sum + b.pagesPerDay, 0) /
+              withPages.length
+          )
+        : 0,
+      label: t('profile.timeline.stats.pagesPerDay'),
+    },
+  ].filter((p) => p.value !== 0);
 
   const formatDate = (date: Date | null) => {
     if (!date) return '';
@@ -225,67 +262,7 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
         </Typography>
 
         {/* Quick stats */}
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 1,
-            justifyContent: 'flex-start',
-            flexWrap: 'wrap',
-          }}
-        >
-          <Chip
-            icon={<CheckCircleIcon />}
-            label={t('profile.timeline.completed', {
-              count: timelineBooks.filter(
-                (b) => b.userData?.status === EBookStatus.READ
-              ).length,
-            })}
-            sx={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              color: '#fff',
-              border: '1px solid rgba(52, 211, 153, 0.35)',
-              height: 34,
-              fontFamily: lora.style.fontFamily,
-              fontWeight: 600,
-              '& .MuiChip-icon': { color: '#34d399', marginRight: '4px' },
-            }}
-          />
-          <Chip
-            icon={<AutoStoriesIcon />}
-            label={t('profile.timeline.reading', {
-              count: timelineBooks.filter(
-                (b) => b.userData?.status === EBookStatus.READING
-              ).length,
-            })}
-            sx={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              color: '#fff',
-              border: '1px solid rgba(96, 165, 250, 0.35)',
-              height: 34,
-              fontFamily: lora.style.fontFamily,
-              fontWeight: 600,
-              '& .MuiChip-icon': { color: '#60a5fa', marginRight: '4px' },
-            }}
-          />
-          <Chip
-            icon={<SpeedIcon />}
-            label={t('profile.timeline.pagesPerDay', {
-              count: Math.round(
-                timelineBooks.reduce((sum, b) => sum + b.pagesPerDay, 0) /
-                  timelineBooks.length
-              ),
-            })}
-            sx={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              color: '#fff',
-              border: '1px solid rgba(245, 158, 11, 0.35)',
-              height: 34,
-              fontFamily: lora.style.fontFamily,
-              fontWeight: 600,
-              '& .MuiChip-icon': { color: '#f59e0b', marginRight: '4px' },
-            }}
-          />
-        </Box>
+        <SummaryPills pills={summaryPills} />
       </MotionBox>
 
       {/* Timeline Container con scroll horizontal */}
@@ -518,23 +495,25 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
                         flexWrap: 'wrap',
                       }}
                     >
-                      <Chip
-                        label={`${book.duration}d`}
-                        size="small"
-                        sx={{
-                          height: 20,
-                          fontSize: 10,
-                          background: isReading
-                            ? 'rgba(96, 165, 250, 0.12)'
-                            : 'rgba(52, 211, 153, 0.12)',
-                          color: isReading ? '#60a5fa' : '#34d399',
-                          border: isReading
-                            ? '1px solid rgba(96, 165, 250, 0.2)'
-                            : '1px solid rgba(52, 211, 153, 0.2)',
-                          fontFamily: lora.style.fontFamily,
-                          '& .MuiChip-label': { px: 1 },
-                        }}
-                      />
+                      {book.endDate && (
+                        <Chip
+                          label={`${book.duration}d`}
+                          size="small"
+                          sx={{
+                            height: 20,
+                            fontSize: 10,
+                            background: isReading
+                              ? 'rgba(96, 165, 250, 0.12)'
+                              : 'rgba(52, 211, 153, 0.12)',
+                            color: isReading ? '#60a5fa' : '#34d399',
+                            border: isReading
+                              ? '1px solid rgba(96, 165, 250, 0.2)'
+                              : '1px solid rgba(52, 211, 153, 0.2)',
+                            fontFamily: lora.style.fontFamily,
+                            '& .MuiChip-label': { px: 1 },
+                          }}
+                        />
+                      )}
                       {book.pagesPerDay > 0 && (
                         <Chip
                           label={`${book.pagesPerDay} p/d`}

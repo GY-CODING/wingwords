@@ -3,7 +3,7 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import GridViewIcon from '@mui/icons-material/GridView';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import ViewListIcon from '@mui/icons-material/ViewList';
-import { Box, Tooltip } from '@mui/material';
+import { Box } from '@mui/material';
 import { motion } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
 import React from 'react';
@@ -81,70 +81,65 @@ export const BooksViewToggle: React.FC<BooksViewToggleProps> = ({
       {allViews.map((viewOption) => {
         const isActive = view === viewOption.type;
         return (
-          <Tooltip
+          <motion.div
             key={viewOption.type}
-            title={isActive ? '' : viewOption.label}
-            arrow
+            layout
+            transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+            style={{ display: 'inline-flex' }}
           >
-            <motion.div
-              layout
-              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-              style={{ display: 'inline-flex' }}
+            <Box
+              component="button"
+              type="button"
+              role="radio"
+              aria-checked={isActive}
+              aria-label={viewOption.label}
+              onClick={() => handleViewChange(viewOption.type)}
+              sx={{
+                position: 'relative',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.75,
+                height: 38,
+                px: isActive ? 1.5 : 1,
+                border: 0,
+                borderRadius: '12px',
+                cursor: 'pointer',
+                background: 'transparent',
+                color: isActive ? '#fff' : 'rgba(255, 255, 255, 0.55)',
+                fontFamily: lora.style.fontFamily,
+                fontSize: '0.9rem',
+                fontWeight: 600,
+                transition: 'color 0.2s',
+                outline: 'none',
+                '&:hover': { color: '#fff' },
+                '&:focus-visible': {
+                  boxShadow: '0 0 0 2px rgba(192,132,252,0.6)',
+                },
+                '& svg': { fontSize: '1.3rem', position: 'relative' },
+              }}
             >
-              <Box
-                component="button"
-                type="button"
-                role="radio"
-                aria-checked={isActive}
-                aria-label={viewOption.label}
-                onClick={() => handleViewChange(viewOption.type)}
-                sx={{
-                  position: 'relative',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 0.75,
-                  height: 38,
-                  px: isActive ? 1.5 : 1,
-                  border: 0,
-                  borderRadius: '12px',
-                  cursor: 'pointer',
-                  background: 'transparent',
-                  color: isActive ? '#fff' : 'rgba(255, 255, 255, 0.55)',
-                  fontFamily: lora.style.fontFamily,
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  transition: 'color 0.2s',
-                  outline: 'none',
-                  '&:hover': { color: '#fff' },
-                  '&:focus-visible': {
-                    boxShadow: '0 0 0 2px rgba(192,132,252,0.6)',
-                  },
-                  '& svg': { fontSize: '1.3rem', position: 'relative' },
-                }}
-              >
-                {isActive && (
-                  <MotionBox
-                    layoutId="activeViewBackground"
-                    transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                    sx={{
-                      position: 'absolute',
-                      inset: 0,
-                      borderRadius: '12px',
-                      background:
-                        'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
-                      boxShadow: '0 6px 18px -8px rgba(147, 51, 234, 0.8)',
-                    }}
-                  />
-                )}
-                {viewOption.icon}
-                {isActive && (
-                  <Box component="span" sx={{ position: 'relative' }}>
-                    {viewOption.short}
-                  </Box>
-                )}
-              </Box>
-            </motion.div>
-          </Tooltip>
+              {isActive && (
+                <MotionBox
+                  layoutId="activeViewBackground"
+                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                  sx={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: '12px',
+                    background:
+                      'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
+                    boxShadow: '0 6px 18px -8px rgba(147, 51, 234, 0.8)',
+                  }}
+                />
+              )}
+              {viewOption.icon}
+              {isActive && (
+                <Box component="span" sx={{ position: 'relative' }}>
+                  {viewOption.short}
+                </Box>
+              )}
+            </Box>
+          </motion.div>
         );
       })}
     </Box>

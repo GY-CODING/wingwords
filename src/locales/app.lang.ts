@@ -938,17 +938,9 @@ const appMessages = defineMessages({
     id: 'profile.timeline.subtitle',
     defaultMessage: 'Your adventure through {count} books',
   },
-  profileTimelineCompleted: {
-    id: 'profile.timeline.completed',
-    defaultMessage: '{count} completed',
-  },
-  profileTimelineReading: {
-    id: 'profile.timeline.reading',
-    defaultMessage: '{count} reading',
-  },
-  profileTimelinePagesPerDay: {
-    id: 'profile.timeline.pagesPerDay',
-    defaultMessage: '{count} pages/day avg',
+  profileTimelineStatsPagesPerDay: {
+    id: 'profile.timeline.stats.pagesPerDay',
+    defaultMessage: 'pages/day',
   },
   profileTimelineNow: { id: 'profile.timeline.now', defaultMessage: 'Now' },
 
@@ -1655,6 +1647,51 @@ const appMessages = defineMessages({
   changelogBadgeLatest: {
     id: 'changelog.badge.latest',
     defaultMessage: 'Latest',
+  },
+
+  // v1.2
+  changelogV12Date: {
+    id: 'changelog.v1-2.date',
+    defaultMessage: 'December 2026',
+  },
+  changelogV12Title: {
+    id: 'changelog.v1-2.title',
+    defaultMessage: 'Hall of Fame, private lists & a new book page',
+  },
+  changelogV12Intro: {
+    id: 'changelog.v1-2.intro',
+    defaultMessage:
+      'This release reworks some of the places you visit most and fixes the bugs you told us about:',
+  },
+  changelogV12Feature1: {
+    id: 'changelog.v1-2.feature.1',
+    defaultMessage:
+      'A new 3D Hall of Fame: browse your favourite books on a shelf, with your own rating under each one.',
+  },
+  changelogV12Feature2: {
+    id: 'changelog.v1-2.feature.2',
+    defaultMessage:
+      'Public and private lists: choose who sees each list and put your lists in the order you want.',
+  },
+  changelogV12Feature3: {
+    id: 'changelog.v1-2.feature.3',
+    defaultMessage:
+      'A redesigned book page: status, rating, progress, dates and review all in one place under the cover.',
+  },
+  changelogV12Feature4: {
+    id: 'changelog.v1-2.feature.4',
+    defaultMessage:
+      'A new home: your friends’ activity comes first, with a calendar of what you read this month.',
+  },
+  changelogV12Feature5: {
+    id: 'changelog.v1-2.feature.5',
+    defaultMessage:
+      'See who liked your activity, and everything updates as you go, without reloading the page.',
+  },
+  changelogV12Feature6: {
+    id: 'changelog.v1-2.feature.6',
+    defaultMessage:
+      'Fixes: no more duplicated activity when rating a book, progress percentages that match everywhere and saved editions that stay put.',
   },
 
   // v1.1

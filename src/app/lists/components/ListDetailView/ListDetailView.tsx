@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Container, IconButton, Tooltip, Typography } from '@mui/material';
+import { Box, Container, IconButton, Typography } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/Edit';
@@ -133,23 +133,22 @@ export function ListDetailView({
         </IconButton>
 
         {canEdit && list && (
-          <Tooltip title={t('lists.detail.delete-list')} placement="left">
-            <IconButton
-              onClick={() => setShowDeleteConfirm(true)}
-              sx={{
-                color: 'rgba(239,68,68,0.6)',
-                borderRadius: '9px',
-                border: '1px solid rgba(239,68,68,0.2)',
-                '&:hover': {
-                  color: '#ef4444',
-                  background: 'rgba(239,68,68,0.08)',
-                  borderColor: 'rgba(239,68,68,0.4)',
-                },
-              }}
-            >
-              <DeleteOutlineIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          <IconButton
+            aria-label={t('lists.detail.delete-list')}
+            onClick={() => setShowDeleteConfirm(true)}
+            sx={{
+              color: 'rgba(239,68,68,0.6)',
+              borderRadius: '9px',
+              border: '1px solid rgba(239,68,68,0.2)',
+              '&:hover': {
+                color: '#ef4444',
+                background: 'rgba(239,68,68,0.08)',
+                borderColor: 'rgba(239,68,68,0.4)',
+              },
+            }}
+          >
+            <DeleteOutlineIcon fontSize="small" />
+          </IconButton>
         )}
       </Box>
 
@@ -217,25 +216,21 @@ export function ListDetailView({
                     {list.name}
                   </Typography>
                   {canEdit && (
-                    <Tooltip
-                      title={t('lists.detail.edit-meta')}
-                      placement="right"
+                    <IconButton
+                      aria-label={t('lists.detail.edit-meta')}
+                      onClick={() => setIsEditing(true)}
+                      size="small"
+                      sx={{
+                        ml: 0.5,
+                        color: 'rgba(255,255,255,0.2)',
+                        '&:hover': {
+                          color: '#c084fc',
+                          background: 'rgba(168,85,247,0.1)',
+                        },
+                      }}
                     >
-                      <IconButton
-                        onClick={() => setIsEditing(true)}
-                        size="small"
-                        sx={{
-                          ml: 0.5,
-                          color: 'rgba(255,255,255,0.2)',
-                          '&:hover': {
-                            color: '#c084fc',
-                            background: 'rgba(168,85,247,0.1)',
-                          },
-                        }}
-                      >
-                        <EditIcon sx={{ fontSize: 15 }} />
-                      </IconButton>
-                    </Tooltip>
+                      <EditIcon sx={{ fontSize: 15 }} />
+                    </IconButton>
                   )}
                   {owner && (
                     <ListVisibilityBadge

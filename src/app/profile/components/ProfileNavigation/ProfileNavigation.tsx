@@ -63,8 +63,9 @@ export const ProfileNavigation: React.FC<ProfileNavigationProps> = ({
       id: PROFILE_TABS.LISTS,
       label: t('profile.nav.lists'),
       icon: <FormatListBulletedIcon sx={{ fontSize: 20 }} />,
-      color: '#c084fc',
-      gradient: 'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
+      // Pink, as on iOS: each tab has its own color.
+      color: '#e879f9',
+      gradient: 'linear-gradient(135deg, #e879f9 0%, #c026d3 100%)',
     },
     {
       id: PROFILE_TABS.HALL_OF_FAME,

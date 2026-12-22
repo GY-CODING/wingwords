@@ -155,7 +155,7 @@ export const HallOfFameCarousel: React.FC<HallOfFameCarouselProps> = ({
             sx={{ display: 'flex', justifyContent: 'center', mt: 0.75 }}
             aria-label={`${current.rating} / 5`}
           >
-            <RatingStars rating={current.rating} size="small" disabled />
+            <RatingStars rating={current.rating} size="small" />
           </Box>
         )}
       </Box>

@@ -13,14 +13,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import PeopleIcon from '@mui/icons-material/People';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
-import {
-  Box,
-  Chip,
-  IconButton,
-  Skeleton,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Box, Chip, IconButton, Skeleton, Typography } from '@mui/material';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useState } from 'react';
 import { BiographySection } from '../BiographySection/BiographySection';
@@ -420,118 +413,102 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                       mt: { xs: 1, md: 0 },
                     }}
                   >
-                    <Tooltip
-                      title={
+                    <IconButton
+                      aria-label={
                         isCopied
                           ? t('profile.tooltip.copied')
                           : t('profile.tooltip.share')
                       }
-                      placement="top"
+                      onClick={handleShareProfile}
+                      sx={{
+                        background: 'rgba(147, 51, 234, 0.12)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(147, 51, 234, 0.4)',
+                        color: '#e9d5ff',
+                        '&:hover': {
+                          background: 'rgba(147, 51, 234, 0.25)',
+                          borderColor: '#a855f7',
+                        },
+                      }}
                     >
-                      <IconButton
-                        onClick={handleShareProfile}
-                        sx={{
-                          background: 'rgba(147, 51, 234, 0.12)',
-                          backdropFilter: 'blur(10px)',
-                          border: '1px solid rgba(147, 51, 234, 0.4)',
-                          color: '#e9d5ff',
-                          '&:hover': {
-                            background: 'rgba(147, 51, 234, 0.25)',
-                            borderColor: '#a855f7',
-                          },
-                        }}
-                      >
-                        {isCopied ? (
-                          <CheckIcon fontSize="small" />
-                        ) : (
-                          <ShareIcon fontSize="small" />
-                        )}
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip
-                      title={t('profile.tooltip.editAccount')}
-                      placement="top"
+                      {isCopied ? (
+                        <CheckIcon fontSize="small" />
+                      ) : (
+                        <ShareIcon fontSize="small" />
+                      )}
+                    </IconButton>
+
+                    <IconButton
+                      aria-label={t('profile.tooltip.editAccount')}
+                      component="a"
+                      href="https://accounts.gycoding.com"
+                      target="_blank"
+                      sx={{
+                        background: 'rgba(147, 51, 234, 0.12)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(147, 51, 234, 0.4)',
+                        color: '#e9d5ff',
+                        '&:hover': {
+                          background: 'rgba(147, 51, 234, 0.18)',
+                          border: '1px solid rgba(147, 51, 234, 0.6)',
+                        },
+                      }}
                     >
-                      <IconButton
-                        component="a"
-                        href="https://accounts.gycoding.com"
-                        target="_blank"
-                        sx={{
-                          background: 'rgba(147, 51, 234, 0.12)',
-                          backdropFilter: 'blur(10px)',
-                          border: '1px solid rgba(147, 51, 234, 0.4)',
-                          color: '#e9d5ff',
-                          '&:hover': {
-                            background: 'rgba(147, 51, 234, 0.18)',
-                            border: '1px solid rgba(147, 51, 234, 0.6)',
-                          },
-                        }}
-                      >
-                        <LaunchIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip
-                      title={t('profile.tooltip.editProfile')}
-                      placement="top"
+                      <LaunchIcon fontSize="small" />
+                    </IconButton>
+
+                    <IconButton
+                      aria-label={t('profile.tooltip.editProfile')}
+                      onClick={onEditProfile}
+                      sx={{
+                        background: 'rgba(147, 51, 234, 0.12)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(147, 51, 234, 0.4)',
+                        color: '#e9d5ff',
+                        '&:hover': {
+                          background: 'rgba(147, 51, 234, 0.18)',
+                          border: '1px solid rgba(147, 51, 234, 0.6)',
+                        },
+                      }}
                     >
-                      <IconButton
-                        onClick={onEditProfile}
-                        sx={{
-                          background: 'rgba(147, 51, 234, 0.12)',
-                          backdropFilter: 'blur(10px)',
-                          border: '1px solid rgba(147, 51, 234, 0.4)',
-                          color: '#e9d5ff',
-                          '&:hover': {
-                            background: 'rgba(147, 51, 234, 0.18)',
-                            border: '1px solid rgba(147, 51, 234, 0.6)',
-                          },
-                        }}
-                      >
-                        <EditIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip
-                      title={t('profile.tooltip.import')}
-                      placement="top"
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+
+                    <IconButton
+                      aria-label={t('profile.tooltip.import')}
+                      onClick={onImportGoodreads}
+                      sx={{
+                        background: 'rgba(147, 51, 234, 0.12)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(147, 51, 234, 0.4)',
+                        color: '#e9d5ff',
+                        '&:hover': {
+                          background: 'rgba(147, 51, 234, 0.18)',
+                          border: '1px solid rgba(147, 51, 234, 0.6)',
+                        },
+                      }}
                     >
-                      <IconButton
-                        onClick={onImportGoodreads}
-                        sx={{
-                          background: 'rgba(147, 51, 234, 0.12)',
-                          backdropFilter: 'blur(10px)',
-                          border: '1px solid rgba(147, 51, 234, 0.4)',
-                          color: '#e9d5ff',
-                          '&:hover': {
-                            background: 'rgba(147, 51, 234, 0.18)',
-                            border: '1px solid rgba(147, 51, 234, 0.6)',
-                          },
-                        }}
-                      >
-                        <FileDownload fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip
-                      title={t('profile.tooltip.logOut')}
-                      placement="top"
+                      <FileDownload fontSize="small" />
+                    </IconButton>
+
+                    <IconButton
+                      aria-label={t('profile.tooltip.logOut')}
+                      component="a"
+                      href={'/auth/logout'}
+                      target="_blank"
+                      sx={{
+                        background: 'rgba(234, 51, 51, 0.12)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(234, 51, 51, 0.4)',
+                        color: '#e9d5ff',
+                        '&:hover': {
+                          background: 'rgba(234, 51, 51, 0.18)',
+                          border: '1px solid rgba(234, 51, 51, 0.6)',
+                        },
+                      }}
                     >
-                      <IconButton
-                        component="a"
-                        href={'/auth/logout'}
-                        target="_blank"
-                        sx={{
-                          background: 'rgba(234, 51, 51, 0.12)',
-                          backdropFilter: 'blur(10px)',
-                          border: '1px solid rgba(234, 51, 51, 0.4)',
-                          color: '#e9d5ff',
-                          '&:hover': {
-                            background: 'rgba(234, 51, 51, 0.18)',
-                            border: '1px solid rgba(234, 51, 51, 0.6)',
-                          },
-                        }}
-                      >
-                        <LogoutIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
+                      <LogoutIcon fontSize="small" />
+                    </IconButton>
                   </Box>
                 )}
                 {!canEdit && onAddFriend && (
@@ -547,102 +524,93 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                       mt: { xs: 1, md: 0 },
                     }}
                   >
-                    <Tooltip
-                      title={
+                    <IconButton
+                      aria-label={
                         isCopied
                           ? t('profile.tooltip.copied')
                           : t('profile.tooltip.share')
                       }
-                      placement="top"
+                      onClick={handleShareProfile}
+                      sx={{
+                        background: isCopied
+                          ? 'rgba(52, 211, 153, 0.12)'
+                          : 'rgba(255, 255, 255, 0.05)',
+                        backdropFilter: 'blur(10px)',
+                        border: isCopied
+                          ? '1px solid rgba(52, 211, 153, 0.4)'
+                          : '1px solid rgba(255, 255, 255, 0.12)',
+                        color: isCopied
+                          ? '#34d399'
+                          : 'rgba(255, 255, 255, 0.7)',
+                        transition: 'all 0.2s ease',
+                        '&:hover': {
+                          background: 'rgba(255, 255, 255, 0.1)',
+                          border: '1px solid rgba(255, 255, 255, 0.25)',
+                          color: '#fff',
+                        },
+                      }}
                     >
+                      {isCopied ? (
+                        <CheckIcon fontSize="small" />
+                      ) : (
+                        <ShareIcon fontSize="small" />
+                      )}
+                    </IconButton>
+
+                    <span>
                       <IconButton
-                        onClick={handleShareProfile}
+                        aria-label={
+                          isFriend
+                            ? t('profile.tooltip.removeFriend')
+                            : t('profile.tooltip.addFriend')
+                        }
+                        onClick={isFriend ? onRemoveFriend : onAddFriend}
+                        disabled={isAddingFriend || isRemovingFriend}
                         sx={{
-                          background: isCopied
-                            ? 'rgba(52, 211, 153, 0.12)'
-                            : 'rgba(255, 255, 255, 0.05)',
+                          background: isFriend
+                            ? 'rgba(52,211,153,0.1)'
+                            : 'rgba(255,255,255,0.05)',
                           backdropFilter: 'blur(10px)',
-                          border: isCopied
-                            ? '1px solid rgba(52, 211, 153, 0.4)'
-                            : '1px solid rgba(255, 255, 255, 0.12)',
-                          color: isCopied
-                            ? '#34d399'
-                            : 'rgba(255, 255, 255, 0.7)',
+                          border: isFriend
+                            ? '1px solid rgba(52,211,153,0.35)'
+                            : '1px solid rgba(255,255,255,0.12)',
+                          color: isFriend ? '#34d399' : 'rgba(255,255,255,0.7)',
                           transition: 'all 0.2s ease',
-                          '&:hover': {
-                            background: 'rgba(255, 255, 255, 0.1)',
-                            border: '1px solid rgba(255, 255, 255, 0.25)',
-                            color: '#fff',
+                          '&:hover': isFriend
+                            ? {
+                                background: 'rgba(239,68,68,0.15)',
+                                border: '1px solid rgba(239,68,68,0.4)',
+                                color: '#ef4444',
+                              }
+                            : {
+                                background: 'rgba(255,255,255,0.1)',
+                                border: '1px solid rgba(255,255,255,0.25)',
+                                color: '#fff',
+                              },
+                          '&:hover .friend-check-icon': { display: 'none' },
+                          '&:hover .friend-remove-icon': { display: 'block' },
+                          '&.Mui-disabled': {
+                            opacity: 0.6,
                           },
                         }}
                       >
-                        {isCopied ? (
-                          <CheckIcon fontSize="small" />
+                        {isFriend ? (
+                          <>
+                            <CheckIcon
+                              className="friend-check-icon"
+                              fontSize="small"
+                            />
+                            <PersonRemoveIcon
+                              className="friend-remove-icon"
+                              fontSize="small"
+                              sx={{ display: 'none' }}
+                            />
+                          </>
                         ) : (
-                          <ShareIcon fontSize="small" />
+                          <PersonAddIcon fontSize="small" />
                         )}
                       </IconButton>
-                    </Tooltip>
-                    <Tooltip
-                      title={
-                        isFriend
-                          ? t('profile.tooltip.removeFriend')
-                          : t('profile.tooltip.addFriend')
-                      }
-                      placement="top"
-                    >
-                      <span>
-                        <IconButton
-                          onClick={isFriend ? onRemoveFriend : onAddFriend}
-                          disabled={isAddingFriend || isRemovingFriend}
-                          sx={{
-                            background: isFriend
-                              ? 'rgba(52,211,153,0.1)'
-                              : 'rgba(255,255,255,0.05)',
-                            backdropFilter: 'blur(10px)',
-                            border: isFriend
-                              ? '1px solid rgba(52,211,153,0.35)'
-                              : '1px solid rgba(255,255,255,0.12)',
-                            color: isFriend
-                              ? '#34d399'
-                              : 'rgba(255,255,255,0.7)',
-                            transition: 'all 0.2s ease',
-                            '&:hover': isFriend
-                              ? {
-                                  background: 'rgba(239,68,68,0.15)',
-                                  border: '1px solid rgba(239,68,68,0.4)',
-                                  color: '#ef4444',
-                                }
-                              : {
-                                  background: 'rgba(255,255,255,0.1)',
-                                  border: '1px solid rgba(255,255,255,0.25)',
-                                  color: '#fff',
-                                },
-                            '&:hover .friend-check-icon': { display: 'none' },
-                            '&:hover .friend-remove-icon': { display: 'block' },
-                            '&.Mui-disabled': {
-                              opacity: 0.6,
-                            },
-                          }}
-                        >
-                          {isFriend ? (
-                            <>
-                              <CheckIcon
-                                className="friend-check-icon"
-                                fontSize="small"
-                              />
-                              <PersonRemoveIcon
-                                className="friend-remove-icon"
-                                fontSize="small"
-                                sx={{ display: 'none' }}
-                              />
-                            </>
-                          ) : (
-                            <PersonAddIcon fontSize="small" />
-                          )}
-                        </IconButton>
-                      </span>
-                    </Tooltip>
+                    </span>
                   </Box>
                 )}
               </Box>

@@ -83,6 +83,9 @@ const RatingStars: React.FC<RatingStarsProps> = ({
   }
 
   const displayRating = hoverRating !== null ? hoverRating : validRating;
+  // Grey only while an editable rating is busy; shown-only ratings stay purple.
+  const color = disabled && onRatingChange ? 'grey.400' : 'primary.main';
+  const isEditable = !disabled && !!onRatingChange;
   const starSize = getStarSize();
 
   return (
@@ -99,28 +102,28 @@ const RatingStars: React.FC<RatingStarsProps> = ({
             onMouseLeave={handleMouseLeave}
             onClick={(e) => handleClick(value, e)}
             sx={{
-              cursor: disabled ? 'default' : 'pointer',
+              cursor: isEditable ? 'pointer' : 'default',
             }}
           >
             {isHalfStar ? (
               <StarHalfIcon
                 sx={{
                   ...starSize,
-                  color: disabled ? 'grey.400' : 'primary.main',
+                  color,
                 }}
               />
             ) : isFullStar ? (
               <StarIcon
                 sx={{
                   ...starSize,
-                  color: disabled ? 'grey.400' : 'primary.main',
+                  color,
                 }}
               />
             ) : (
               <StarBorderIcon
                 sx={{
                   ...starSize,
-                  color: disabled ? 'grey.400' : 'primary.main',
+                  color,
                 }}
               />
             )}

@@ -192,12 +192,13 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
             )}
           </ProfileNavigation>
 
+          {/* Same room under every tab; on mobile, clear of the bottom bar. */}
           <Box
             sx={{
               flex: 1,
-              overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
+              pb: { xs: 12, md: 8 },
             }}
           >
             <ProfileTabContent

@@ -3,7 +3,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { lora } from '@/utils/fonts/fonts';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { Box, IconButton, TextField, Tooltip, Typography } from '@mui/material';
+import { Box, IconButton, TextField, Typography } from '@mui/material';
 import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
 
@@ -123,55 +123,48 @@ export const BiographySection: React.FC<BiographySectionProps> = ({
               >
                 {biography.length}/{MAX_LENGTH}
               </Typography>
-              <Tooltip
-                title={t('profile.biography.cancelTooltip')}
-                placement="top"
+              <IconButton
+                aria-label={t('profile.biography.cancelTooltip')}
+                onClick={onCancel}
+                disabled={isLoading}
+                size="small"
+                sx={{
+                  color: 'rgba(255,255,255,0.35)',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  borderRadius: '8px',
+                  p: 0.5,
+                  '&:hover': {
+                    color: 'rgba(255,255,255,0.65)',
+                    borderColor: 'rgba(255,255,255,0.2)',
+                  },
+                }}
               >
-                <IconButton
-                  onClick={onCancel}
-                  disabled={isLoading}
-                  size="small"
-                  sx={{
-                    color: 'rgba(255,255,255,0.35)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    borderRadius: '8px',
-                    p: 0.5,
-                    '&:hover': {
-                      color: 'rgba(255,255,255,0.65)',
-                      borderColor: 'rgba(255,255,255,0.2)',
-                    },
-                  }}
-                >
-                  <CloseIcon sx={{ fontSize: 15 }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip
-                title={t('profile.biography.saveTooltip')}
-                placement="top"
+                <CloseIcon sx={{ fontSize: 15 }} />
+              </IconButton>
+
+              <IconButton
+                aria-label={t('profile.biography.saveTooltip')}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  if (!isLoading) onSave();
+                }}
+                disabled={isLoading}
+                size="small"
+                sx={{
+                  color: 'rgba(255,255,255,0.7)',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  borderRadius: '8px',
+                  p: 0.5,
+                  background: 'rgba(255,255,255,0.05)',
+                  '&:hover': {
+                    background: 'rgba(255,255,255,0.1)',
+                    borderColor: 'rgba(255,255,255,0.22)',
+                    color: 'rgba(255,255,255,0.95)',
+                  },
+                }}
               >
-                <IconButton
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    if (!isLoading) onSave();
-                  }}
-                  disabled={isLoading}
-                  size="small"
-                  sx={{
-                    color: 'rgba(255,255,255,0.7)',
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    borderRadius: '8px',
-                    p: 0.5,
-                    background: 'rgba(255,255,255,0.05)',
-                    '&:hover': {
-                      background: 'rgba(255,255,255,0.1)',
-                      borderColor: 'rgba(255,255,255,0.22)',
-                      color: 'rgba(255,255,255,0.95)',
-                    },
-                  }}
-                >
-                  <CheckIcon sx={{ fontSize: 15 }} />
-                </IconButton>
-              </Tooltip>
+                <CheckIcon sx={{ fontSize: 15 }} />
+              </IconButton>
             </Box>
           </MotionBox>
         ) : (

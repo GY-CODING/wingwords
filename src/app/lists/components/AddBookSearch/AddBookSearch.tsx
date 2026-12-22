@@ -9,7 +9,6 @@ import {
   InputAdornment,
   Skeleton,
   TextField,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
@@ -224,45 +223,41 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
                       }}
                     />
                   )}
-                  <Tooltip
-                    title={
-                      already
-                        ? t('lists.detail.already-in-list')
-                        : t('lists.detail.add-to-list')
-                    }
-                    placement="left"
-                  >
-                    <span>
-                      <IconButton
-                        size="small"
-                        disabled={already || addingId === id}
-                        onClick={() => handleAdd(book)}
-                        sx={{
-                          flexShrink: 0,
-                          width: 26,
-                          height: 26,
-                          background: already
-                            ? 'transparent'
-                            : 'rgba(168,85,247,0.15)',
-                          color: already ? 'rgba(255,255,255,0.3)' : '#c084fc',
-                          border: already
-                            ? '1px solid rgba(255,255,255,0.1)'
-                            : '1px solid rgba(168,85,247,0.4)',
-                          '&:hover:not(:disabled)': {
-                            background: 'rgba(168,85,247,0.3)',
-                            color: '#fff',
-                          },
-                          '&.Mui-disabled': { opacity: 0.4 },
-                        }}
-                      >
-                        {already ? (
-                          <CheckIcon sx={{ fontSize: 13 }} />
-                        ) : (
-                          <AddIcon sx={{ fontSize: 13 }} />
-                        )}
-                      </IconButton>
-                    </span>
-                  </Tooltip>
+                  <span>
+                    <IconButton
+                      aria-label={
+                        already
+                          ? t('lists.detail.already-in-list')
+                          : t('lists.detail.add-to-list')
+                      }
+                      size="small"
+                      disabled={already || addingId === id}
+                      onClick={() => handleAdd(book)}
+                      sx={{
+                        flexShrink: 0,
+                        width: 26,
+                        height: 26,
+                        background: already
+                          ? 'transparent'
+                          : 'rgba(168,85,247,0.15)',
+                        color: already ? 'rgba(255,255,255,0.3)' : '#c084fc',
+                        border: already
+                          ? '1px solid rgba(255,255,255,0.1)'
+                          : '1px solid rgba(168,85,247,0.4)',
+                        '&:hover:not(:disabled)': {
+                          background: 'rgba(168,85,247,0.3)',
+                          color: '#fff',
+                        },
+                        '&.Mui-disabled': { opacity: 0.4 },
+                      }}
+                    >
+                      {already ? (
+                        <CheckIcon sx={{ fontSize: 13 }} />
+                      ) : (
+                        <AddIcon sx={{ fontSize: 13 }} />
+                      )}
+                    </IconButton>
+                  </span>
                 </Box>
               );
             })}

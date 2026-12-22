@@ -20,7 +20,6 @@ interface MetricDisplay {
   label: string;
   score: number;
   color: string;
-  tooltip: string;
 }
 
 const METRIC_COLORS = [
@@ -43,37 +42,31 @@ function buildMetrics(
       label: t('stats.radar.completionist'),
       score: Math.round(props.readingCompletionRate),
       color: METRIC_COLORS[0],
-      tooltip: t('stats.radar.tooltip.completionist'),
     },
     {
       label: t('stats.radar.critic'),
       score: Math.min(Math.round((props.reviewedBooks / safe) * 100), 100),
       color: METRIC_COLORS[1],
-      tooltip: t('stats.radar.tooltip.critic'),
     },
     {
       label: t('stats.radar.rater'),
       score: Math.min(Math.round((props.ratedBooks / safe) * 100), 100),
       color: METRIC_COLORS[2],
-      tooltip: t('stats.radar.tooltip.rater'),
     },
     {
       label: t('stats.radar.diverse'),
       score: Math.min(Math.round((props.uniqueAuthors / safe) * 100), 100),
       color: METRIC_COLORS[3],
-      tooltip: t('stats.radar.tooltip.diverse'),
     },
     {
       label: t('stats.radar.seriesFan'),
       score: Math.min(props.seriesTracked * 5, 100),
       color: METRIC_COLORS[4],
-      tooltip: t('stats.radar.tooltip.seriesFan'),
     },
     {
       label: t('stats.radar.active'),
       score: Math.min(Math.round((props.booksReadThisYear / 20) * 100), 100),
       color: METRIC_COLORS[5],
-      tooltip: t('stats.radar.tooltip.active'),
     },
   ];
 }
@@ -125,14 +118,14 @@ const ReadingRadar: React.FC<ReadingRadarProps> = (props) => {
     >
       {/* Radar chart */}
       <RadarChart
+        // No tooltips anywhere in Wingwords.
+        slotProps={{ tooltip: { trigger: 'none' } }}
         series={[
           {
             data: radarData,
             label: '',
             fillArea: true,
             color: '#9333ea',
-            valueFormatter: (value, { dataIndex }) =>
-              metrics[dataIndex]?.tooltip ?? `${value}%`,
           },
         ]}
         radar={{

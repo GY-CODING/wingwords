@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ButtonBase, Tooltip, Typography } from '@mui/material';
+import { ButtonBase, Typography } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import { EListVisibility } from '@/domain/list.model';
@@ -59,48 +59,46 @@ export function ListVisibilityBadge({
   };
 
   return (
-    <Tooltip title={t(ui.hintKey)} placement="top" arrow>
-      <ButtonBase
-        component={isInteractive ? 'button' : 'span'}
-        disabled={!isInteractive || disabled}
-        onClick={isInteractive ? handleClick : undefined}
-        aria-label={
-          isInteractive ? `${t('lists.visibility.toggle')}: ${label}` : label
-        }
-        aria-pressed={
-          isInteractive ? visibility === EListVisibility.PUBLIC : undefined
-        }
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.5,
-          height: compact ? 20 : 24,
-          px: compact ? 0.5 : 1,
-          borderRadius: '12px',
-          color: ui.color,
-          background: ui.background,
-          border: `1px solid ${ui.border}`,
-          cursor: isInteractive ? 'pointer' : 'default',
-          transition: 'background-color 0.2s, border-color 0.2s',
-          '&.Mui-disabled': { color: ui.color, opacity: disabled ? 0.6 : 1 },
-          '&:hover': isInteractive ? { borderColor: ui.color } : {},
-          '&:focus-visible': { outline: `2px solid ${ui.color}` },
-        }}
-      >
-        <ui.Icon sx={{ fontSize: compact ? 12 : 14 }} />
-        {!compact && (
-          <Typography
-            component="span"
-            sx={{
-              fontFamily: lora.style.fontFamily,
-              fontSize: 11,
-              lineHeight: 1,
-            }}
-          >
-            {label}
-          </Typography>
-        )}
-      </ButtonBase>
-    </Tooltip>
+    <ButtonBase
+      component={isInteractive ? 'button' : 'span'}
+      disabled={!isInteractive || disabled}
+      onClick={isInteractive ? handleClick : undefined}
+      aria-label={
+        isInteractive ? `${t('lists.visibility.toggle')}: ${label}` : label
+      }
+      aria-pressed={
+        isInteractive ? visibility === EListVisibility.PUBLIC : undefined
+      }
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 0.5,
+        height: compact ? 20 : 24,
+        px: compact ? 0.5 : 1,
+        borderRadius: '12px',
+        color: ui.color,
+        background: ui.background,
+        border: `1px solid ${ui.border}`,
+        cursor: isInteractive ? 'pointer' : 'default',
+        transition: 'background-color 0.2s, border-color 0.2s',
+        '&.Mui-disabled': { color: ui.color, opacity: disabled ? 0.6 : 1 },
+        '&:hover': isInteractive ? { borderColor: ui.color } : {},
+        '&:focus-visible': { outline: `2px solid ${ui.color}` },
+      }}
+    >
+      <ui.Icon sx={{ fontSize: compact ? 12 : 14 }} />
+      {!compact && (
+        <Typography
+          component="span"
+          sx={{
+            fontFamily: lora.style.fontFamily,
+            fontSize: 11,
+            lineHeight: 1,
+          }}
+        >
+          {label}
+        </Typography>
+      )}
+    </ButtonBase>
   );
 }

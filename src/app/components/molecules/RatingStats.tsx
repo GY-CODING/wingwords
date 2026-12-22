@@ -107,7 +107,6 @@ const RatingStats: React.FC<RatingStatsProps> = ({ ratings, fontFamily }) => {
           data={data}
           height={120}
           plotType="line"
-          showTooltip
           showHighlight
           area
           color="#9333ea"
