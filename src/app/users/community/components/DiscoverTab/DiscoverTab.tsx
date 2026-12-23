@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { bigMedia } from '@/utils/layout/bigScreen';
 
 const MotionBox = motion(Box);
 const MotionIconButton = motion(IconButton);
@@ -111,6 +112,13 @@ export function DiscoverTab({
           display: 'flex',
           flexDirection: 'column',
           gap: '0.75rem',
+          [bigMedia(1700)]: {
+            maxWidth: 'none',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+            // Empty and loading messages span the whole row.
+            '& > :only-child': { gridColumn: '1 / -1', textAlign: 'center' },
+          },
         }}
       >
         {users.length === 0 && search ? (

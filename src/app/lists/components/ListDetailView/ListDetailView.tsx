@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Container, IconButton, Typography } from '@mui/material';
+import { Box, Container, IconButton, Tooltip, Typography } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import CheckIcon from '@mui/icons-material/Check';
+import IosShareIcon from '@mui/icons-material/IosShare';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
@@ -12,7 +14,12 @@ import { useRouter } from 'next/navigation';
 import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/hooks/useTranslation';
 import { UseListReturn } from '@/hooks/useList';
-import { BookList, UpdateBookListMetaPayload } from '@/domain/list.model';
+import {
+  BookList,
+  EListVisibility,
+  UpdateBookListMetaPayload,
+} from '@/domain/list.model';
+import { listShareUrl } from '@/utils/shareLinks';
 import { sortBooksByOrder } from '@/mapper/list.mapper';
 import { DonutChart } from '@/app/components/atoms/DonutChart';
 import { ListVisibilityBadge } from '@/app/components/atoms/ListVisibilityBadge';
@@ -23,6 +30,7 @@ import { ListMetaEditor } from '../ListMetaEditor/ListMetaEditor';
 import { SortableBooksGrid } from '../SortableBooksGrid/SortableBooksGrid';
 import { useListItems } from '../../hooks/useListItems';
 import { EnrichedItem } from '../listDetail.types';
+import { bigPage } from '@/utils/layout/bigScreen';
 
 export type ListOwnerActions = Pick<
   UseListReturn,
@@ -40,6 +48,8 @@ interface ListDetailViewProps {
   backHref: string;
   /** Present only when the viewer owns the list; without it the view is read-only. */
   owner?: ListOwnerActions;
+  /** Profile id of the list's owner: builds the share link. */
+  ownerProfileId?: string;
 }
 
 export function ListDetailView({
@@ -47,10 +57,25 @@ export function ListDetailView({
   isLoading,
   backHref,
   owner,
+  ownerProfileId,
 }: ListDetailViewProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const canEdit = !!owner;
+  const [isCopied, setIsCopied] = useState(false);
+  const isPublic = list?.visibility === EListVisibility.PUBLIC;
+  const canShare = isPublic && !!ownerProfileId;
+
+  const share = () => {
+    if (!list || !ownerProfileId) return;
+    navigator.clipboard
+      .writeText(listShareUrl(ownerProfileId, list.id))
+      .then(() => {
+        setIsCopied(true);
+        setTimeout(() => setIsCopied(false), 2000);
+      })
+      .catch(() => {});
+  };
   const { itemMap, libraryBookIds, readCount, readPercent } =
     useListItems(list);
 
@@ -104,6 +129,7 @@ export function ListDetailView({
         pb: 8,
         px: { xs: 2, sm: 3, md: 4 },
         minHeight: '100vh',
+        ...bigPage('86%', 100),
       }}
     >
       {/* Back + delete */}
@@ -132,24 +158,66 @@ export function ListDetailView({
           </Typography>
         </IconButton>
 
-        {canEdit && list && (
-          <IconButton
-            aria-label={t('lists.detail.delete-list')}
-            onClick={() => setShowDeleteConfirm(true)}
-            sx={{
-              color: 'rgba(239,68,68,0.6)',
-              borderRadius: '9px',
-              border: '1px solid rgba(239,68,68,0.2)',
-              '&:hover': {
-                color: '#ef4444',
-                background: 'rgba(239,68,68,0.08)',
-                borderColor: 'rgba(239,68,68,0.4)',
-              },
-            }}
-          >
-            <DeleteOutlineIcon fontSize="small" />
-          </IconButton>
-        )}
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          {list && ownerProfileId && (
+            <Tooltip
+              title={
+                !isPublic
+                  ? t('lists.detail.share.private')
+                  : isCopied
+                    ? t('lists.detail.share.copied')
+                    : t('lists.detail.share')
+              }
+            >
+              {/* The span keeps the tooltip working while the button is disabled. */}
+              <span>
+                <IconButton
+                  aria-label={t('lists.detail.share')}
+                  onClick={share}
+                  disabled={!canShare}
+                  sx={{
+                    color: isCopied ? '#34d399' : 'rgba(192,132,252,0.85)',
+                    borderRadius: '9px',
+                    border: `1px solid ${isCopied ? 'rgba(52,211,153,0.35)' : 'rgba(168,85,247,0.25)'}`,
+                    '&:hover': {
+                      color: isCopied ? '#34d399' : '#fff',
+                      background: 'rgba(147,51,234,0.12)',
+                      borderColor: 'rgba(168,85,247,0.5)',
+                    },
+                    '&.Mui-disabled': {
+                      color: 'rgba(255,255,255,0.25)',
+                      borderColor: 'rgba(255,255,255,0.08)',
+                    },
+                  }}
+                >
+                  {isCopied ? (
+                    <CheckIcon fontSize="small" />
+                  ) : (
+                    <IosShareIcon fontSize="small" />
+                  )}
+                </IconButton>
+              </span>
+            </Tooltip>
+          )}
+          {canEdit && list && (
+            <IconButton
+              aria-label={t('lists.detail.delete-list')}
+              onClick={() => setShowDeleteConfirm(true)}
+              sx={{
+                color: 'rgba(239,68,68,0.6)',
+                borderRadius: '9px',
+                border: '1px solid rgba(239,68,68,0.2)',
+                '&:hover': {
+                  color: '#ef4444',
+                  background: 'rgba(239,68,68,0.08)',
+                  borderColor: 'rgba(239,68,68,0.4)',
+                },
+              }}
+            >
+              <DeleteOutlineIcon fontSize="small" />
+            </IconButton>
+          )}
+        </Box>
       </Box>
 
       {canEdit && list && (

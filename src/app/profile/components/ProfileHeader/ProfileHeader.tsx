@@ -20,7 +20,7 @@ import { BiographySection } from '../BiographySection/BiographySection';
 import { BooksStatsDisplay } from './BooksStatsDisplay';
 import { useTranslation } from '@/hooks/useTranslation';
 
-interface ProfileHeaderProps {
+export interface ProfileHeaderProps {
   user: ProfileUser;
   friendsCount: number;
   isLoadingFriends: boolean;

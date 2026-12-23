@@ -12,6 +12,7 @@ import { BooksSearchBar } from './components/BooksSearchBar/BooksSearchBar';
 import { AuthorCard } from './components/AuthorCard/AuthorCard';
 import { useBooksFilters } from './hooks/useBooksFilters';
 import { SearchMode, useBooksSearch } from './hooks/useBooksSearch';
+import { BIG_ZOOM, bigPage } from '@/utils/layout/bigScreen';
 
 const MotionBox = motion(Box);
 
@@ -45,6 +46,7 @@ function BooksHero({
         pt: { xs: 4, sm: 7, md: 10 },
         pb: { xs: 3, sm: 5, md: 9 },
         gap: { xs: 1.5, sm: 3 },
+        ...BIG_ZOOM,
       }}
     >
       {/* Eyebrow label */}
@@ -284,6 +286,7 @@ function BooksContent() {
           width: '100%',
           maxWidth: { xs: '100%', xl: '1400px' },
           px: { xs: 2, sm: 4, md: 6, lg: 8 },
+          ...bigPage(),
           display: 'flex',
           flexDirection: 'column',
           gap: 2,

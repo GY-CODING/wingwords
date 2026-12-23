@@ -3,6 +3,7 @@
 import { lora } from '@/utils/fonts/fonts';
 import { Box, Typography } from '@mui/material';
 import React from 'react';
+import { PROFILE_TWO_COLUMNS } from '@/app/profile/utils/profileLayout';
 
 interface StatCardProps {
   title: string;
@@ -26,6 +27,13 @@ const cardSx = {
   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.2)',
   transition: 'border-color 0.25s',
   '&:hover': { borderColor: 'rgba(255, 255, 255, 0.1)' },
+  // Profile in two columns: fill the column and keep its own height.
+  [PROFILE_TWO_COLUMNS]: {
+    width: '100%',
+    minHeight: 'auto',
+    breakInside: 'avoid',
+    mb: 2,
+  },
 };
 
 const contentSx = {

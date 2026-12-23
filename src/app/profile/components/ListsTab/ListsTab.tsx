@@ -11,7 +11,7 @@ import { ListCard } from '../ListCard/ListCard';
 import { CreateListModal } from '../CreateListModal/CreateListModal';
 import { ListsEmptyState } from './ListsEmptyState';
 import { ListsGridSkeleton } from './ListsTabSkeleton';
-import { LIST_CARD_WIDTH, SortableListsGrid } from './SortableListsGrid';
+import { LIST_CARD_SX, SortableListsGrid } from './SortableListsGrid';
 
 interface ListsTabProps {
   isOwnProfile: boolean;
@@ -138,7 +138,7 @@ function ListsGrid({ lists, getHref }: ListsGridProps) {
         <Box
           key={list.id}
           sx={{
-            width: LIST_CARD_WIDTH,
+            ...LIST_CARD_SX,
             display: 'flex',
             flexDirection: 'column',
           }}

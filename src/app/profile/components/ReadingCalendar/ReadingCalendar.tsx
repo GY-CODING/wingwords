@@ -3,7 +3,11 @@
 import type { UserProfileBook } from '@/domain/user.model';
 import { getBookDisplayData } from '@/hooks/useBookDisplay';
 import { useTranslation } from '@/hooks/useTranslation';
-import { SummaryPills, SUMMARY_COLORS } from '../SummaryPills/SummaryPills';
+import {
+  SummaryPills,
+  SUMMARY_COLORS,
+  type SummaryPill,
+} from '../SummaryPills/SummaryPills';
 import { lora } from '@/utils/fonts/fonts';
 import { EBookStatus } from '@gycoding/nebula';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
@@ -210,63 +214,107 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
     [date]
   );
 
-  // Toolbar personalizado
-  const CustomToolbar = useCallback((toolbar: ToolbarProps) => {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: { xs: 2, md: 3 },
-          px: { xs: 0, md: 1 },
-        }}
-      >
-        {/* Botón anterior */}
-        <IconButton
-          onClick={() => toolbar.onNavigate('PREV')}
+  const summaryPills = useMemo<SummaryPill[]>(
+    () =>
+      [
+        {
+          key: 'finished',
+          color: SUMMARY_COLORS.finished,
+          value: stats.completed,
+          label: t('profile.calendar.stats.finished'),
+        },
+        {
+          key: 'reading',
+          color: SUMMARY_COLORS.reading,
+          value: stats.reading,
+          label: t('profile.calendar.stats.reading'),
+        },
+        {
+          key: 'pages',
+          color: SUMMARY_COLORS.pages,
+          value: stats.totalPages.toLocaleString(),
+          label: t('profile.calendar.stats.pages'),
+        },
+      ].filter((p) => p.key !== 'reading' || stats.reading > 0),
+    [stats, t]
+  );
+
+  // Toolbar personalizado. En pantallas anchas lleva el resumen a la derecha
+  // (en vez de encima) para que el mes entero quepa en un portátil.
+  const CustomToolbar = useCallback(
+    (toolbar: ToolbarProps) => {
+      return (
+        <Box
           sx={{
-            color: 'rgba(255, 255, 255, 0.7)',
-            '&:hover': {
-              color: '#a855f7',
-              background: 'rgba(147, 51, 234, 0.1)',
-            },
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+            mb: { xs: 2, md: 2 },
+            px: { xs: 0, md: 1 },
           }}
         >
-          <ChevronLeftIcon />
-        </IconButton>
-
-        {/* Mes y año actual - más minimalista */}
-        <Box sx={{ textAlign: 'center' }}>
-          <Typography
+          <Box
             sx={{
-              color: '#fff',
-              fontFamily: lora.style.fontFamily,
-              fontSize: { xs: 18, md: 20 },
-              fontWeight: 600,
-              textTransform: 'capitalize',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: { xs: 'space-between', md: 'flex-start' },
+              gap: { md: 1 },
+              flex: { xs: 1, md: 'none' },
             }}
           >
-            {toolbar.label}
-          </Typography>
-        </Box>
+            {/* Botón anterior */}
+            <IconButton
+              onClick={() => toolbar.onNavigate('PREV')}
+              sx={{
+                color: 'rgba(255, 255, 255, 0.7)',
+                '&:hover': {
+                  color: '#a855f7',
+                  background: 'rgba(147, 51, 234, 0.1)',
+                },
+              }}
+            >
+              <ChevronLeftIcon />
+            </IconButton>
 
-        {/* Botón siguiente */}
-        <IconButton
-          onClick={() => toolbar.onNavigate('NEXT')}
-          sx={{
-            color: 'rgba(255, 255, 255, 0.7)',
-            '&:hover': {
-              color: '#a855f7',
-              background: 'rgba(147, 51, 234, 0.1)',
-            },
-          }}
-        >
-          <ChevronRightIcon />
-        </IconButton>
-      </Box>
-    );
-  }, []);
+            {/* Mes y año actual - más minimalista */}
+            <Box sx={{ textAlign: 'center' }}>
+              <Typography
+                sx={{
+                  color: '#fff',
+                  fontFamily: lora.style.fontFamily,
+                  fontSize: { xs: 18, md: 20 },
+                  fontWeight: 600,
+                  textTransform: 'capitalize',
+                }}
+              >
+                {toolbar.label}
+              </Typography>
+            </Box>
+
+            {/* Botón siguiente */}
+            <IconButton
+              onClick={() => toolbar.onNavigate('NEXT')}
+              sx={{
+                color: 'rgba(255, 255, 255, 0.7)',
+                '&:hover': {
+                  color: '#a855f7',
+                  background: 'rgba(147, 51, 234, 0.1)',
+                },
+              }}
+            >
+              <ChevronRightIcon />
+            </IconButton>
+          </Box>
+
+          <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+            <SummaryPills pills={summaryPills} justify="flex-end" />
+          </Box>
+        </Box>
+      );
+    },
+    [summaryPills]
+  );
 
   if (events.length === 0) {
     return (
@@ -328,7 +376,7 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
       sx={{
         width: '100%',
         position: 'relative',
-        py: 4,
+        py: { xs: 4, md: 2 },
         px: 2,
       }}
     >
@@ -338,35 +386,13 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         sx={{
-          mb: { xs: 2, md: 3 },
+          mb: 2,
           textAlign: 'center',
+          display: { xs: 'block', md: 'none' },
         }}
       >
-        {/* Resumen en píldoras, como en la app: "● 29 Terminados" */}
-        <Box sx={{ mb: 2 }}>
-          <SummaryPills
-            pills={[
-              {
-                key: 'finished',
-                color: SUMMARY_COLORS.finished,
-                value: stats.completed,
-                label: t('profile.calendar.stats.finished'),
-              },
-              {
-                key: 'reading',
-                color: SUMMARY_COLORS.reading,
-                value: stats.reading,
-                label: t('profile.calendar.stats.reading'),
-              },
-              {
-                key: 'pages',
-                color: SUMMARY_COLORS.pages,
-                value: stats.totalPages.toLocaleString(),
-                label: t('profile.calendar.stats.pages'),
-              },
-            ].filter((p) => p.key !== 'reading' || stats.reading > 0)}
-          />
-        </Box>
+        {/* Resumen en píldoras, como en la app: "● 29 Terminados". En md+ va en la barra del mes. */}
+        <SummaryPills pills={summaryPills} justify="center" />
       </MotionBox>
 
       {/* Calendario */}
@@ -380,7 +406,7 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
           backdropFilter: { xs: 'none', md: 'blur(16px)' },
           border: { xs: 'none', md: '1px solid rgba(255, 255, 255, 0.06)' },
           borderRadius: { xs: '12px', md: '20px' },
-          minHeight: { xs: 'auto', md: 600 },
+          minHeight: 'auto',
           '& .rbc-calendar': {
             fontFamily: lora.style.fontFamily,
           },

@@ -6,7 +6,12 @@ import { useRouter } from 'next/navigation';
 import { useProfile } from '@/hooks/useProfile';
 import { BooksTab } from '../BooksTab/BooksTab';
 import { CompactBooksFilter } from '../BooksFilter/CompactBooksFilter';
-import { ProfileHeader } from '../ProfileHeader/ProfileHeader';
+import {
+  ProfileHeader,
+  type ProfileHeaderProps,
+} from '../ProfileHeader/ProfileHeader';
+import { ProfileSideHeader } from '../ProfileSideColumn/ProfileSideHeader';
+import { ProfileSideTabs } from '../ProfileSideColumn/ProfileSideTabs';
 import { ProfileNavigation } from '../ProfileNavigation/ProfileNavigation';
 import { ProfileTabContent } from '../ProfileTabContent/ProfileTabContent';
 import type {
@@ -23,6 +28,18 @@ import {
   profileTabHref,
   resolveProfileTab,
 } from '../../utils/profileTabs';
+import {
+  HEADER_HEIGHT_VAR,
+  ULTRAWIDE,
+  ULTRAWIDE_WIDTH,
+} from '@/utils/layout/bigScreen';
+import {
+  PROFILE_BIG_COLUMNS,
+  PROFILE_BIG_ZOOM,
+  PROFILE_MAX_WIDTH,
+  PROFILE_SIDE_WIDTH,
+  PROFILE_TWO_COLUMNS,
+} from '../../utils/profileLayout';
 
 export interface ProfileEditProps {
   friendsCount: number;
@@ -98,9 +115,31 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
   const { profile } = useProfile(user.id as string);
   const hallOfFameCount = profile?.hallOfFame?.books.length ?? 0;
 
+  const headerProps: ProfileHeaderProps = {
+    user,
+    books,
+    isLoadingBooks: booksLoading,
+    canEdit: isOwnProfile,
+    friendsCount: editProps?.friendsCount ?? 0,
+    isLoadingFriends: editProps?.isLoadingFriends ?? false,
+    biography: editProps?.biography ?? user.biography ?? '',
+    isEditingBiography: editProps?.isEditingBiography ?? false,
+    isLoadingBiography: editProps?.isLoadingBiography ?? false,
+    onEditProfile: editProps?.onEditProfile ?? noop,
+    onBiographyChange: editProps?.onBiographyChange ?? noop,
+    onBiographySave: editProps?.onBiographySave ?? noop,
+    onBiographyCancel: editProps?.onBiographyCancel ?? noop,
+    onImportGoodreads: editProps?.onImportGoodreads,
+    isFriend: visitorProps?.isFriend,
+    isAddingFriend: visitorProps?.isAddingFriend,
+    isRemovingFriend: visitorProps?.isRemovingFriend,
+    onAddFriend: visitorProps?.onAddFriend,
+    onRemoveFriend: visitorProps?.onRemoveFriend,
+  };
+
   return (
     <Container
-      maxWidth="xl"
+      maxWidth={false}
       sx={{
         mt: { xs: 0, md: 0 },
         display: 'flex',
@@ -113,6 +152,8 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
         paddingTop: { xs: 2, md: 4 },
         overflowY: 'auto',
         overflowX: 'hidden',
+        // An overflow container would stop the side column from sticking.
+        [PROFILE_TWO_COLUMNS]: { overflow: 'visible' },
       }}
     >
       <Box
@@ -120,33 +161,61 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
           width: '100%',
           maxWidth: 1200,
           mx: 'auto',
+          '@media (min-width: 1700px)': { maxWidth: PROFILE_MAX_WIDTH },
+          // Ultrawide: a centred column instead of the whole width.
+          [ULTRAWIDE]: { maxWidth: ULTRAWIDE_WIDTH },
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'stretch',
           height: '100%',
+          [PROFILE_TWO_COLUMNS]: {
+            display: 'grid',
+            gridTemplateColumns: `${PROFILE_SIDE_WIDTH} minmax(0, 1fr)`,
+            columnGap: 'clamp(24px, 2vw, 48px)',
+            alignItems: 'start',
+          },
+          ...PROFILE_BIG_COLUMNS,
         }}
       >
-        <ProfileHeader
-          user={user}
-          books={books}
-          isLoadingBooks={booksLoading}
-          canEdit={isOwnProfile}
-          friendsCount={editProps?.friendsCount ?? 0}
-          isLoadingFriends={editProps?.isLoadingFriends ?? false}
-          biography={editProps?.biography ?? user.biography ?? ''}
-          isEditingBiography={editProps?.isEditingBiography ?? false}
-          isLoadingBiography={editProps?.isLoadingBiography ?? false}
-          onEditProfile={editProps?.onEditProfile ?? noop}
-          onBiographyChange={editProps?.onBiographyChange ?? noop}
-          onBiographySave={editProps?.onBiographySave ?? noop}
-          onBiographyCancel={editProps?.onBiographyCancel ?? noop}
-          onImportGoodreads={editProps?.onImportGoodreads}
-          isFriend={visitorProps?.isFriend}
-          isAddingFriend={visitorProps?.isAddingFriend}
-          isRemovingFriend={visitorProps?.isRemovingFriend}
-          onAddFriend={visitorProps?.onAddFriend}
-          onRemoveFriend={visitorProps?.onRemoveFriend}
-        />
+        {/* Two columns (landscape): header and tabs on the left. */}
+        <Box
+          sx={{
+            display: 'none',
+            [PROFILE_TWO_COLUMNS]: {
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1.75,
+              position: 'sticky',
+              top: `calc(${HEADER_HEIGHT_VAR} + 8px)`,
+              maxHeight: `calc(100vh - ${HEADER_HEIGHT_VAR} - 24px)`,
+              overflowY: 'auto',
+              scrollbarWidth: 'none',
+            },
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1.75,
+              ...PROFILE_BIG_ZOOM,
+            }}
+          >
+            <ProfileSideHeader {...headerProps} />
+            <ProfileSideTabs
+              activeTab={activeTab}
+              onTabChange={onTabChange}
+              booksCount={books.length}
+              hallOfFameCount={hallOfFameCount}
+              basePath={basePath}
+              showListsTab={showListsTab}
+            />
+          </Box>
+        </Box>
+
+        <Box sx={{ [PROFILE_TWO_COLUMNS]: { display: 'none' } }}>
+          <ProfileHeader {...headerProps} />
+        </Box>
 
         <Box
           sx={{
@@ -156,6 +225,8 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
             overflow: 'hidden',
             mt: 0,
             minHeight: 0,
+            // Lets the library toolbar stick on top while the books scroll.
+            [PROFILE_TWO_COLUMNS]: { overflow: 'visible' },
           }}
         >
           <ProfileNavigation
@@ -181,6 +252,7 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
                 onSeriesChange={filters.handleSeriesFilterChange}
                 onRatingChange={filters.handleRatingFilterChange}
                 onSearchChange={filters.handleSearchChange}
+                resultsCount={filteredBooks.length}
                 orderBy={filters.orderBy}
                 orderDirection={filters.orderDirection}
                 onOrderByChange={filters.handleOrderByChange}

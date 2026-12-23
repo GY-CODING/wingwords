@@ -9,13 +9,19 @@ export interface SummaryPill {
 }
 
 /** "● 29 Finished": the summary above the calendar and the timeline, as in the app. */
-export function SummaryPills({ pills }: { pills: SummaryPill[] }) {
+export function SummaryPills({
+  pills,
+  justify = 'flex-start',
+}: {
+  pills: SummaryPill[];
+  justify?: 'flex-start' | 'flex-end' | 'center' | Record<string, string>;
+}) {
   return (
     <Box
       sx={{
         display: 'flex',
         gap: 1,
-        justifyContent: 'flex-start',
+        justifyContent: justify,
         flexWrap: 'wrap',
       }}
     >

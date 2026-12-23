@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { AuthorBook } from '@/domain/HardcoverAuthor';
+import { bigPage } from '@/utils/layout/bigScreen';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const MotionBox = motion(Box) as any;
@@ -34,6 +35,7 @@ function AuthorPageSkeleton() {
         mx: 'auto',
         px: { xs: 2, sm: 4, md: 6 },
         pt: { xs: 6, md: 10 },
+        ...bigPage('86%'),
       }}
     >
       <Box
@@ -302,6 +304,7 @@ export default function AuthorPage() {
           mx: 'auto',
           px: { xs: 2, sm: 4, md: 6 },
           pt: { xs: 6, md: 10 },
+          ...bigPage('86%'),
         }}
       >
         {/* Author header */}

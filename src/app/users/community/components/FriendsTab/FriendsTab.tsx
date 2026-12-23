@@ -9,6 +9,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import { Box, InputAdornment, TextField, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
+import { bigMedia } from '@/utils/layout/bigScreen';
 
 const MotionBox = motion(Box);
 
@@ -115,6 +116,10 @@ export function FriendsTab({
           gap: '0.75rem',
           width: '100%',
           maxWidth: '900px',
+          [bigMedia(1700)]: {
+            maxWidth: 'none',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+          },
         }}
       >
         {isLoading || !data ? (
