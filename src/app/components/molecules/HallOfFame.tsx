@@ -19,6 +19,7 @@ import { BookHelpers } from '@/domain/HardcoverBook';
 import { HallOfFameEmpty } from './halloffame/HallOfFameEmpty';
 import { HallOfFameQuoteInput } from './halloffame/HallOfFameQuoteInput';
 import { logger } from '@/utils/logger';
+import { PROFILE_BIG_ZOOM } from '@/app/profile/utils/profileLayout';
 
 const MotionBox = motion(Box);
 
@@ -161,6 +162,7 @@ export default function HallOfFame({ userId }: { userId: string }) {
         width: '100%',
         maxWidth: '900px',
         margin: 'auto',
+        ...PROFILE_BIG_ZOOM,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

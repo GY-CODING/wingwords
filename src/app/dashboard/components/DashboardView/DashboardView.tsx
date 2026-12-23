@@ -20,6 +20,7 @@ import { DashboardMobile } from '../DashboardMobile';
 import { FriendsActivityFeed } from '../FriendsActivityFeed/FriendsActivityFeed';
 import { MonthCalendar } from '../MonthCalendar/MonthCalendar';
 import { ReadingStatsCards } from '../ReadingStatsCards/ReadingStatsCards';
+import { bigPage } from '@/utils/layout/bigScreen';
 
 export interface DashboardStats {
   totalBooks: number;
@@ -260,6 +261,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               maxWidth: '1600px',
               margin: '0 auto',
               padding: { xs: 0, sm: 3, lg: 4 },
+              ...bigPage(),
               height: '100%',
               boxSizing: 'border-box',
             }}

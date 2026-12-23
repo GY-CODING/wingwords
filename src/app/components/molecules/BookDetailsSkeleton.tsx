@@ -1,5 +1,6 @@
 import { Box, Skeleton } from '@mui/material';
 import React from 'react';
+import { bigPage } from '@/utils/layout/bigScreen';
 
 // At 3–5 % white the blocks were nearly invisible on the black page.
 const SKEL = { bgcolor: 'rgba(255,255,255,0.08)' } as const;
@@ -38,6 +39,7 @@ const BookDetailsSkeleton: React.FC = () => (
         mx: 'auto',
         px: { xs: 2, sm: 4, md: 6 },
         pt: { xs: 5, md: 9 },
+        ...bigPage('86%'),
         display: 'flex',
         flexDirection: { xs: 'column', md: 'row' },
         gap: { xs: 4, md: 7 },

@@ -8,18 +8,15 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterListIcon from '@mui/icons-material/FilterList';
-import SearchIcon from '@mui/icons-material/Search';
 import SortIcon from '@mui/icons-material/Sort';
 import {
   Badge,
   Box,
   FormControl,
   IconButton,
-  InputAdornment,
   Menu,
   MenuItem,
   Select,
-  TextField,
   Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
@@ -35,6 +32,8 @@ import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import { ActiveFiltersChips } from './ActiveFiltersChips';
 import { BooksFilterMobileDrawer } from './BooksFilterMobileDrawer';
+import { LibrarySearchField } from './LibrarySearchField';
+import { PROFILE_TWO_COLUMNS } from '../../utils/profileLayout';
 
 const MotionIconButton = motion(IconButton);
 
@@ -127,6 +126,8 @@ interface CompactBooksFilterProps {
   onSeriesChange: (series: string) => void;
   onRatingChange: (rating: number) => void;
   onSearchChange: (search: string) => void;
+  /** Books shown, for the count beside the views in two columns. */
+  resultsCount?: number;
   orderBy: string;
   orderDirection: 'asc' | 'desc';
   onOrderByChange: (orderBy: string) => void;
@@ -150,6 +151,7 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
   onSeriesChange,
   onRatingChange,
   onSearchChange,
+  resultsCount,
   orderBy,
   orderDirection,
   onOrderByChange,
@@ -415,15 +417,58 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
           display: 'flex',
           alignItems: 'center',
           gap: 1,
+          // Two columns, as on iPad: search across with the filters button,
+          // then the views on the left and the count on the right.
+          [PROFILE_TWO_COLUMNS]: {
+            display: 'grid',
+            width: '100%',
+            gridTemplateColumns: 'minmax(0, 1fr) auto',
+            gridTemplateAreas: '"search filter" "view count"',
+            columnGap: 1.5,
+            rowGap: 1.5,
+          },
         }}
       >
+        <Box
+          sx={{
+            display: 'none',
+            [PROFILE_TWO_COLUMNS]: { display: 'block', gridArea: 'search' },
+          }}
+        >
+          <LibrarySearchField value={search} onChange={onSearchChange} />
+        </Box>
+
         {/* View Toggle */}
         {onViewChange && view !== undefined && (
-          <BooksViewToggle
-            view={view}
-            onViewChange={onViewChange}
-            isOwnProfile={isOwnProfile}
-          />
+          <Box sx={{ [PROFILE_TWO_COLUMNS]: { gridArea: 'view' } }}>
+            <BooksViewToggle
+              view={view}
+              onViewChange={onViewChange}
+              isOwnProfile={isOwnProfile}
+            />
+          </Box>
+        )}
+
+        {resultsCount !== undefined && (
+          <Typography
+            sx={{
+              display: 'none',
+              [PROFILE_TWO_COLUMNS]: {
+                display: 'block',
+                gridArea: 'count',
+                fontFamily: lora.style.fontFamily,
+                fontSize: 14,
+                color: 'rgba(255, 255, 255, 0.5)',
+              },
+            }}
+          >
+            {t(
+              resultsCount === 1
+                ? 'lists.card.books'
+                : 'lists.card.books.plural',
+              { count: resultsCount }
+            )}
+          </Typography>
         )}
 
         {/* Botón de expandir/colapsar filtros */}
@@ -432,6 +477,11 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           sx={{
+            [PROFILE_TWO_COLUMNS]: {
+              gridArea: 'filter',
+              width: 44,
+              height: 44,
+            },
             background: filtersExpanded
               ? 'rgba(255, 255, 255, 0.08)'
               : 'rgba(255, 255, 255, 0.04)',
@@ -506,46 +556,10 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
                 gap: 2.25,
               }}
             >
-              {/* Search */}
-              <TextField
-                value={search}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder={t('profile.filter.search')}
-                size="small"
-                fullWidth
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    borderRadius: '14px',
-                    color: '#fff',
-                    height: 44,
-                    '& fieldset': {
-                      borderColor: 'rgba(255, 255, 255, 0.08)',
-                      borderRadius: '14px',
-                    },
-                    '&:hover fieldset': {
-                      borderColor: 'rgba(168, 85, 247, 0.35)',
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: 'rgba(168, 85, 247, 0.55)',
-                      borderWidth: 1,
-                    },
-                    '& input': {
-                      fontFamily: lora.style.fontFamily,
-                      fontSize: 14,
-                    },
-                  },
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon
-                        sx={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: 16 }}
-                      />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              {/* In two columns the search sits on top of the list. */}
+              <Box sx={{ [PROFILE_TWO_COLUMNS]: { display: 'none' } }}>
+                <LibrarySearchField value={search} onChange={onSearchChange} />
+              </Box>
 
               {/* Estado: fichas con icono, como en la hoja de filtros de la app */}
               <Box>

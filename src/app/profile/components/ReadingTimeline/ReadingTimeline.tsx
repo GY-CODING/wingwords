@@ -225,44 +225,53 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
       sx={{
         width: '100%',
         position: 'relative',
-        py: 4,
+        py: { xs: 4, md: 2 },
         px: 2,
       }}
     >
-      {/* Header con stats */}
+      {/* Header con stats: en pantallas anchas las píldoras van a la derecha del título
+          para que la cronología empiece más arriba y quepa en un portátil. */}
       <MotionBox
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         sx={{
-          mb: 4,
+          mb: { xs: 3, md: 1 },
           textAlign: 'left',
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          alignItems: { xs: 'stretch', md: 'flex-end' },
+          justifyContent: 'space-between',
+          gap: { xs: 2, md: 3 },
         }}
       >
-        <Typography
-          sx={{
-            color: '#fff',
-            fontFamily: lora.style.fontFamily,
-            fontSize: { xs: 24, md: 30 },
-            fontWeight: 'bold',
-            mb: 0.5,
-          }}
-        >
-          {t('profile.timeline.title')}
-        </Typography>
-        <Typography
-          sx={{
-            color: 'rgba(255, 255, 255, 0.55)',
-            fontFamily: lora.style.fontFamily,
-            fontSize: 15,
-            mb: 2,
-          }}
-        >
-          {t('profile.timeline.subtitle', { count: timelineBooks.length })}
-        </Typography>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{
+              color: '#fff',
+              fontFamily: lora.style.fontFamily,
+              fontSize: { xs: 24, md: 30 },
+              fontWeight: 'bold',
+              mb: 0.5,
+            }}
+          >
+            {t('profile.timeline.title')}
+          </Typography>
+          <Typography
+            sx={{
+              color: 'rgba(255, 255, 255, 0.55)',
+              fontFamily: lora.style.fontFamily,
+              fontSize: 15,
+            }}
+          >
+            {t('profile.timeline.subtitle', { count: timelineBooks.length })}
+          </Typography>
+        </Box>
 
-        {/* Quick stats */}
-        <SummaryPills pills={summaryPills} />
+        <SummaryPills
+          pills={summaryPills}
+          justify={{ xs: 'flex-start', md: 'flex-end' }}
+        />
       </MotionBox>
 
       {/* Timeline Container con scroll horizontal */}
@@ -295,7 +304,7 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
             position: 'relative',
             minWidth: 'max-content',
             px: 2,
-            py: 4,
+            py: { xs: 4, md: 3 },
           }}
         >
           {/* Línea temporal curva / river */}

@@ -18,6 +18,7 @@ import RatingStats from '../molecules/RatingStats';
 import ReadingHighlights from '../molecules/ReadingHighlights';
 import ReadingRadar from '../molecules/ReadingRadar';
 import StatsSkeleton from '../molecules/StatsSkeleton';
+import { PROFILE_TWO_COLUMNS } from '@/app/profile/utils/profileLayout';
 
 interface StatsComponentProps {
   id: UUID;
@@ -119,6 +120,17 @@ export default function StatsComponent({
         flexWrap: 'wrap',
         justifyContent: 'center',
         alignItems: 'stretch',
+        // Profile in two columns: the cards fill two columns of their own
+        // heights (as on iPad), instead of one fixed-width card per row.
+        [PROFILE_TWO_COLUMNS]: {
+          display: 'block',
+          columnCount: 2,
+          columnGap: 2,
+        },
+        // Big and ultrawide screens: a third column instead of stretched charts.
+        '@media (orientation: landscape) and (min-width: 2200px)': {
+          columnCount: 3,
+        },
       }}
     >
       <StatCard title={t('stats.ratingStats')}>

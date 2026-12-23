@@ -34,6 +34,7 @@ import { useRouter } from 'next/navigation';
 import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
 import { useActivityLike } from '@/hooks/activities/useActivityLike';
 import { ActivityLikesDialog } from './ActivityLikesDialog';
+import { PROFILE_BIG_ZOOM } from '@/app/profile/utils/profileLayout';
 
 const MotionBox = motion(Box);
 
@@ -679,7 +680,7 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1 }}>
+            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1, ...PROFILE_BIG_ZOOM }}>
               <SkeletonMonthSeparator />
               {[...Array(5)].map((_, i) => (
                 <SkeletonActivityItem key={i} />
@@ -694,7 +695,7 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1 }}>
+            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1, ...PROFILE_BIG_ZOOM }}>
               {activities.map((activity: ActivityEntry, index: number) => (
                 <React.Fragment
                   key={`${activity.bookId || 'activity'}-${index}-${activity.date ? new Date(activity.date).getTime() : index}`}

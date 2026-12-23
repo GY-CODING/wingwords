@@ -11,6 +11,7 @@ import {
   CHANGELOG_VERSIONS,
   type ChangelogVersion,
 } from './constants/changelog.constants';
+import { BIG_ZOOM } from '@/utils/layout/bigScreen';
 
 const MotionBox = motion(Box);
 
@@ -273,6 +274,7 @@ export default function ChangelogPage() {
           zIndex: 1,
           pt: { xs: 3, sm: 4 },
           pb: { xs: 6, sm: 10 },
+          ...BIG_ZOOM,
         }}
       >
         {/* Back button */}

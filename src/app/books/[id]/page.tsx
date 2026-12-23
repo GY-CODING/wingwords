@@ -26,6 +26,7 @@ import { Edition } from '@/domain/HardcoverBook';
 import useMergedBook from '@/hooks/books/useMergedBook';
 import { useEditionSelection } from '@/hooks/useEditionSelection';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
+import { bigPage } from '@/utils/layout/bigScreen';
 
 const MotionBox = motion(Box);
 
@@ -182,6 +183,7 @@ export default function BookDetails() {
           mx: 'auto',
           px: { xs: 2, sm: 4, md: 6 },
           pt: { xs: 5, md: 9 },
+          ...bigPage('86%'),
         }}
       >
         {/* ── HERO ── */}
@@ -484,6 +486,8 @@ export default function BookDetails() {
                   letterSpacing: '0.01em',
                   textAlign: 'justify',
                   mb: 4,
+                  // Readable line length however wide the page gets.
+                  maxWidth: '78ch',
                 }}
                 dangerouslySetInnerHTML={{ __html: book.description }}
               />

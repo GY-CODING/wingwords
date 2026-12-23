@@ -3,6 +3,7 @@ import React from 'react';
 import { Box, Typography } from '@mui/material';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import { lora } from '@/utils/fonts/fonts';
+import { PROFILE_BIG_ZOOM } from '@/app/profile/utils/profileLayout';
 
 interface HallOfFameEmptyProps {
   isOwnProfile?: boolean;
@@ -20,6 +21,7 @@ export const HallOfFameEmpty: React.FC<HallOfFameEmptyProps> = ({
       padding: '3rem 2rem',
       width: '100%',
       maxWidth: '900px',
+      ...PROFILE_BIG_ZOOM,
       margin: 'auto',
       display: 'flex',
       flexDirection: 'column',

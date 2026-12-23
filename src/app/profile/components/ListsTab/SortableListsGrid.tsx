@@ -29,7 +29,13 @@ interface SortableListsGridProps {
   onVisibilityChange: (list: BookList, visibility: EListVisibility) => void;
 }
 
-export const LIST_CARD_WIDTH = ['100%', '100%', 'calc(50% - 8px)'];
+/** One card per row on phones, two from md, three on big and ultrawide screens. */
+export const LIST_CARD_SX = {
+  width: { xs: '100%', md: 'calc(50% - 8px)' },
+  '@media (orientation: landscape) and (min-width: 2200px)': {
+    width: 'calc((100% - 32px) / 3)',
+  },
+} as const;
 
 export function SortableListsGrid({
   lists,
@@ -127,7 +133,7 @@ function SortableListCard({
         transition,
       }}
       sx={{
-        width: LIST_CARD_WIDTH,
+        ...LIST_CARD_SX,
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
