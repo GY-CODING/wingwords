@@ -127,9 +127,10 @@ export default function StatsComponent({
           columnCount: 2,
           columnGap: 2,
         },
-        // Big and ultrawide screens: a third column instead of stretched charts.
-        '@media (orientation: landscape) and (min-width: 2200px)': {
-          columnCount: 3,
+        // Big screens: as many columns of about 480px as fit, instead of stretched charts.
+        '@media (orientation: landscape) and (min-width: 1900px)': {
+          columnCount: 'auto',
+          columnWidth: '480px',
         },
       }}
     >

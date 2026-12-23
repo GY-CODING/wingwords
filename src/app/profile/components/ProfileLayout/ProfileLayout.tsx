@@ -28,7 +28,11 @@ import {
   profileTabHref,
   resolveProfileTab,
 } from '../../utils/profileTabs';
-import { HEADER_HEIGHT_VAR } from '@/utils/layout/bigScreen';
+import {
+  HEADER_HEIGHT_VAR,
+  ULTRAWIDE,
+  ULTRAWIDE_WIDTH,
+} from '@/utils/layout/bigScreen';
 import {
   PROFILE_BIG_COLUMNS,
   PROFILE_BIG_ZOOM,
@@ -158,6 +162,8 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
           maxWidth: 1200,
           mx: 'auto',
           '@media (min-width: 1700px)': { maxWidth: PROFILE_MAX_WIDTH },
+          // Ultrawide: a centred column instead of the whole width.
+          [ULTRAWIDE]: { maxWidth: ULTRAWIDE_WIDTH },
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'stretch',

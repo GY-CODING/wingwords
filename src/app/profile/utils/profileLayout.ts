@@ -1,4 +1,4 @@
-import { BIG_STEPS, BIG_ZOOM, bigMedia } from '@/utils/layout/bigScreen';
+import { BIG_ZOOM, BIG_ZOOM_VALUE, ZOOM_MEDIA } from '@/utils/layout/bigScreen';
 
 /**
  * Two columns (header and tabs on the left, the tab on the right), as on iPad
@@ -23,9 +23,8 @@ export const PROFILE_COVER_MIN = 'clamp(140px, 7.5vw, 170px)';
 export const PROFILE_BIG_ZOOM = BIG_ZOOM;
 
 /** The two-column grid with the side column widened by the same zoom. */
-export const PROFILE_BIG_COLUMNS = Object.fromEntries(
-  BIG_STEPS.map(({ min, zoom }) => [
-    bigMedia(min),
-    { gridTemplateColumns: `${Math.round(320 * zoom)}px minmax(0, 1fr)` },
-  ])
-);
+export const PROFILE_BIG_COLUMNS = {
+  [ZOOM_MEDIA]: {
+    gridTemplateColumns: `${Math.round(320 * BIG_ZOOM_VALUE)}px minmax(0, 1fr)`,
+  },
+};

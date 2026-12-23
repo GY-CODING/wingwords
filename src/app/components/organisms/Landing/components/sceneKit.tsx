@@ -95,22 +95,19 @@ export const sidePad = {
   md: 'max(64px, calc((100vw - var(--ww-col, 1240px)) / 2))',
 } as const;
 
-/** Big and ultrawide screens: the scene content grows instead of floating in black. The
- *  column (`--ww-col`, set on the page) grows by the same factor. */
-export const ZOOMS = [
-  { min: 2000, zoom: 1.25 },
-  { min: 2600, zoom: 1.5 },
-  { min: 3200, zoom: 1.75 },
-] as const;
-export const bigZoom = Object.fromEntries(
-  ZOOMS.map(({ min, zoom }) => [`@media (min-width:${min}px)`, { zoom }])
-);
-export const bigColumn = Object.fromEntries(
-  ZOOMS.map(({ min, zoom }) => [
-    `@media (min-width:${min}px)`,
-    { '--ww-col': `${Math.round(1240 * zoom)}px`, '--ww-z': zoom },
-  ])
-);
+/** 2K screens: the scene content is drawn a little bigger and the column (`--ww-col`,
+ *  set on the page) grows by the same factor. Ultrawide is not zoomed: the column stays
+ *  centred at laptop size. */
+const SCENE_ZOOM = 1.25;
+const SCENE_ZOOM_MEDIA =
+  '@media (min-width:2000px) and (max-aspect-ratio: 229/100)';
+export const bigZoom = { [SCENE_ZOOM_MEDIA]: { zoom: SCENE_ZOOM } };
+export const bigColumn = {
+  [SCENE_ZOOM_MEDIA]: {
+    '--ww-col': `${Math.round(1240 * SCENE_ZOOM)}px`,
+    '--ww-z': SCENE_ZOOM,
+  },
+};
 
 /** Scroll the page to a point of a pinned scene (0 → 1). */
 export const jumpTo = (el: HTMLElement | null, at: number) => {

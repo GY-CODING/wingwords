@@ -115,7 +115,7 @@ export function DiscoverTab({
           [bigMedia(1700)]: {
             maxWidth: 'none',
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
             // Empty and loading messages span the whole row.
             '& > :only-child': { gridColumn: '1 / -1', textAlign: 'center' },
           },

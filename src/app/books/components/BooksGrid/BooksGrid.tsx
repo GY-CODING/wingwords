@@ -4,7 +4,7 @@ import HardcoverBook from '@/domain/HardcoverBook';
 import { Box, Skeleton } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookCard } from '@/app/components/atoms/BookCard/BookCard';
-import { bigMedia } from '@/utils/layout/bigScreen';
+import { bigAutoGrid } from '@/utils/layout/bigScreen';
 
 const MotionBox = motion(Box);
 
@@ -20,7 +20,7 @@ const GRID_SX = {
   },
   gap: { xs: '8px', sm: '12px', md: '14px' },
   alignItems: 'stretch',
-  [bigMedia(1700)]: { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
+  ...bigAutoGrid(380),
 };
 
 interface BooksGridProps {

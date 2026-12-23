@@ -22,7 +22,7 @@ import {
 import { BookGridCard } from '../BookGridCard/BookGridCard';
 import { DragOverlayCard } from '../DragOverlayCard/DragOverlayCard';
 import { EnrichedItem } from '../listDetail.types';
-import { bigMedia } from '@/utils/layout/bigScreen';
+import { bigAutoGrid } from '@/utils/layout/bigScreen';
 
 interface SortableBooksGridProps {
   items: EnrichedItem[];
@@ -84,7 +84,7 @@ export function SortableBooksGrid({
               md: 'repeat(4,1fr)',
               lg: 'repeat(5,1fr)',
             },
-            [bigMedia(1700)]: { gridTemplateColumns: 'repeat(7,1fr)' },
+            ...bigAutoGrid(180),
             gap: 1.5,
           }}
         >

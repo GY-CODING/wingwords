@@ -118,7 +118,7 @@ export function FriendsTab({
           maxWidth: '900px',
           [bigMedia(1700)]: {
             maxWidth: 'none',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
           },
         }}
       >
