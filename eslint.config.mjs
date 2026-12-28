@@ -12,15 +12,14 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  // Global ignores (an object with `rules` only ignores for its own rules).
+  // `.devops` is the devops repo, which the CI checks out inside this one.
+  { ignores: ['.devops/**', 'next-env.d.ts'] },
+
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
 
   {
-    ignores: [
-      'next-env.d.ts',
-      '.next/**/*',
-      'node_modules/**/*',
-      '*.config.js',
-    ],
+    ignores: ['.next/**/*', 'node_modules/**/*', '*.config.js'],
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
