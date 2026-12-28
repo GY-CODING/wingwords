@@ -102,3 +102,92 @@ describe('useLists.reorderLists', () => {
     );
   });
 });
+
+describe('useLists actions', () => {
+  const actions = jest.requireMock('@/app/actions/gy-books/lists');
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFetchJson.mockResolvedValue(toApi(serverLists));
+  });
+
+  it('creates a list or returns null when it fails', async () => {
+    const { result } = await renderLoadedLists();
+    actions.createList.mockResolvedValueOnce(makeList('d', 3));
+    await act(async () => {
+      await expect(
+        result.current.createList({ name: 'D' } as never)
+      ).resolves.toMatchObject({ id: 'd' });
+    });
+    actions.createList.mockRejectedValueOnce(new Error('no'));
+    await act(async () => {
+      await expect(
+        result.current.createList({ name: 'E' } as never)
+      ).resolves.toBeNull();
+    });
+    expect(result.current.isCreating).toBe(false);
+  });
+
+  it('updates a list in place or returns null when it fails', async () => {
+    const { result } = await renderLoadedLists();
+    const renamed = { ...serverLists[1], name: 'Bee' };
+    actions.updateList.mockResolvedValueOnce(renamed);
+    mockFetchJson.mockResolvedValue(
+      toApi([serverLists[0], renamed, serverLists[2]])
+    );
+    await act(async () => {
+      await result.current.updateList(serverLists[1], { name: 'Bee' });
+    });
+    expect(result.current.lists.map((l) => l.name)).toEqual([
+      'List a',
+      'Bee',
+      'List c',
+    ]);
+
+    actions.updateList.mockRejectedValueOnce(new Error('no'));
+    await act(async () => {
+      await expect(
+        result.current.updateList(serverLists[0], { name: 'x' })
+      ).resolves.toBeNull();
+    });
+  });
+
+  it('changes the visibility at once', async () => {
+    const { result } = await renderLoadedLists();
+    const visible = { ...serverLists[0], visibility: EListVisibility.PUBLIC };
+    actions.updateList.mockResolvedValueOnce(visible);
+    mockFetchJson.mockResolvedValue(toApi([visible, ...serverLists.slice(1)]));
+    await act(() =>
+      result.current.setVisibility(serverLists[0], EListVisibility.PUBLIC)
+    );
+    expect(result.current.lists[0].visibility).toBe(EListVisibility.PUBLIC);
+  });
+
+  it('deletes a list, also when the call fails', async () => {
+    const { result } = await renderLoadedLists();
+    await act(() => result.current.deleteList('a'));
+    expect(actions.deleteList).toHaveBeenCalledWith('a');
+    actions.deleteList.mockRejectedValueOnce(new Error('no'));
+    await act(() => result.current.deleteList('b'));
+    expect(result.current.isDeleting).toBe(false);
+  });
+
+  it('ignores an unknown list and works before loading', async () => {
+    const { result } = await renderLoadedLists();
+    await act(() => result.current.reorderLists('zzz', 0));
+    expect(mockMoveList).not.toHaveBeenCalled();
+
+    mockFetchJson.mockRejectedValue(new Error('down'));
+    const empty = renderHook(() => useLists(), { wrapper: SwrTestWrapper });
+    await waitFor(() => expect(empty.result.current.error).not.toBeNull());
+    await act(async () => {
+      await empty.result.current.reorderLists('a', 1);
+      await empty.result.current.deleteList('a');
+      await empty.result.current.setVisibility(
+        serverLists[0],
+        EListVisibility.PUBLIC
+      );
+    });
+    expect(empty.result.current.lists).toEqual([]);
+  });
+});

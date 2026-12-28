@@ -17,10 +17,9 @@
     "format:check": "prettier --check .",
     "prepare": "if [ \"$HUSKY\" != \"0\" ]; then husky install; fi",
     "precommit": "lint-staged",
-    "test": "jest --coverage",
-    "test:coverage": "jest --coverage --reporters=default --reporters=jest-junit",
+    "test": "jest",
+    "test:coverage": "jest --coverage --ci",
     "test:watch": "jest --watch",
-    "test:ci": "jest --coverage --watchAll=false",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run",
     "cypress:run:production": "cypress run --config baseUrl=https://wingwords.gycoding.com",
@@ -99,7 +98,6 @@
     "husky": "^8.0.0",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^30.0.5",
-    "jest-junit": "^16.0.0",
     "lint-staged": "15.5.0",
     "mongodb": "^6.17.0",
     "prettier": "^3.5.3",
@@ -118,9 +116,6 @@
       "prettier --write"
     ],
     "next-env.d.ts": []
-  },
-  "jest-junit": {
-    "output": "coverage/test-report.xml"
   },
   "overrides": {
     "yaml": ">=2.0.0",

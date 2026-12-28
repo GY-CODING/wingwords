@@ -57,4 +57,18 @@ describe('useActivities', () => {
 
     await waitFor(() => expect(result.current.data).toEqual([]));
   });
+
+  it('leaves the book empty when the message has no tag', async () => {
+    mockFetchJson.mockResolvedValue(
+      makeProfile({ activity: [makeActivity({ message: 'Ana joined.' })] })
+    );
+
+    const { result } = renderHook(() => useActivities(PROFILE_ID), {
+      wrapper: SwrTestWrapper,
+    });
+
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+    expect(result.current.data?.[0].bookId).toBe('');
+    expect(result.current.uniqueBookIds).toEqual([]);
+  });
 });

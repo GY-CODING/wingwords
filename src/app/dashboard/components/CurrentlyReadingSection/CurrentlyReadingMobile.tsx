@@ -137,7 +137,6 @@ export const CurrentlyReadingMobile = React.memo<CurrentlyReadingMobileProps>(
     const safeIndex = Math.min(currentIndex, books.length - 1);
     const book = books[safeIndex];
     const displayData = getBookDisplayData(book);
-    if (!displayData) return null;
 
     const { pagesRead, progressPercentage, hasPageCount } = getReadingProgress(
       displayData.progress,
@@ -335,7 +334,7 @@ export const CurrentlyReadingMobile = React.memo<CurrentlyReadingMobileProps>(
             <Box sx={{ display: 'flex', gap: 0.5 }}>
               {books.map((b, i) => (
                 <Box
-                  key={b.id ?? i}
+                  key={b.id}
                   component="button"
                   type="button"
                   aria-label={`${i + 1} / ${total}`}

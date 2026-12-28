@@ -42,7 +42,7 @@ const FriendActivityItem = React.memo<{
   activity: any;
   bookCoverUrl?: string;
   /** true si llega después de la primera carga (página siguiente). */
-  animateIn?: boolean;
+  animateIn: boolean;
   currentUserId?: string;
   onActivityClick: (bookId?: string) => void;
   onUserClick: (userId: string) => void;
@@ -54,7 +54,7 @@ const FriendActivityItem = React.memo<{
   ({
     activity,
     bookCoverUrl,
-    animateIn = false,
+    animateIn,
     currentUserId,
     onActivityClick,
     onUserClick,
@@ -72,8 +72,7 @@ const FriendActivityItem = React.memo<{
       [ActivityType.REVIEWED]: t('dashboard.activity.reviewed'),
       [ActivityType.OTHER]: t('dashboard.activity.other'),
     };
-    const activityLabel =
-      activityLabelMap[activityType] || t('dashboard.activity.other');
+    const activityLabel = activityLabelMap[activityType];
 
     // Optimistic likes state — initialized from real server data
     const [likes, setLikes] = useState<string[]>(activity.likes ?? []);
@@ -508,13 +507,13 @@ export const FriendsActivityFeed = React.memo<FriendsActivityFeedProps>(
     // del scroll infinito entran con un fundido breve.
     const initialCount = useRef<number | null>(null);
     if (!isLoading && initialCount.current === null) {
-      initialCount.current = activities?.length ?? 0;
+      initialCount.current = activities.length;
     }
 
     useEffect(() => {
       if (!sentinelRef.current || !loadMore) return;
 
-      const root = sentinelRef.current.parentElement || null;
+      const root = sentinelRef.current.parentElement;
       const obs = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -549,7 +548,7 @@ export const FriendsActivityFeed = React.memo<FriendsActivityFeedProps>(
     }
 
     // Empty state
-    if (!activities || activities.length === 0) {
+    if (activities.length === 0) {
       return <EmptyState />;
     }
 

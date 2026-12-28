@@ -73,14 +73,10 @@ export function extractRating(message: string): number | null {
 
 // Extract review from message
 export function extractReview(message: string): string | null {
-  const activityType = getActivityType(message);
-  if (activityType !== ActivityType.REVIEWED) return null;
-
-  // Si el mensaje contiene "reviewed" o "wrote a review", retornamos un indicador
-  if (message.includes('reviewed') || message.includes('wrote a review')) {
-    return 'Has review';
-  }
-  return null;
+  // REVIEWED already means the message says "reviewed" or "wrote a review".
+  return getActivityType(message) === ActivityType.REVIEWED
+    ? 'Has review'
+    : null;
 }
 
 // Clean message by removing [bookId]

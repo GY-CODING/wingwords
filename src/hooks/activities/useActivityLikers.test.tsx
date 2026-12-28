@@ -48,3 +48,20 @@ describe('useActivityLikers', () => {
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('useActivityLikers before friends load', () => {
+  it('waits for the friends list', () => {
+    jest.clearAllMocks();
+    (useFriends as jest.Mock).mockReturnValue({
+      data: undefined,
+      isLoading: true,
+    });
+    const ids = ['someone'];
+    const { result } = renderHook(() => useActivityLikers(ids), { wrapper });
+    expect(result.current).toEqual({
+      likers: [{ id: 'someone', user: null }],
+      isLoading: true,
+    });
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});

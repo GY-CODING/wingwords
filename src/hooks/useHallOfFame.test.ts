@@ -16,7 +16,7 @@ jest.mock('@/app/actions/gy-books/profile', () => ({
 jest.mock('@/hooks/books/useHardcoverBatch', () => ({
   __esModule: true,
   default: (ids: string[]) => ({
-    data: ids.map((id) => ({ id })),
+    data: ids.length ? ids.map((id) => ({ id })) : null,
     isLoading: false,
   }),
 }));
@@ -67,5 +67,47 @@ describe('useHallOfFame', () => {
 
     expect(result.current.isErrorDeleteToHallOfFame).toBe(true);
     expect(mockFetchJson.mock.calls.length).toBeGreaterThan(callsBefore);
+  });
+});
+
+describe('useHallOfFame state', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFetchJson.mockResolvedValue(makeProfile());
+  });
+
+  it('does not add a book twice', async () => {
+    mockAdd.mockResolvedValue(undefined);
+    const { result } = await renderLoaded();
+    await act(() => result.current.handleAddBookToHallOfFame('123'));
+    expect(result.current.data?.books).toEqual(['123']);
+  });
+
+  it('lets the view reset every flag', async () => {
+    const { result } = await renderLoaded();
+    act(() => {
+      result.current.setIsLoadingToAddHallOfFame(true);
+      result.current.setIsUpdatedAddToHallOfFame(true);
+      result.current.setIsErrorAddToHallOfFame(true);
+      result.current.setIsLoadingToDeleteHallOfFame(true);
+      result.current.setIsUpdatedDeleteToHallOfFame(true);
+      result.current.setIsErrorDeleteToHallOfFame(true);
+    });
+    expect(result.current).toMatchObject({
+      isLoadingAddToHallOfFame: true,
+      isUpdatedAddToHallOfFame: true,
+      isErrorAddToHallOfFame: true,
+      isLoadingDeleteToHallOfFame: true,
+      isUpdatedDeleteToHallOfFame: true,
+      isErrorDeleteToHallOfFame: true,
+    });
+  });
+
+  it('shows no books while the profile has none', async () => {
+    mockFetchJson.mockRejectedValue(new Error('down'));
+    const { result } = renderHook(() => useHallOfFame('profile-2'), {
+      wrapper: SwrTestWrapper,
+    });
+    expect(result.current).toMatchObject({ data: null, quote: '', books: [] });
   });
 });

@@ -134,3 +134,55 @@ describe('parseHardcoverCSV', () => {
     expect(parseHardcoverCSV('Title,Hardcover Book ID\nA,1')).toEqual([]);
   });
 });
+
+describe('parseHardcoverCSV with incomplete rows', () => {
+  it('fills the missing columns of a short row', () => {
+    const csv = [
+      'Title,Author,Status,Hardcover Book ID,ISBN 10',
+      'Dune,Herbert,Want to Read,7,0441013597',
+      'Emma,Austen,Currently Reading,8',
+    ].join('\n');
+    expect(parseHardcoverCSV(csv)).toEqual([
+      expect.objectContaining({
+        goodreadsId: '7',
+        isbn: '0441013597',
+        myRating: 0,
+        shelf: 'to-read',
+        dateRead: null,
+        dateAdded: '',
+        dateStarted: null,
+        publisher: '',
+        yearPublished: '',
+        review: null,
+        hardcoverEditionId: undefined,
+      }),
+      expect.objectContaining({
+        goodreadsId: '8',
+        isbn: '',
+        shelf: 'currently-reading',
+      }),
+    ]);
+  });
+
+  it('skips rows without status, title, author or id', () => {
+    const csv = [
+      'Title,Author,Status,Hardcover Book ID',
+      '',
+      'Dune,Herbert',
+      ',Herbert,Read,1',
+      'Dune,,Read,1',
+      'Dune,Herbert,Read,',
+      'Dune,Herbert,Read',
+    ].join('\n');
+    expect(parseHardcoverCSV(csv)).toEqual([]);
+  });
+
+  it('skips rows that end before the title or author', () => {
+    const csv = [
+      'Status,Hardcover Book ID,Title,Author',
+      'Read,1',
+      'Read,1,Dune',
+    ].join('\n');
+    expect(parseHardcoverCSV(csv)).toEqual([]);
+  });
+});

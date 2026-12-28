@@ -17,12 +17,8 @@ export const useHeaderScroll = () => {
       if (!ticking.current) {
         ticking.current = true;
         requestAnimationFrame(() => {
-          const isScrolled = window.scrollY > 20;
-          setScrolled((prev) => {
-            // Solo actualiza si el estado cambió (cruce de umbral)
-            if (prev !== isScrolled) return isScrolled;
-            return prev;
-          });
+          // React skips the render when the value has not crossed the threshold.
+          setScrolled(window.scrollY > 20);
           ticking.current = false;
         });
       }

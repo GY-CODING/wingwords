@@ -114,3 +114,68 @@ describe('useList', () => {
     );
   });
 });
+
+describe('useList actions', () => {
+  const actions = jest.requireMock('@/app/actions/gy-books/lists');
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFetchJson.mockResolvedValue(toApi(serverList));
+  });
+
+  it('adds a book and refreshes', async () => {
+    const { result } = await renderLoadedList();
+    await act(() => result.current.addBook('c'));
+    expect(actions.addBookToList).toHaveBeenCalledWith(LIST_ID, 'c');
+  });
+
+  it('saves new meta data', async () => {
+    mockUpdateList.mockResolvedValue({ ...serverList, name: 'Mistborn' });
+    const { result } = await renderLoadedList();
+    await act(() => result.current.updateMeta({ name: 'Mistborn' }));
+    expect(result.current.list?.name).toBe('Mistborn');
+  });
+
+  it('removes a book optimistically, also when the call fails', async () => {
+    const { result } = await renderLoadedList();
+    await act(() => result.current.removeBook('a'));
+    expect(actions.removeBookFromList).toHaveBeenCalledWith(LIST_ID, 'a');
+
+    actions.removeBookFromList.mockRejectedValue(new Error('no'));
+    await act(() => result.current.removeBook('b'));
+    await waitFor(() => expect(result.current.list?.books).toHaveLength(2));
+  });
+
+  it('deletes the list', async () => {
+    const { result } = await renderLoadedList();
+    await act(() => result.current.deleteList());
+    expect(actions.deleteList).toHaveBeenCalledWith(LIST_ID);
+  });
+
+  it('does nothing without a list', async () => {
+    const { result } = renderHook(() => useList(null), {
+      wrapper: SwrTestWrapper,
+    });
+    await act(async () => {
+      await result.current.addBook('a');
+      await result.current.removeBook('a');
+      await result.current.deleteList();
+      await result.current.reorderBooks(['a']);
+      await result.current.updateMeta({ name: 'x' });
+      await result.current.setVisibility(EListVisibility.PUBLIC);
+    });
+    expect(result.current).toMatchObject({ list: null, error: null });
+    expect(actions.addBookToList).not.toHaveBeenCalled();
+    expect(mockUpdateList).not.toHaveBeenCalled();
+  });
+
+  it('removes a book from a list that could not load', async () => {
+    mockFetchJson.mockRejectedValue(new Error('down'));
+    const { result } = renderHook(() => useList(LIST_ID), {
+      wrapper: SwrTestWrapper,
+    });
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+    await act(() => result.current.removeBook('a'));
+    expect(actions.removeBookFromList).toHaveBeenCalled();
+  });
+});
