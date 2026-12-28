@@ -13,7 +13,7 @@ const STATUS_TO_SHELF: Record<string, GoodreadsShelf | undefined> = {
 export function detectCsvFormat(
   csvContent: string
 ): 'goodreads' | 'hardcover' | 'unknown' {
-  const firstLine = csvContent.split('\n')[0] ?? '';
+  const firstLine = csvContent.split('\n')[0];
   if (firstLine.includes('Hardcover Book ID')) return 'hardcover';
   if (firstLine.includes('Exclusive Shelf')) return 'goodreads';
   return 'unknown';
@@ -36,7 +36,7 @@ export function parseHardcoverCSV(csvContent: string): GoodreadsBook[] {
   const lines = splitCSVLines(csvContent);
   if (lines.length < 2) return [];
 
-  const headers = parseCSVRow(lines[0] ?? '').map((h) => cleanField(h));
+  const headers = parseCSVRow(lines[0]).map((h) => cleanField(h));
 
   const idx = {
     title: headers.indexOf('Title'),
@@ -61,7 +61,7 @@ export function parseHardcoverCSV(csvContent: string): GoodreadsBook[] {
   const books: GoodreadsBook[] = [];
 
   for (let i = 1; i < lines.length; i++) {
-    const line = lines[i]?.trim();
+    const line = lines[i].trim();
     if (!line) continue;
 
     const cols = parseCSVRow(line);
@@ -85,7 +85,7 @@ export function parseHardcoverCSV(csvContent: string): GoodreadsBook[] {
       cleanField(cols[idx.isbn13] ?? '') || cleanField(cols[idx.isbn10] ?? '');
 
     // First author segment only (Hardcover lists translators too, e.g. "Brandon Sanderson, Rafael...")
-    const primaryAuthor = cleanField(author.split(',')[0] ?? author);
+    const primaryAuthor = cleanField(author.split(',')[0]);
 
     books.push({
       goodreadsId: hardcoverBookId,
@@ -99,8 +99,7 @@ export function parseHardcoverCSV(csvContent: string): GoodreadsBook[] {
       dateAdded: cleanField(cols[idx.dateAdded] ?? ''),
       dateStarted: cleanField(cols[idx.dateStarted] ?? '') || null,
       publisher: cleanField(cols[idx.publisher] ?? ''),
-      yearPublished:
-        cleanField(cols[idx.publishDate] ?? '').split('-')[0] ?? '',
+      yearPublished: cleanField(cols[idx.publishDate] ?? '').split('-')[0],
       review: cleanField(cols[idx.review] ?? '') || null,
       hardcoverEditionId,
     });

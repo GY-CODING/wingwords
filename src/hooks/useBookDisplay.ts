@@ -21,8 +21,12 @@ interface BookDisplayData {
  * @param book El libro del que obtener los datos de visualización
  * @returns Objeto con los datos de visualización procesados
  */
+export function getBookDisplayData(book: HardcoverBook): BookDisplayData;
 export function getBookDisplayData(
-  book: HardcoverBook
+  book: HardcoverBook | null | undefined
+): BookDisplayData | null;
+export function getBookDisplayData(
+  book: HardcoverBook | null | undefined
 ): BookDisplayData | null {
   if (!book) return null;
 

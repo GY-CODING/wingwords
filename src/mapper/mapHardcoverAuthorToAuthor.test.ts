@@ -117,3 +117,37 @@ describe('mapRawAuthorToAuthor', () => {
     });
   });
 });
+
+describe('mapRawAuthorToAuthor fallbacks', () => {
+  it('reads the series name from every shape', () => {
+    const author = mapRawAuthorToAuthor({
+      id: 1,
+      contributions: [
+        contribution(1, [{ series: { name: 'A' } }]),
+        contribution(2, [{ name: 'B' }]),
+        contribution(3, [{}]),
+        contribution(4, [null]),
+        contribution(5, [42]),
+      ],
+    });
+    expect(author.books.map((b) => b.series)).toEqual(['A', 'B']);
+  });
+
+  it('fills missing book fields and sorts undated books last', () => {
+    const author = mapRawAuthorToAuthor({
+      id: 1,
+      contributions: [
+        contribution(1, ['S'], { title: undefined, release_year: undefined }),
+        contribution(2, ['S'], { description: 'd', release_year: 1999 }),
+        contribution(3, ['S'], { release_year: undefined }),
+      ],
+    });
+    expect(author.books.map((b) => b.id)).toEqual([2, 1, 3]);
+    expect(author.books[1]).toMatchObject({
+      title: '',
+      description: '',
+      releaseYear: null,
+    });
+    expect(author.books[0].description).toBe('d');
+  });
+});

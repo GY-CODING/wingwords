@@ -124,13 +124,14 @@ export function mapHardcoverBookToBook(
   };
 
   // 6️⃣ Si hay userData con editionId → ajustar título, portada y pageCount
-  if (BookHelpers.hasSelectedEdition(book)) {
-    const selectedEdition = BookHelpers.getSelectedEdition(book);
+  const selectedEdition = BookHelpers.getSelectedEdition(book);
+  if (selectedEdition) {
     book = {
       ...book,
       title: BookHelpers.getDisplayTitle(book),
       cover: { ...book.cover, url: BookHelpers.getDisplayCoverUrl(book) },
-      pageCount: selectedEdition?.pages ?? book.pageCount,
+      // An edition without pages keeps the book's count instead of showing 0.
+      pageCount: selectedEdition.pages || book.pageCount,
     };
   }
 

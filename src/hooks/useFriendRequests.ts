@@ -74,7 +74,7 @@ export function useFriendRequests(profileId: UUID): UseFriendRequestsReturn {
   const senderIds = useMemo(() => data?.map((request) => request.from), [data]);
   const { data: users, isLoading: isLoadingUsers } = useSWR(
     senderIds?.length ? ['friend-request-senders', ...senderIds] : null,
-    () => fetchSenders(senderIds ?? []),
+    ([, ...ids]: string[]) => fetchSenders(ids),
     {
       revalidateOnFocus: false,
       shouldRetryOnError: false,

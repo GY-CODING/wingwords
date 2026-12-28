@@ -80,7 +80,7 @@ export function useBookRatingState(props: BookRatingProps) {
       );
 
       // Actualización optimista: preservar datos de Hardcover, solo actualizar userData
-      if (mutate && updatedApiBook) {
+      if (mutate) {
         await mutate(
           (currentData) => {
             if (!currentData) return updatedApiBook;
@@ -96,16 +96,14 @@ export function useBookRatingState(props: BookRatingProps) {
         );
       }
 
-      if (updatedApiBook) {
-        await cacheSync.bookSaved({
-          ...apiBook,
-          id: bookId,
-          userData: updatedApiBook.userData,
-          averageRating: updatedApiBook.averageRating,
-        });
-      }
+      await cacheSync.bookSaved({
+        ...apiBook,
+        id: bookId,
+        userData: updatedApiBook.userData,
+        averageRating: updatedApiBook.averageRating,
+      });
 
-      if (updatedApiBook && updatedApiBook.userData) {
+      if (updatedApiBook.userData) {
         setTempRating(updatedApiBook.userData.rating || 0);
         setTempStatus(
           updatedApiBook.userData.status ?? EBookStatus.WANT_TO_READ

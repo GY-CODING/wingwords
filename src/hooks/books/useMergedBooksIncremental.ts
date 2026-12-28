@@ -54,7 +54,6 @@ async function fetchSummaryPage(
 }
 
 async function fetchHardcoverChunk(ids: string[]): Promise<HardcoverBook[]> {
-  if (ids.length === 0) return [];
   const res = await fetch('/api/hardcover', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

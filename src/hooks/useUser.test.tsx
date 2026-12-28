@@ -67,4 +67,17 @@ describe('useUser', () => {
     await waitFor(() => expect(result.current.data?.username).toBe('ana'));
     expect(mockFetchJson).toHaveBeenCalledWith('/api/me');
   });
+
+  it('returns the error when the profile cannot be read', async () => {
+    mockFetchJson.mockRejectedValue(
+      new HttpError(503, 'NETWORK_ERROR', 'down')
+    );
+
+    const { result } = renderHook(() => useUser(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.error?.message).toBe('down'));
+    expect(result.current.data).toBeNull();
+  });
 });

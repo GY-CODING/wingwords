@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { useProfileFilters } from './useProfileFilters';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { EStatus } from '@/utils/constants/EStatus';
+import { EBookStatus } from '@gycoding/nebula';
 
 // Mock Next.js navigation
 jest.mock('next/navigation', () => ({
@@ -46,7 +46,7 @@ describe('useProfileFilters', () => {
     const { result } = renderHook(() => useProfileFilters());
 
     act(() => {
-      result.current.handleStatusFilterChange(EStatus.READING);
+      result.current.handleStatusFilterChange(EBookStatus.READING);
     });
 
     expect(mockRouter.replace).toHaveBeenCalled();
@@ -60,5 +60,44 @@ describe('useProfileFilters', () => {
     });
 
     expect(mockRouter.replace).toHaveBeenCalled();
+  });
+
+  it('writes every filter to the URL', () => {
+    const { result } = renderHook(() => useProfileFilters());
+
+    act(() => result.current.handleAuthorFilterChange('Le Guin'));
+    act(() => result.current.handleSeriesFilterChange('Earthsea'));
+    act(() => result.current.handleRatingFilterChange(4));
+    act(() => result.current.handleOrderByChange('title'));
+    act(() => result.current.handleOrderDirectionChange('asc'));
+
+    expect(result.current).toMatchObject({
+      author: 'Le Guin',
+      series: 'Earthsea',
+      rating: 4,
+      orderBy: 'title',
+      orderDirection: 'asc',
+    });
+    const lastUrl = mockRouter.replace.mock.calls.at(-1)[0] as string;
+    expect(lastUrl).toContain('author=Le+Guin');
+    expect(lastUrl).toContain('orderDirection=asc');
+  });
+
+  it('follows the status when the URL changes', () => {
+    const params: Record<string, string> = { status: EBookStatus.READ };
+    mockSearchParams.get.mockImplementation(
+      (key: string) => params[key] ?? null
+    );
+    const { result, rerender } = renderHook(() => useProfileFilters());
+    expect(result.current.status).toBe(EBookStatus.READ);
+
+    params.status = 'LOST';
+    (useSearchParams as jest.Mock).mockReturnValue({ ...mockSearchParams });
+    rerender();
+    expect(result.current.status).toBeNull();
+
+    (useSearchParams as jest.Mock).mockReturnValue({ ...mockSearchParams });
+    rerender();
+    expect(result.current.status).toBeNull();
   });
 });

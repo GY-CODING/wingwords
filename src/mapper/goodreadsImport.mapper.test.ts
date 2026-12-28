@@ -154,3 +154,22 @@ describe('buildRateBookInput', () => {
     expect(buildRateBookInput('id', makeBook(), 'e1').editionId).toBe('e1');
   });
 });
+
+describe('mapGoodreadsBookToUserData with an unknown shelf', () => {
+  it('keeps the book as want to read', () => {
+    const data = mapGoodreadsBookToUserData(
+      makeBook({ shelf: 'favourites' as never })
+    );
+    expect(data).toMatchObject({
+      status: EBookStatus.WANT_TO_READ,
+      progress: 0,
+    });
+  });
+
+  it('keeps the start date when Goodreads has one', () => {
+    expect(
+      mapGoodreadsBookToUserData(makeBook({ dateStarted: '2024-01-01' }))
+        .startDate
+    ).toBe('2024-01-01');
+  });
+});

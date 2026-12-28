@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
         if (d.data?.search?.results) {
           if (Array.isArray(d.data.search.results))
             return d.data.search.results.map((h: any) => h.document || h);
-          if (d.data.search.results?.hits)
+          if (d.data.search.results.hits)
             return d.data.search.results.hits.map((h: any) => h.document || h);
         }
         if (d.data?.books_by_pk) return [d.data.books_by_pk];
@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
     } else if (data.data?.search?.results) {
       if (Array.isArray(data.data.search.results)) {
         rawBooks = data.data.search.results.map((h: any) => h.document || h);
-      } else if (data.data.search.results?.hits) {
+      } else if (data.data.search.results.hits) {
         rawBooks = data.data.search.results.hits.map(
           (h: any) => h.document || h
         );

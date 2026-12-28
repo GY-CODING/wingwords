@@ -50,14 +50,14 @@ export function useList(id: string | null): UseListReturn {
   };
 
   const saveList = async (
+    current: BookList,
     optimistic: BookList,
     changes: Parameters<typeof buildUpdateListPayload>[1]
   ) => {
-    if (!data) return;
     await mutate(cacheKey, optimistic, { revalidate: false });
     try {
       const updated = await updateListAction(
-        buildUpdateListPayload(data, changes)
+        buildUpdateListPayload(current, changes)
       );
       await mutate(cacheKey, updated, { revalidate: false });
       await cacheSync.listsChanged();
@@ -76,6 +76,7 @@ export function useList(id: string | null): UseListReturn {
     if (!data) return;
     const books = orderedBookIds.map((bookId, order) => ({ bookId, order }));
     await saveList(
+      data,
       {
         ...data,
         books: books.map(({ bookId, order }) => ({ id: bookId, order })),
@@ -86,12 +87,12 @@ export function useList(id: string | null): UseListReturn {
 
   const updateMeta = async (payload: UpdateBookListMetaPayload) => {
     if (!data) return;
-    await saveList({ ...data, ...payload }, payload);
+    await saveList(data, { ...data, ...payload }, payload);
   };
 
   const setVisibility = async (visibility: EListVisibility) => {
     if (!data) return;
-    await saveList({ ...data, visibility }, { visibility });
+    await saveList(data, { ...data, visibility }, { visibility });
   };
 
   const removeBook = async (bookId: string) => {

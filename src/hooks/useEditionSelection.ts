@@ -113,7 +113,7 @@ export function useEditionSelection({
     } catch (error) {
       logger.error(
         'Book edition could not be saved',
-        { additionalData: { bookId: Book?.id } },
+        { additionalData: { bookId: Book.id } },
         error
       );
       onEditionSaved?.(false, 'Error saving edition. Please try again.');

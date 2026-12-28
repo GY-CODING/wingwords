@@ -4,12 +4,8 @@ interface ReadingProgress {
   hasPageCount: boolean;
 }
 
-const clampPercentage = (value: number): number => {
-  if (Number.isNaN(value) || !Number.isFinite(value)) return 0;
-  if (value < 0) return 0;
-  if (value > 100) return 100;
-  return value;
-};
+// Inputs are already finite and non-negative, so only the top needs a limit.
+const clampPercentage = (value: number): number => Math.min(value, 100);
 
 /**
  * `progress` can come as ratio (0..1) or absolute pages (>1).

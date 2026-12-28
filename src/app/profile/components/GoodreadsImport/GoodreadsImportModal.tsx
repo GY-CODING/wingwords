@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import {
   Box,
   Button,
@@ -47,6 +47,8 @@ const SlideUp = React.forwardRef<
 >(function SlideUp(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
+
+type MatchedResult = ImportBookResult & { selectedCandidate: HardcoverBook };
 
 interface GoodreadsImportModalProps {
   open: boolean;
@@ -98,11 +100,6 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
   libraryBookIds,
   importSource = 'goodreads',
 }) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const fileInputRef = useRef<HTMLInputElement>(
-    null
-  ) as React.RefObject<HTMLInputElement>;
-
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { t } = useTranslation();
@@ -133,7 +130,7 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
 
   // Books ready to import: have a matched candidate and are not skipped
   const selectedResults = filteredResults.filter(
-    (r) => !r.skipped && r.selectedCandidate !== null
+    (r): r is MatchedResult => !r.skipped && r.selectedCandidate !== null
   );
   const selectableCount = filteredResults.filter(
     (r) => r.selectedCandidate !== null
@@ -142,7 +139,7 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
     selectableCount > 0 && selectedResults.length === selectableCount;
 
   const alreadyInLibraryCount = selectedResults.filter((r) =>
-    libraryBookIds?.has(r.selectedCandidate?.id ?? '')
+    libraryBookIds?.has(r.selectedCandidate.id)
   ).length;
 
   const handleSelectAll = () => {
@@ -299,12 +296,7 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
         sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}
       >
         {/* Step 1: Upload */}
-        {status === 'idle' && (
-          <UploadStep
-            fileInputRef={fileInputRef}
-            onFileChange={handleFileChange}
-          />
-        )}
+        {status === 'idle' && <UploadStep onFileChange={handleFileChange} />}
 
         {/* Parsing */}
         {status === 'parsing' && (
@@ -475,60 +467,59 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
             </Box>
 
             {/* Failed titles list */}
-            {saveProgress.failedTitles &&
-              saveProgress.failedTitles.length > 0 && (
-                <Box
+            {saveProgress.failedTitles.length > 0 && (
+              <Box
+                sx={{
+                  width: '100%',
+                  borderRadius: '10px',
+                  background: 'rgba(248,113,113,0.06)',
+                  border: '1px solid rgba(248,113,113,0.18)',
+                  p: 1.5,
+                }}
+              >
+                <Typography
                   sx={{
-                    width: '100%',
-                    borderRadius: '10px',
-                    background: 'rgba(248,113,113,0.06)',
-                    border: '1px solid rgba(248,113,113,0.18)',
-                    p: 1.5,
+                    color: '#f87171',
+                    fontSize: 12,
+                    fontFamily: lora.style.fontFamily,
+                    fontWeight: 600,
+                    mb: 1,
                   }}
                 >
-                  <Typography
-                    sx={{
-                      color: '#f87171',
-                      fontSize: 12,
-                      fontFamily: lora.style.fontFamily,
-                      fontWeight: 600,
-                      mb: 1,
-                    }}
-                  >
-                    {t('profile.import.error.couldNotSave')}
-                  </Typography>
-                  <Box
-                    sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}
-                  >
-                    {saveProgress.failedTitles.map((title) => (
-                      <Box
-                        key={title}
+                  {t('profile.import.error.couldNotSave')}
+                </Typography>
+                <Box
+                  sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}
+                >
+                  {saveProgress.failedTitles.map((title) => (
+                    <Box
+                      key={title}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                      }}
+                    >
+                      <BlockIcon
+                        sx={{ color: '#f87171', fontSize: 13, flexShrink: 0 }}
+                      />
+                      <Typography
                         sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 0.75,
+                          color: 'rgba(255,255,255,0.6)',
+                          fontSize: 12,
+                          fontFamily: lora.style.fontFamily,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
                         }}
                       >
-                        <BlockIcon
-                          sx={{ color: '#f87171', fontSize: 13, flexShrink: 0 }}
-                        />
-                        <Typography
-                          sx={{
-                            color: 'rgba(255,255,255,0.6)',
-                            fontSize: 12,
-                            fontFamily: lora.style.fontFamily,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {title}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Box>
+                        {title}
+                      </Typography>
+                    </Box>
+                  ))}
                 </Box>
-              )}
+              </Box>
+            )}
 
             <Button
               variant="outlined"
@@ -912,14 +903,10 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 interface UploadStepProps {
-  fileInputRef: React.RefObject<HTMLInputElement>;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const UploadStep: React.FC<UploadStepProps> = ({
-  fileInputRef,
-  onFileChange,
-}) => {
+const UploadStep: React.FC<UploadStepProps> = ({ onFileChange }) => {
   const { t } = useTranslation();
   return (
     <Box
@@ -993,16 +980,10 @@ const UploadStep: React.FC<UploadStepProps> = ({
           {t('profile.import.upload.hint')}
         </Typography>
       </Box>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".csv,text/csv,text/plain,application/csv"
-        style={{ display: 'none' }}
-        onChange={onFileChange}
-      />
+      {/* A label opens the file picker by itself, with no ref to click. */}
       <Button
         variant="contained"
-        onClick={() => fileInputRef.current?.click()}
+        component="label"
         sx={{
           background: 'linear-gradient(135deg, #7c3aed, #a855f7)',
           color: '#fff',
@@ -1017,6 +998,12 @@ const UploadStep: React.FC<UploadStepProps> = ({
         }}
       >
         {t('profile.import.upload.button')}
+        <input
+          type="file"
+          accept=".csv,text/csv,text/plain,application/csv"
+          hidden
+          onChange={onFileChange}
+        />
       </Button>
     </Box>
   );
@@ -1040,7 +1027,7 @@ const BookResultRow: React.FC<BookResultRowProps> = ({
   libraryBookIds,
 }) => {
   const { source, candidates, selectedCandidate, skipped } = result;
-  const isLoading = candidates.length === 0 && !skipped;
+  // Rows here always have candidates: books without any are listed apart.
   const isSelected = !skipped && selectedCandidate !== null;
   const hasMatch = selectedCandidate !== null;
   const isAlreadyInLibrary =
@@ -1068,38 +1055,33 @@ const BookResultRow: React.FC<BookResultRowProps> = ({
         alignItems: 'flex-start',
       }}
     >
-      {/* Checkbox — disabled while loading or no match */}
+      {/* Checkbox — disabled without a match */}
       <Box sx={{ pt: 0.25, flexShrink: 0 }}>
-        {isLoading ? (
-          <CircularProgress size={16} sx={{ color: '#a855f7', mt: 0.25 }} />
-        ) : (
-          <span>
-            <Checkbox
-              checked={isSelected}
-              disabled={!hasMatch}
-              onChange={() => onToggleSkipped(source.goodreadsId)}
-              size="small"
-              sx={{
-                p: 0,
-                color: 'rgba(255,255,255,0.25)',
-                '&.Mui-checked': { color: '#a855f7' },
-                '&.Mui-disabled': { color: 'rgba(255,255,255,0.12)' },
-              }}
-            />
-          </span>
-        )}
+        <span>
+          <Checkbox
+            checked={isSelected}
+            disabled={!hasMatch}
+            onChange={() => onToggleSkipped(source.goodreadsId)}
+            size="small"
+            sx={{
+              p: 0,
+              color: 'rgba(255,255,255,0.25)',
+              '&.Mui-checked': { color: '#a855f7' },
+              '&.Mui-disabled': { color: 'rgba(255,255,255,0.12)' },
+            }}
+          />
+        </span>
       </Box>
 
       {/* Match quality icon */}
       <Box sx={{ pt: 0.5, flexShrink: 0 }}>
-        {!isLoading &&
-          (isSelected ? (
-            <CheckCircleIcon sx={{ color: '#34d399', fontSize: 16 }} />
-          ) : hasMatch ? (
-            <BlockIcon sx={{ color: 'rgba(255,255,255,0.25)', fontSize: 16 }} />
-          ) : (
-            <BlockIcon sx={{ color: '#f87171', fontSize: 16 }} />
-          ))}
+        {isSelected ? (
+          <CheckCircleIcon sx={{ color: '#34d399', fontSize: 16 }} />
+        ) : hasMatch ? (
+          <BlockIcon sx={{ color: 'rgba(255,255,255,0.25)', fontSize: 16 }} />
+        ) : (
+          <BlockIcon sx={{ color: '#f87171', fontSize: 16 }} />
+        )}
       </Box>
 
       {/* Source info */}
@@ -1216,76 +1198,74 @@ const BookResultRow: React.FC<BookResultRowProps> = ({
       </Box>
 
       {/* Candidate list (horizontal scrollable thumbnails) */}
-      {candidates.length > 0 && (
-        <Stack
-          direction="row"
-          spacing={0.75}
-          sx={{ flexShrink: 0, alignItems: 'center' }}
-        >
-          {candidates.map((candidate) => {
-            const isSelected = selectedCandidate?.id === candidate.id;
-            const coverUrl = candidate.cover?.url || DEFAULT_COVER_IMAGE;
-            return (
-              <Box
-                key={candidate.id}
-                onClick={() =>
-                  onSelectCandidate(
-                    source.goodreadsId,
-                    isSelected ? null : candidate
-                  )
-                }
-                sx={{
-                  width: 40,
-                  height: 60,
-                  borderRadius: '6px',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
+      <Stack
+        direction="row"
+        spacing={0.75}
+        sx={{ flexShrink: 0, alignItems: 'center' }}
+      >
+        {candidates.map((candidate) => {
+          const isSelected = selectedCandidate?.id === candidate.id;
+          const coverUrl = candidate.cover.url || DEFAULT_COVER_IMAGE;
+          return (
+            <Box
+              key={candidate.id}
+              onClick={() =>
+                onSelectCandidate(
+                  source.goodreadsId,
+                  isSelected ? null : candidate
+                )
+              }
+              sx={{
+                width: 40,
+                height: 60,
+                borderRadius: '6px',
+                overflow: 'hidden',
+                cursor: 'pointer',
+                border: isSelected
+                  ? '2px solid #a855f7'
+                  : '2px solid transparent',
+                transition: 'border-color 0.15s ease, transform 0.15s ease',
+                flexShrink: 0,
+                position: 'relative',
+                '&:hover': {
+                  transform: 'scale(1.08)',
                   border: isSelected
                     ? '2px solid #a855f7'
-                    : '2px solid transparent',
-                  transition: 'border-color 0.15s ease, transform 0.15s ease',
-                  flexShrink: 0,
-                  position: 'relative',
-                  '&:hover': {
-                    transform: 'scale(1.08)',
-                    border: isSelected
-                      ? '2px solid #a855f7'
-                      : '2px solid rgba(168,85,247,0.5)',
-                  },
-                }}
-              >
-                <Image
-                  src={coverUrl}
-                  alt={candidate.title}
-                  fill
-                  sizes="40px"
-                  style={{ objectFit: 'cover' }}
-                  unoptimized
-                />
-                {libraryBookIds?.has(candidate.id) && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      bottom: 2,
-                      right: 2,
-                      width: 14,
-                      height: 14,
-                      borderRadius: '50%',
-                      background: '#818cf8',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 0 0 1.5px rgba(18,10,30,0.9)',
-                    }}
-                  >
-                    <CheckCircleIcon sx={{ color: '#fff', fontSize: 10 }} />
-                  </Box>
-                )}
-              </Box>
-            );
-          })}
-        </Stack>
-      )}
+                    : '2px solid rgba(168,85,247,0.5)',
+                },
+              }}
+            >
+              <Image
+                src={coverUrl}
+                alt={candidate.title}
+                fill
+                sizes="40px"
+                style={{ objectFit: 'cover' }}
+                unoptimized
+              />
+              {libraryBookIds?.has(candidate.id) && (
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    bottom: 2,
+                    right: 2,
+                    width: 14,
+                    height: 14,
+                    borderRadius: '50%',
+                    background: '#818cf8',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 0 0 1.5px rgba(18,10,30,0.9)',
+                  }}
+                >
+                  <CheckCircleIcon sx={{ color: '#fff', fontSize: 10 }} />
+                </Box>
+              )}
+            </Box>
+          );
+        })}
+      </Stack>
     </Box>
   );
 };

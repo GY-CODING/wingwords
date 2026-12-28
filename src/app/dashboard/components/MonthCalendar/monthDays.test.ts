@@ -79,3 +79,40 @@ describe('buildMonthWeeks', () => {
     expect(week.hidden).toBe(2);
   });
 });
+
+describe('buildMonthWeeks with incomplete dates', () => {
+  it('skips books without a valid span', () => {
+    const weeks = buildMonthWeeks(
+      [
+        {
+          id: 'a',
+          title: 'No start',
+          status: EBookStatus.READ,
+          endDate: '2026-12-05',
+        },
+        {
+          id: 'b',
+          title: 'Bad date',
+          status: EBookStatus.READ,
+          startDate: 'nope',
+          endDate: '2026-12-05',
+        },
+        {
+          id: 'c',
+          title: 'Backwards',
+          status: EBookStatus.READ,
+          startDate: '2026-12-09',
+          endDate: '2026-12-02',
+        },
+      ],
+      NOW
+    );
+    expect(weeks.flatMap((w) => w.bars)).toEqual([]);
+  });
+
+  it('defaults to the current month', () => {
+    const weeks = buildMonthWeeks([]);
+    const days = weeks.flatMap((w) => w.days).filter(Boolean);
+    expect(days.some((d) => d?.isToday)).toBe(true);
+  });
+});

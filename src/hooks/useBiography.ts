@@ -20,7 +20,8 @@ import { logger } from '@/utils/logger';
  */
 
 interface UseBiographyProps {
-  handleUpdateBiography: (newBiography: string) => Promise<void>;
+  /** Resolves to whether the biography was saved. */
+  handleUpdateBiography: (newBiography: string) => Promise<boolean>;
   isLoading: boolean;
   isUpdated: boolean;
   isError: boolean;
@@ -46,6 +47,7 @@ export function useBiography(): UseBiographyProps {
    * 4. Si tiene éxito, revalida desde el servidor para asegurar sincronización
    */
   const handleUpdateBiography = async (newBiography: string) => {
+    let saved = false;
     setIsLoading(true);
     setIsError(false);
 
@@ -71,6 +73,7 @@ export function useBiography(): UseBiographyProps {
       await cacheSync.ownProfileChanged();
       setIsUpdated(true);
       setIsError(false);
+      saved = true;
     } catch (error) {
       logger.error('Biography could not be updated', {}, error);
       setIsError(true);
@@ -78,6 +81,7 @@ export function useBiography(): UseBiographyProps {
     } finally {
       setIsLoading(false);
     }
+    return saved;
   };
 
   return {

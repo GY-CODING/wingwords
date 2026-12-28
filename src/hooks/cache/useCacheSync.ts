@@ -55,11 +55,11 @@ export function useCacheSync(): CacheSync {
 
     /** Keeps the SWR copy of the library equal to Redux, so it never resurfaces stale. */
     const patchCachedLibrary = async (
+      userId: string,
       change: (books: HardcoverBook[]) => HardcoverBook[]
     ) => {
-      if (!ownId) return;
       await mutate<HardcoverBook[]>(
-        isMergedBooksKeyOf(ownId),
+        isMergedBooksKeyOf(userId),
         (books) => (books ? change(books) : books),
         { revalidate: false }
       );
@@ -91,7 +91,7 @@ export function useCacheSync(): CacheSync {
 
         dispatch(upsertLibraryBook({ userId: ownId, book: merged }));
         await Promise.all([
-          patchCachedLibrary((books) =>
+          patchCachedLibrary(ownId, (books) =>
             books.some((b) => String(b.id) === String(book.id))
               ? books.map((b) =>
                   String(b.id) === String(book.id) ? merge(b) : b
@@ -107,7 +107,7 @@ export function useCacheSync(): CacheSync {
         if (!ownId) return;
         dispatch(removeLibraryBook({ userId: ownId, bookId }));
         await Promise.all([
-          patchCachedLibrary((books) =>
+          patchCachedLibrary(ownId, (books) =>
             books.filter((b) => String(b.id) !== bookId)
           ),
           revalidateOwnProfile(),

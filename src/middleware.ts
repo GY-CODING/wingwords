@@ -56,7 +56,7 @@ export async function middleware(request: Request) {
       }
       logger.debug('User authenticated', {
         pathname,
-        userId: session.user?.sub,
+        userId: session.user.sub,
       });
     } catch (error) {
       logger.error('Session verification error', { pathname }, error);

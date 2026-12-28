@@ -2,9 +2,7 @@ import { EBookStatus } from '@gycoding/nebula';
 import { ProfileFilters } from './profileTypes';
 
 export class ProfileURLHelpers {
-  static parseFiltersFromURL(
-    searchParams: URLSearchParams
-  ): Partial<ProfileFilters> {
+  static parseFiltersFromURL(searchParams: URLSearchParams): ProfileFilters {
     const urlStatus = searchParams.get('status');
     const urlAuthor = searchParams.get('author');
     const urlSeries = searchParams.get('series');

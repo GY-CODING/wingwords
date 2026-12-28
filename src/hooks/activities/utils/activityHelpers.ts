@@ -127,8 +127,7 @@ export function sortActivitiesByDate(a: Activity, b: Activity): number {
  */
 export function extractBookId(message: string): string | null {
   const pattern = /\[(\d+)\]/;
-  const match = message.match(pattern);
-  return match && match[1] ? match[1] : null;
+  return message.match(pattern)?.[1] ?? null;
 }
 
 /**
@@ -136,17 +135,6 @@ export function extractBookId(message: string): string | null {
  */
 export function cleanActivityMessage(message: string): string {
   return message.replace(/\[\d+\]\s*/, '');
-}
-
-/**
- * Format date to dd/mm/yyyy
- */
-export function formatActivityDate(date: Date | string): string {
-  const d = new Date(date);
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const year = d.getFullYear();
-  return `${day}/${month}/${year}`;
 }
 
 /**
