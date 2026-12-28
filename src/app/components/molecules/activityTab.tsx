@@ -34,6 +34,7 @@ import { useRouter } from 'next/navigation';
 import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
 import { useActivityLike } from '@/hooks/activities/useActivityLike';
 import { ActivityLikesDialog } from './ActivityLikesDialog';
+import { BackToTopButton } from '@/app/components/atoms/BackToTopButton';
 import { PROFILE_BIG_ZOOM } from '@/app/profile/utils/profileLayout';
 
 const MotionBox = motion(Box);
@@ -737,6 +738,7 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
           </motion.div>
         )}
       </AnimatePresence>
+      <BackToTopButton />
       <ActivityLikesDialog
         open={isLikesOpen}
         likes={shownLikes}

@@ -17,6 +17,7 @@ import { BiographySection } from '../BiographySection/BiographySection';
 import type { ProfileHeaderProps } from '../ProfileHeader/ProfileHeader';
 import { ProfileSideCounts } from './ProfileSideCounts';
 import { SideAction } from './SideAction';
+import { DeleteAccountButton } from '../DeleteAccount/DeleteAccountButton';
 
 /** The header of the side column: avatar beside the name, bio, counts, and the actions as a row of icons. */
 export const ProfileSideHeader: React.FC<ProfileHeaderProps> = ({
@@ -222,6 +223,7 @@ export const ProfileSideHeader: React.FC<ProfileHeaderProps> = ({
           </Box>
         )
       )}
+      {canEdit && isEditingBiography && <DeleteAccountButton />}
     </Box>
   );
 };

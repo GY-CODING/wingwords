@@ -22,8 +22,12 @@ export interface RequestOptions {
   body?: unknown;
 }
 
-function buildUrl(path: string, query?: RequestOptions['query']): string {
-  const url = new URL(`${serverEnv.gyBooksApiUrl}${path}`);
+function buildUrl(
+  baseUrl: string,
+  path: string,
+  query?: RequestOptions['query']
+): string {
+  const url = new URL(`${baseUrl}${path}`);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined) url.searchParams.set(key, String(value));
   }
@@ -94,7 +98,8 @@ interface RawResponse<TBody> {
 async function send<TResponse>(
   method: HttpMethod,
   path: string,
-  { auth = EAuthMode.REQUIRED, query, body }: RequestOptions = {}
+  { auth = EAuthMode.REQUIRED, query, body }: RequestOptions = {},
+  baseUrl: string = serverEnv.gyBooksApiUrl
 ): Promise<RawResponse<TResponse>> {
   const headers: Record<string, string> = {
     ...(await resolveAuthHeader(auth)),
@@ -103,7 +108,7 @@ async function send<TResponse>(
 
   let response: Response;
   try {
-    response = await fetch(buildUrl(path, query), {
+    response = await fetch(buildUrl(baseUrl, path, query), {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -158,4 +163,11 @@ export const gyBooksClient = {
     request<TResponse>('PATCH', path, options),
   delete: <TResponse = void>(path: string, options?: RequestOptions) =>
     request<TResponse>('DELETE', path, options),
+};
+
+/** The one GY Accounts call the web makes: deleting the account, as the apps do. */
+export const gyAccountsClient = {
+  delete: async <TResponse = void>(path: string, options?: RequestOptions) =>
+    (await send<TResponse>('DELETE', path, options, serverEnv.gyAccountsApiUrl))
+      .body,
 };

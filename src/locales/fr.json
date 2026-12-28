@@ -1,4 +1,12 @@
 {
+  "profile.deleteAccount.button": "Supprimer le compte",
+  "profile.deleteAccount.title": "Supprimer votre compte ?",
+  "profile.deleteAccount.message": "Cette action est définitive et irréversible. Toutes vos données seront supprimées.",
+  "profile.deleteAccount.confirm": "Supprimer",
+  "profile.deleteAccount.deleting": "Suppression…",
+  "profile.deleteAccount.cancel": "Annuler",
+  "profile.deleteAccount.error": "Le compte n'a pas pu être supprimé. Réessayez.",
+  "common.backToTop": "Haut de page",
   "landing.footer.description": "Découvrez, partagez et connectez-vous avec d'autres lecteurs.",
   "landing.footer.about": "À propos de nous",
   "landing.footer.privacy": "Vie privée",

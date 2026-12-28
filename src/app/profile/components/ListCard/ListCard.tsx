@@ -3,7 +3,6 @@
 import React, { useMemo } from 'react';
 import { Box, Typography, Chip } from '@mui/material';
 import { motion } from 'framer-motion';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { lora } from '@/utils/fonts/fonts';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
@@ -16,6 +15,7 @@ import { useAppSelector } from '@/store/hooks';
 import HardcoverBook, { BookHelpers } from '@/domain/HardcoverBook';
 import { EBookStatus } from '@gycoding/nebula';
 import { useTranslation } from '@/hooks/useTranslation';
+import { ListCoverFan } from './ListCoverFan';
 
 const MotionBox = motion(Box);
 
@@ -26,10 +26,8 @@ interface ListCardProps {
   onVisibilityChange?: (list: BookList, visibility: EListVisibility) => void;
 }
 
-const MAX_COVERS = 4;
+const MAX_COVERS = 3;
 const CARD_MIN_HEIGHT = 200;
-// Fan rotation angles (deg) and bottom-center pivot for each card position
-const FAN_ANGLES = [-30, -10, 9, 28];
 
 // ─── ListCard ─────────────────────────────────────────────────────────────────
 
@@ -105,9 +103,6 @@ export const ListCard: React.FC<ListCardProps> = ({
       onToggle={(next) => onVisibilityChange(list, next)}
     />
   );
-
-  const COVER_H = 190;
-  const COVER_W = Math.round(COVER_H * (2 / 3));
 
   const sharedCardSx = {
     cursor: 'pointer',
@@ -194,6 +189,8 @@ export const ListCard: React.FC<ListCardProps> = ({
           )}
           {visibilityBadge && <Box sx={{ mt: 0.5 }}>{visibilityBadge}</Box>}
         </Box>
+
+        <ListCoverFan coverUrls={coverUrls} coverWidth={40} />
 
         {/* Right: chip + donut */}
         <Box
@@ -343,55 +340,14 @@ export const ListCard: React.FC<ListCardProps> = ({
         <Box
           sx={{
             flex: 1,
-            position: 'relative',
-            overflow: 'hidden',
             minWidth: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            p: 2,
           }}
         >
-          {coverUrls.map((url, i) => {
-            const angle = FAN_ANGLES[i] ?? 0;
-            const zIndex =
-              coverUrls.length - Math.abs(Math.round(coverUrls.length / 2) - i);
-            return (
-              <Box
-                key={i}
-                sx={{
-                  position: 'absolute',
-                  bottom: '-20px',
-                  left: '50%',
-                  width: COVER_W,
-                  height: COVER_H,
-                  transform: `translateX(-50%) rotate(${angle}deg)`,
-                  transformOrigin: 'bottom center',
-                  zIndex,
-                  borderRadius: '8px',
-                  overflow: 'hidden',
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.55)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  display: { sm: i < 3 ? 'block' : 'none', md: 'block' },
-                }}
-              >
-                {url ? (
-                  <Image
-                    src={url}
-                    alt=""
-                    fill
-                    style={{ objectFit: 'cover' }}
-                    sizes="120px"
-                    unoptimized
-                  />
-                ) : (
-                  <Box
-                    sx={{
-                      width: '100%',
-                      height: '100%',
-                      background: 'rgba(168,85,247,0.06)',
-                    }}
-                  />
-                )}
-              </Box>
-            );
-          })}
+          <ListCoverFan coverUrls={coverUrls} coverWidth={96} />
         </Box>
       </MotionBox>
     </>

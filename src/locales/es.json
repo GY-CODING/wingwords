@@ -1,4 +1,12 @@
 {
+  "profile.deleteAccount.button": "Eliminar cuenta",
+  "profile.deleteAccount.title": "¿Eliminar tu cuenta?",
+  "profile.deleteAccount.message": "Esta acción es permanente y no se puede deshacer. Se borrarán todos tus datos.",
+  "profile.deleteAccount.confirm": "Eliminar",
+  "profile.deleteAccount.deleting": "Eliminando…",
+  "profile.deleteAccount.cancel": "Cancelar",
+  "profile.deleteAccount.error": "No se ha podido eliminar la cuenta. Inténtalo de nuevo.",
+  "common.backToTop": "Volver arriba",
   "landing.footer.description": "Descubre, comparte y conecta con otros lectores.",
   "landing.footer.about": "Sobre Nosotros",
   "landing.footer.privacy": "Privacidad",

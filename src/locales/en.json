@@ -1,4 +1,12 @@
 {
+  "profile.deleteAccount.button": "Delete account",
+  "profile.deleteAccount.title": "Delete your account?",
+  "profile.deleteAccount.message": "This action is permanent and cannot be undone. All your data will be deleted.",
+  "profile.deleteAccount.confirm": "Delete",
+  "profile.deleteAccount.deleting": "Deleting…",
+  "profile.deleteAccount.cancel": "Cancel",
+  "profile.deleteAccount.error": "The account could not be deleted. Please try again.",
+  "common.backToTop": "Back to top",
   "landing.footer.description": "Discover, share, and connect with other readers.",
   "landing.footer.about": "About Us",
   "landing.footer.privacy": "Privacy",

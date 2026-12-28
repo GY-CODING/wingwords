@@ -1,4 +1,12 @@
 {
+  "profile.deleteAccount.button": "Konto löschen",
+  "profile.deleteAccount.title": "Dein Konto löschen?",
+  "profile.deleteAccount.message": "Diese Aktion ist endgültig und kann nicht rückgängig gemacht werden. Alle deine Daten werden gelöscht.",
+  "profile.deleteAccount.confirm": "Löschen",
+  "profile.deleteAccount.deleting": "Wird gelöscht…",
+  "profile.deleteAccount.cancel": "Abbrechen",
+  "profile.deleteAccount.error": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut.",
+  "common.backToTop": "Nach oben",
   "landing.footer.description": "Entdecken, teilen und mit anderen Lesern in Kontakt treten.",
   "landing.footer.about": "Über uns",
   "landing.footer.privacy": "Datenschutz",

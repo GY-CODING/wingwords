@@ -18,6 +18,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useState } from 'react';
 import { BiographySection } from '../BiographySection/BiographySection';
 import { BooksStatsDisplay } from './BooksStatsDisplay';
+import { DeleteAccountButton } from '../DeleteAccount/DeleteAccountButton';
 import { useTranslation } from '@/hooks/useTranslation';
 
 export interface ProfileHeaderProps {
@@ -614,6 +615,11 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                   </Box>
                 )}
               </Box>
+              {canEdit && isEditingBiography && (
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+                  <DeleteAccountButton />
+                </Box>
+              )}
             </Box>
           </motion.div>
         )}

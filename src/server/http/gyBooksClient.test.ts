@@ -4,7 +4,7 @@
 import { EApiErrorOwner } from '@gycoding/nebula';
 import { getSessionIdentity, requireSessionIdentity } from '../auth/session';
 import { ApiError, EApiErrorCode } from './ApiError';
-import { EAuthMode, gyBooksClient } from './gyBooksClient';
+import { EAuthMode, gyAccountsClient, gyBooksClient } from './gyBooksClient';
 
 jest.mock('../auth/session', () => ({
   getSessionIdentity: jest.fn(),
@@ -41,6 +41,17 @@ describe('gyBooksClient', () => {
     expect(url).toBe('https://api.test/books/profiles?query=toxyc');
     expect(init.headers).toEqual({ Authorization: 'Bearer id-token' });
     expect(init.cache).toBe('no-store');
+  });
+
+  it('deletes the account under /accounts with the bearer token', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await gyAccountsClient.delete('/user');
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://api.test/accounts/user');
+    expect(init.method).toBe('DELETE');
+    expect(init.headers).toEqual({ Authorization: 'Bearer id-token' });
   });
 
   it('serializes the body as JSON', async () => {

@@ -45,6 +45,10 @@ export const serverEnv = {
   get gyBooksApiUrl(): string {
     return `${requireEnv('GY_API').replace(/\/+$/, '')}/books`;
   },
+  /** Only for deleting the account, as the apps do; the rest of Accounts lives in GY Accounts. */
+  get gyAccountsApiUrl(): string {
+    return `${requireEnv('GY_API').replace(/\/+$/, '')}/accounts`;
+  },
   get dataSource(): EDataSource {
     return parseDataSource(process.env.GY_DATA_SOURCE);
   },
