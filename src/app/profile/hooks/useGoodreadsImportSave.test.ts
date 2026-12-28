@@ -3,12 +3,19 @@ import { useGoodreadsImportSave } from './useGoodreadsImportSave';
 import type { ImportBookResult } from './useGoodreadsImport';
 
 // Mock server actions and mapper
-jest.mock('@/app/actions/book/rateBook');
+jest.mock('@/hooks/cache/useCacheSync', () => {
+  const { createCacheSyncMock } = jest.requireActual(
+    '@/test-utils/cacheSyncMock'
+  );
+  const cacheSync = createCacheSyncMock();
+  return { useCacheSync: () => cacheSync };
+});
+jest.mock('@/app/actions/gy-books/books', () => ({ rateBook: jest.fn() }));
 jest.mock('@/mapper/goodreadsImport.mapper', () => ({
-  buildRateBookFormData: jest.fn(() => new FormData()),
+  buildRateBookInput: jest.fn((bookId: string) => ({ bookId, rating: 0 })),
 }));
 
-import rateBook from '@/app/actions/book/rateBook';
+import { rateBook } from '@/app/actions/gy-books/books';
 
 const mockRateBook = rateBook as jest.MockedFunction<typeof rateBook>;
 
@@ -233,8 +240,8 @@ describe('useGoodreadsImportSave', () => {
       });
 
       expect(mockRateBook).toHaveBeenCalledWith(
-        expect.any(FormData),
-        'testuser'
+        expect.objectContaining({ bookId: expect.any(String) }),
+        { username: 'testuser' }
       );
     });
   });

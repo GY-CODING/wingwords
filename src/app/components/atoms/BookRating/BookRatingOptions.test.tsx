@@ -4,7 +4,17 @@ import { EStatus } from '@/utils/constants/EStatus';
 
 describe('BookRatingOptions', () => {
   it('exports correct number of status options', () => {
-    expect(statusOptions).toHaveLength(3);
+    expect(statusOptions).toHaveLength(4);
+  });
+
+  it('contains Not finished option', () => {
+    const notFinishedOption = statusOptions.find(
+      (option) => option.value === EStatus.NOT_FINISHED
+    );
+
+    expect(notFinishedOption).toBeDefined();
+    expect(notFinishedOption?.labelKey).toBe('book.rating.status.notFinished');
+    expect(notFinishedOption?.icon).toBeDefined();
   });
 
   it('contains Want to read option', () => {

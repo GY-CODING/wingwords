@@ -134,28 +134,30 @@ export const DesktopHeader = ({
           {t('nav.library')}
         </CustomButton>
 
-        <CustomButton
-          variant="outlined"
-          onClick={() => router.push('/users/community')}
-          sx={{
-            borderColor: '#9333ea',
-            backgroundColor: 'transparent',
-            color: 'white',
-            fontSize: '14px',
-            letterSpacing: '0.1rem',
-            height: '10px',
-            py: '1.3rem',
-            fontFamily: lora.style.fontFamily,
-            transition: 'all 0.3s ease',
-            '&:hover': {
-              borderColor: '#a855f7',
-              backgroundColor: 'rgba(147, 51, 234, 0.1)',
-            },
-          }}
-          startIcon={<PersonIcon />}
-        >
-          {t('nav.community')}
-        </CustomButton>
+        {user && (
+          <CustomButton
+            variant="outlined"
+            onClick={() => router.push('/users/community')}
+            sx={{
+              borderColor: '#9333ea',
+              backgroundColor: 'transparent',
+              color: 'white',
+              fontSize: '14px',
+              letterSpacing: '0.1rem',
+              height: '10px',
+              py: '1.3rem',
+              fontFamily: lora.style.fontFamily,
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                borderColor: '#a855f7',
+                backgroundColor: 'rgba(147, 51, 234, 0.1)',
+              },
+            }}
+            startIcon={<PersonIcon />}
+          >
+            {t('nav.community')}
+          </CustomButton>
+        )}
 
         {/* Friend Requests */}
         {user && (

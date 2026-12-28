@@ -49,6 +49,7 @@ export const EditionSelector: React.FC<EditionSelectorProps> = ({
   const filteredEditions = useMemo(() => {
     if (selectedLanguage === 'all') return editions;
     return editions.filter((e) => e.language?.language === selectedLanguage);
+    console.log('filteredEditions', filteredEditions);
   }, [editions, selectedLanguage]);
 
   const handleSelect = (edition: Edition | null) => {

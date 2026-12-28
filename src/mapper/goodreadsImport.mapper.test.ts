@@ -1,7 +1,7 @@
 import { EBookStatus } from '@gycoding/nebula';
 import {
   mapGoodreadsBookToUserData,
-  buildRateBookFormData,
+  buildRateBookInput,
 } from './goodreadsImport.mapper';
 import type { GoodreadsBook } from '@/utils/goodreadsParser';
 
@@ -106,47 +106,51 @@ describe('mapGoodreadsBookToUserData', () => {
   });
 });
 
-describe('buildRateBookFormData', () => {
-  it('returns a FormData instance', () => {
-    const fd = buildRateBookFormData('hardcover-123', makeBook());
-    expect(fd).toBeInstanceOf(FormData);
-  });
-
+describe('buildRateBookInput', () => {
   it('sets bookId to the provided hardcover book ID', () => {
-    const fd = buildRateBookFormData('hardcover-123', makeBook());
-    expect(fd.get('bookId')).toBe('hardcover-123');
+    expect(buildRateBookInput('hardcover-123', makeBook()).bookId).toBe(
+      'hardcover-123'
+    );
   });
 
-  it('sets rating as a string', () => {
-    const fd = buildRateBookFormData('id', makeBook({ myRating: 5 }));
-    expect(fd.get('rating')).toBe('5');
+  it('keeps the rating as a number', () => {
+    expect(buildRateBookInput('id', makeBook({ myRating: 5 })).rating).toBe(5);
   });
 
   it('sets status from shelf mapping', () => {
-    const fd = buildRateBookFormData('id', makeBook({ shelf: 'read' }));
-    expect(fd.get('status')).toBe(EBookStatus.READ);
+    expect(buildRateBookInput('id', makeBook({ shelf: 'read' })).status).toBe(
+      EBookStatus.READ
+    );
   });
 
   it('sets endDate from dateRead', () => {
-    const fd = buildRateBookFormData(
-      'id',
-      makeBook({ dateRead: '2024/01/15' })
-    );
-    expect(fd.get('endDate')).toBe('2024/01/15');
+    expect(
+      buildRateBookInput('id', makeBook({ dateRead: '2024/01/15' })).endDate
+    ).toBe('2024/01/15');
   });
 
   it('sets empty endDate when dateRead is null', () => {
-    const fd = buildRateBookFormData('id', makeBook({ dateRead: null }));
-    expect(fd.get('endDate')).toBe('');
+    expect(buildRateBookInput('id', makeBook({ dateRead: null })).endDate).toBe(
+      ''
+    );
   });
 
-  it('sets progress to "1" for READ books', () => {
-    const fd = buildRateBookFormData('id', makeBook({ shelf: 'read' }));
-    expect(fd.get('progress')).toBe('1');
+  it('sets progress to 1 for READ books', () => {
+    expect(buildRateBookInput('id', makeBook({ shelf: 'read' })).progress).toBe(
+      1
+    );
   });
 
   it('sets review text', () => {
-    const fd = buildRateBookFormData('id', makeBook({ review: 'Fantastic!' }));
-    expect(fd.get('review')).toBe('Fantastic!');
+    expect(
+      buildRateBookInput('id', makeBook({ review: 'Fantastic!' })).review
+    ).toBe('Fantastic!');
+  });
+
+  it('only includes editionId when given', () => {
+    expect(buildRateBookInput('id', makeBook())).not.toHaveProperty(
+      'editionId'
+    );
+    expect(buildRateBookInput('id', makeBook(), 'e1').editionId).toBe('e1');
   });
 });

@@ -1,11 +1,11 @@
 import { UUID } from 'crypto';
 import type HardcoverBook from './HardcoverBook';
 
+/** Session user (built from the own GY Books profile). */
 export interface User {
   id: UUID;
   username: string;
   picture: string;
-  apiKey: string;
   phoneNumber: string | null;
   biography?: string | null;
 }

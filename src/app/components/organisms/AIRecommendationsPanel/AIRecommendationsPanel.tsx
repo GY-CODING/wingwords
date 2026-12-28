@@ -11,7 +11,6 @@ import {
   IconButton,
   Stack,
   TextField,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
@@ -307,27 +306,26 @@ export default function AIRecommendationsPanel({
 
   return (
     <>
-      <Tooltip title={tooltipLabel} placement="left">
-        <Fab
-          onClick={handleOpen}
-          size="medium"
-          sx={{
-            position: 'fixed',
-            bottom: { xs: 80, sm: 32 },
-            right: { xs: 16, sm: 32 },
-            zIndex: 1200,
-            background: 'linear-gradient(135deg, #9333ea 0%, #7c3aed 100%)',
-            color: '#fff',
-            boxShadow: '0 4px 24px rgba(147,51,234,0.45)',
-            '&:hover': {
-              background: 'linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%)',
-              boxShadow: '0 6px 28px rgba(168,85,247,0.55)',
-            },
-          }}
-        >
-          <AutoStoriesRoundedIcon fontSize="small" />
-        </Fab>
-      </Tooltip>
+      <Fab
+        aria-label={tooltipLabel}
+        onClick={handleOpen}
+        size="medium"
+        sx={{
+          position: 'fixed',
+          bottom: { xs: 80, sm: 32 },
+          right: { xs: 16, sm: 32 },
+          zIndex: 1200,
+          background: 'linear-gradient(135deg, #9333ea 0%, #7c3aed 100%)',
+          color: '#fff',
+          boxShadow: '0 4px 24px rgba(147,51,234,0.45)',
+          '&:hover': {
+            background: 'linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%)',
+            boxShadow: '0 6px 28px rgba(168,85,247,0.55)',
+          },
+        }}
+      >
+        <AutoStoriesRoundedIcon fontSize="small" />
+      </Fab>
 
       <Drawer
         anchor="right"

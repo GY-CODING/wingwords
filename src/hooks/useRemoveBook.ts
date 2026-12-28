@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import removeBook from '@/app/actions/book/removeBook';
+import { removeBook } from '@/app/actions/gy-books/books';
 import { useState } from 'react';
 import { ApiBook } from '@/domain/apiBook.model';
-import { mutate as globalMutate } from 'swr';
-import { useAppDispatch } from '@/store/hooks';
-import { invalidateLibrary } from '@/store/librarySlice';
+import { useCacheSync } from '@/hooks/cache/useCacheSync';
 
 interface useRemoveBookProps {
   isLoading: boolean;
@@ -26,7 +24,7 @@ export function useRemoveBook(): useRemoveBookProps {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
-  const dispatch = useAppDispatch();
+  const cacheSync = useCacheSync();
 
   const handleDeleteBook = async (
     id: string,
@@ -44,16 +42,7 @@ export function useRemoveBook(): useRemoveBookProps {
         await mutate(null, { revalidate: false });
       }
 
-      // Invalidar caches relacionados
-      dispatch(invalidateLibrary());
-      await globalMutate(
-        (key) =>
-          typeof key === 'string' &&
-          (key.includes('/api/public/books/activities') ||
-            key.includes('/books/stats')),
-        undefined,
-        { revalidate: true }
-      );
+      await cacheSync.bookRemoved(id);
 
       setIsSuccess(true);
       setError(null); // Reset error state on success

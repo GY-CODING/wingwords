@@ -1,135 +1,50 @@
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
+import { EListVisibility } from '@gycoding/nebula';
+import { fetchJson } from '@/lib/http/fetchJson';
+import { makeProfile } from '@/test-utils/profileFixtures';
+import { SwrTestWrapper } from '@/test-utils/swrTestWrapper';
 import { useAccountsUser } from './useAccountsUser';
-import * as swr from 'swr';
 
-// Mock SWR
-jest.mock('swr');
+jest.mock('@/lib/http/fetchJson', () => ({ fetchJson: jest.fn() }));
 
-// Mock the fetch function
-jest.mock('@/app/actions/accounts/user/fetchAccountsUser');
-
-const mockUseSWR = swr.default as jest.MockedFunction<typeof swr.default>;
+const mockFetchJson = fetchJson as jest.Mock;
 
 describe('useAccountsUser', () => {
-  const mockUser = {
-    id: '123',
-    name: 'Test User',
-    email: 'test@example.com',
-  };
+  beforeEach(() => jest.clearAllMocks());
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+  it('loads the profile and its public lists in one request', async () => {
+    mockFetchJson.mockResolvedValue(makeProfile());
 
-  it('should return loading state initially', () => {
-    mockUseSWR.mockReturnValue({
-      data: undefined,
-      isLoading: true,
-      error: undefined,
-      mutate: jest.fn(),
-      isValidating: false,
+    const { result } = renderHook(() => useAccountsUser('profile-1'), {
+      wrapper: SwrTestWrapper,
     });
 
-    const { result } = renderHook(() => useAccountsUser('123'));
-
-    expect(result.current.isLoading).toBe(true);
-    expect(result.current.data).toBeNull();
-    expect(result.current.error).toBeUndefined();
-  });
-
-  it('should return user data when fetch is successful', () => {
-    mockUseSWR.mockReturnValue({
-      data: mockUser,
-      isLoading: false,
-      error: undefined,
-      mutate: jest.fn(),
-      isValidating: false,
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+    expect(mockFetchJson).toHaveBeenCalledTimes(1);
+    expect(mockFetchJson).toHaveBeenCalledWith('/api/profiles/profile-1');
+    expect(result.current.data).toMatchObject({
+      username: 'ana',
+      isFriend: true,
     });
-
-    const { result } = renderHook(() => useAccountsUser('123'));
-
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.data).toEqual(mockUser);
-    expect(result.current.error).toBeUndefined();
-  });
-
-  it('should return error when fetch fails', () => {
-    const mockError = new Error('Failed to fetch user');
-    mockUseSWR.mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      error: mockError,
-      mutate: jest.fn(),
-      isValidating: false,
-    });
-
-    const { result } = renderHook(() => useAccountsUser('123'));
-
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.data).toBeNull();
-    expect(result.current.error).toEqual(mockError);
-  });
-
-  it('should not fetch when id is empty', () => {
-    mockUseSWR.mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      error: undefined,
-      mutate: jest.fn(),
-      isValidating: false,
-    });
-
-    const { result } = renderHook(() => useAccountsUser(''));
-
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.data).toBeNull();
-    expect(result.current.error).toBeUndefined();
-    expect(mockUseSWR).toHaveBeenCalledWith(
-      null,
-      expect.any(Function),
-      expect.any(Object)
-    );
-  });
-
-  it('should call getAccountsUser with correct id', () => {
-    mockUseSWR.mockReturnValue({
-      data: mockUser,
-      isLoading: false,
-      error: undefined,
-      mutate: jest.fn(),
-      isValidating: false,
-    });
-
-    renderHook(() => useAccountsUser('123'));
-
-    expect(mockUseSWR).toHaveBeenCalledWith(
-      '/api/accounts/users/123',
-      expect.any(Function),
+    expect(result.current.lists).toEqual([
       {
-        revalidateOnFocus: false,
-        shouldRetryOnError: false,
-      }
-    );
+        id: 'list-1',
+        name: 'Dune saga',
+        description: undefined,
+        visibility: EListVisibility.PUBLIC,
+        order: 0,
+        books: [{ id: '123', order: 0 }],
+      },
+    ]);
   });
 
-  it('should handle undefined id', () => {
-    mockUseSWR.mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      error: undefined,
-      mutate: jest.fn(),
-      isValidating: false,
+  it('does not request anything without an id', () => {
+    const { result } = renderHook(() => useAccountsUser(''), {
+      wrapper: SwrTestWrapper,
     });
 
-    const { result } = renderHook(() => useAccountsUser(''));
-
-    expect(result.current.isLoading).toBe(false);
+    expect(mockFetchJson).not.toHaveBeenCalled();
     expect(result.current.data).toBeNull();
-    expect(result.current.error).toBeUndefined();
-    expect(mockUseSWR).toHaveBeenCalledWith(
-      null,
-      expect.any(Function),
-      expect.any(Object)
-    );
+    expect(result.current.lists).toEqual([]);
   });
 });

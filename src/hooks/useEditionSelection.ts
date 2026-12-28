@@ -1,4 +1,5 @@
-import rateBook from '@/app/actions/book/rateBook';
+import { rateBook } from '@/app/actions/gy-books/books';
+import { useCacheSync } from '@/hooks/cache/useCacheSync';
 import { Edition } from '@/domain/HardcoverBook';
 import { useUser } from '@/hooks/useUser';
 import {
@@ -7,6 +8,7 @@ import {
 } from '@/utils/bookEditionHelpers';
 import type { Book } from '@gycoding/nebula';
 import { useEffect, useMemo, useState } from 'react';
+import { logger } from '@/utils/logger';
 
 interface UseEditionSelectionProps {
   editions: Edition[];
@@ -40,6 +42,7 @@ export function useEditionSelection({
   const { data: user } = useUser();
   const [selectedEdition, setSelectedEdition] = useState<Edition | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const cacheSync = useCacheSync();
 
   // Determinar si el usuario ya tiene una edición seleccionada en sus datos
   const userEditionId = Book?.userData?.editionId;
@@ -85,29 +88,34 @@ export function useEditionSelection({
     setIsSaving(true);
 
     try {
-      if (Book?.userData && newEdition && hasValidStatus) {
-        // Actualizar localmente primero (optimista)
-        setSelectedEdition(newEdition);
+      // Optimista: se ve al momento y se guarda detrás.
+      setSelectedEdition(newEdition);
 
-        // Actualizar la edición en la base de datos
-        const formData = new FormData();
-        formData.append('bookId', Book.id);
-        formData.append('rating', (Book.userData.rating || 0).toString());
-        formData.append('status', Book.userData.status);
-        formData.append('startDate', Book.userData.startDate || '');
-        formData.append('endDate', Book.userData.endDate || '');
-        formData.append('progress', (Book.userData.progress || 0).toString());
-        formData.append('editionId', newEdition.id.toString());
+      // `null` es "Default edition": también se guarda, para que no vuelva la anterior.
+      const savedBook = await rateBook(
+        {
+          bookId: Book.id,
+          rating: Book.userData.rating || 0,
+          status: Book.userData.status,
+          startDate: Book.userData.startDate || '',
+          endDate: Book.userData.endDate || '',
+          progress: Book.userData.progress || 0,
+          editionId: newEdition ? newEdition.id.toString() : null,
+        },
+        { username: user.username, previous: Book.userData }
+      );
+      await cacheSync.bookSaved({
+        id: Book.id,
+        userData: savedBook.userData,
+      });
 
-        await rateBook(formData, user.username, Book.userData);
-
-        onEditionSaved?.(true, 'Edition updated successfully!');
-      } else {
-        // Solo cambiar la selección visual sin guardar
-        setSelectedEdition(newEdition);
-      }
+      onEditionSaved?.(true, 'Edition updated successfully!');
     } catch (error) {
-      console.error('Error saving edition:', error);
+      logger.error(
+        'Book edition could not be saved',
+        { additionalData: { bookId: Book?.id } },
+        error
+      );
       onEditionSaved?.(false, 'Error saving edition. Please try again.');
     } finally {
       setIsSaving(false);

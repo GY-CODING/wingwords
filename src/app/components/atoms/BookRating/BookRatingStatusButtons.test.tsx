@@ -7,6 +7,9 @@ import { EStatus } from '@/utils/constants/EStatus';
 // Mock Material-UI components
 jest.mock('@mui/material', () => ({
   Stack: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+  Box: ({ children, sx: _sx, ...props }: any) => (
+    <div {...props}>{children}</div>
+  ),
   Button: ({ children, onClick, variant, startIcon, ...props }: any) => (
     <button onClick={onClick} data-variant={variant} {...props}>
       {startIcon}

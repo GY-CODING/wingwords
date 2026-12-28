@@ -18,9 +18,9 @@ import { DURATION, EASE_OUT } from '../../motion/tokens';
 import { CurrentlyReadingSection } from '../CurrentlyReadingSection/CurrentlyReadingSection';
 import { DashboardMobile } from '../DashboardMobile';
 import { FriendsActivityFeed } from '../FriendsActivityFeed/FriendsActivityFeed';
-import { QuickActions } from '../QuickActions/QuickActions';
+import { MonthCalendar } from '../MonthCalendar/MonthCalendar';
 import { ReadingStatsCards } from '../ReadingStatsCards/ReadingStatsCards';
-import { TranslationBanner } from '../TranslationBanner/TranslationBanner';
+import { bigPage } from '@/utils/layout/bigScreen';
 
 export interface DashboardStats {
   totalBooks: number;
@@ -34,8 +34,10 @@ export interface DashboardViewProps {
   userLoading: boolean;
   quote?: string;
   currentlyReadingBooks: HardcoverBook[];
+  libraryBooks: HardcoverBook[];
   booksLoading: boolean;
   activities: FriendActivity[];
+  activityCovers?: Record<string, string>;
   activitiesLoading: boolean;
   activitiesLoadMore?: () => void;
   activitiesHasNext?: boolean;
@@ -204,8 +206,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   userLoading,
   quote,
   currentlyReadingBooks,
+  libraryBooks,
   booksLoading,
   activities,
+  activityCovers,
   activitiesLoading,
   activitiesLoadMore,
   activitiesHasNext,
@@ -227,17 +231,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           p: 0,
         }}
       >
-        <Box
-          sx={{
-            position: 'relative',
-            zIndex: 2,
-            px: { xs: 2, sm: 3, lg: 4 },
-            pt: { xs: 1.5, sm: 2 },
-          }}
-        >
-          <TranslationBanner />
-        </Box>
-
         {isMobile ? (
           <Box
             sx={{
@@ -268,6 +261,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               maxWidth: '1600px',
               margin: '0 auto',
               padding: { xs: 0, sm: 3, lg: 4 },
+              ...bigPage(),
               height: '100%',
               boxSizing: 'border-box',
             }}
@@ -327,6 +321,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <FriendsActivityFeed
                     activities={activities}
                     isLoading={activitiesLoading}
+                    covers={activityCovers}
                     currentUserId={user?.id}
                     loadMore={activitiesLoadMore}
                     hasNext={activitiesHasNext}
@@ -335,7 +330,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </Paper>
               </Box>
 
-              {/* Derecha: estadísticas y accesos */}
+              {/* Derecha: estadísticas y calendario del mes */}
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <ReadingStatsCards
                   totalBooks={stats.totalBooks}
@@ -344,7 +339,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   displayYear={stats.displayYear}
                   isLoading={booksLoading}
                 />
-                <QuickActions />
+                {/* Only on wide screens: on narrow ones it pushed the activity out of view. */}
+                <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+                  <MonthCalendar
+                    books={libraryBooks}
+                    isLoading={booksLoading}
+                  />
+                </Box>
               </Box>
             </Box>
           </Box>

@@ -6,15 +6,14 @@ import { configureStore } from '@reduxjs/toolkit';
 import { useRemoveBook } from './useRemoveBook';
 import libraryReducer from '@/store/librarySlice';
 
-// Mock the removeBook function
-jest.mock('@/app/actions/book/removeBook');
+jest.mock('@/app/actions/gy-books/books', () => ({ removeBook: jest.fn() }));
 // Mock swr global mutate
 jest.mock('swr', () => ({
   ...jest.requireActual('swr'),
   mutate: jest.fn(),
 }));
 
-import removeBook from '@/app/actions/book/removeBook';
+import { removeBook } from '@/app/actions/gy-books/books';
 
 const mockRemoveBook = removeBook as jest.MockedFunction<typeof removeBook>;
 

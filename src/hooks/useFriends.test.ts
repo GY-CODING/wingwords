@@ -2,24 +2,32 @@ import { renderHook, act } from '@testing-library/react';
 import { useFriends } from './useFriends';
 
 // Mock SWR
+jest.mock('@/hooks/cache/useCacheSync', () => {
+  const { createCacheSyncMock } = jest.requireActual(
+    '@/test-utils/cacheSyncMock'
+  );
+  const cacheSync = createCacheSyncMock();
+  return { useCacheSync: () => cacheSync };
+});
 jest.mock('swr', () => ({
   __esModule: true,
   default: jest.fn(),
   useSWRConfig: jest.fn(),
 }));
 
-// Mock actions
-jest.mock('@/app/actions/accounts/user/friend/deleteFriend');
+jest.mock('@/app/actions/gy-books/friends', () => ({
+  removeFriend: jest.fn(),
+}));
 
 import useSWR, { useSWRConfig } from 'swr';
-import deleteFriend from '@/app/actions/accounts/user/friend/deleteFriend';
+import { removeFriend } from '@/app/actions/gy-books/friends';
 
 const mockUseSWR = useSWR as jest.MockedFunction<typeof useSWR>;
 const mockUseSWRConfig = useSWRConfig as jest.MockedFunction<
   typeof useSWRConfig
 >;
-const mockDeleteFriend = deleteFriend as jest.MockedFunction<
-  typeof deleteFriend
+const mockDeleteFriend = removeFriend as jest.MockedFunction<
+  typeof removeFriend
 >;
 
 // Helper function to create complete SWR mock
@@ -107,7 +115,7 @@ describe('useFriends', () => {
     const userIdToDelete = '1';
 
     mockUseSWR.mockReturnValue(createSWRMock(mockFriends, null, false));
-    mockDeleteFriend.mockResolvedValue(true);
+    mockDeleteFriend.mockResolvedValue(undefined);
 
     const { result } = renderHook(() => useFriends());
 
@@ -116,7 +124,7 @@ describe('useFriends', () => {
     });
 
     expect(mockDeleteFriend).toHaveBeenCalledWith(userIdToDelete);
-    expect(mockMutate).toHaveBeenCalledWith('/api/auth/users/accounts/friends');
+    expect(mockMutate).toHaveBeenCalledWith('/api/friends');
     expect(result.current.isSuccessDelete).toBe(true);
     expect(result.current.isLoadingDelete).toBe(false);
     expect(result.current.errorDelete).toBe(null);
@@ -153,7 +161,7 @@ describe('useFriends', () => {
     const userIdToDelete = '1';
 
     mockUseSWR.mockReturnValue(createSWRMock(mockFriends, null, false));
-    mockDeleteFriend.mockResolvedValue(true);
+    mockDeleteFriend.mockResolvedValue(undefined);
 
     const { result } = renderHook(() => useFriends());
 
@@ -175,7 +183,7 @@ describe('useFriends', () => {
     const customMutate = jest.fn();
 
     mockUseSWR.mockReturnValue(createSWRMock(mockFriends, null, false));
-    mockDeleteFriend.mockResolvedValue(true);
+    mockDeleteFriend.mockResolvedValue(undefined);
 
     const { result } = renderHook(() => useFriends());
 

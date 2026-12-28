@@ -128,6 +128,8 @@ const BooksReadThisYear: React.FC<BooksReadThisYearProps> = ({
       {/* Mini comparison bar chart */}
       <Box sx={{ width: '100%', height: 160, mt: 0.5 }}>
         <BarChart
+          // No tooltips anywhere in Wingwords.
+          slotProps={{ tooltip: { trigger: 'none' } }}
           series={[
             {
               data: barData.map((d) => d.value),

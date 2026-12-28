@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Book from '@/domain/book.model';
 import { CircularProgress } from '@mui/material';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
+import { logger } from '@/utils/logger';
 export const BookImage: React.FC<{ bookId: string }> = ({
   bookId,
 }: {
@@ -21,7 +22,9 @@ export const BookImage: React.FC<{ bookId: string }> = ({
         }
         setSrc(book.cover.url as unknown as string);
       } catch (error) {
-        console.error('Error loading book image:', error);
+        logger.warn('Book image could not be loaded', {
+          additionalData: { error: String(error) },
+        });
         setSrc('/images/default-book-cover.png');
       }
     };

@@ -1,5 +1,6 @@
 import { EBookStatus } from '@gycoding/nebula';
 import type { GoodreadsBook, GoodreadsShelf } from '@/utils/goodreadsParser';
+import { RateBookInput } from '@/service/bookRating.service';
 
 /**
  * Maps a Goodreads shelf string to the internal EBookStatus enum.
@@ -50,20 +51,20 @@ export function mapGoodreadsBookToUserData(
  * Builds a FormData object compatible with rateBook() from a GoodreadsBook
  * and the resolved Hardcover book id.
  */
-export function buildRateBookFormData(
+export function buildRateBookInput(
   hardcoverBookId: string,
   goodreadsBook: GoodreadsBook,
   editionId?: string
-): FormData {
+): RateBookInput {
   const userData = mapGoodreadsBookToUserData(goodreadsBook);
-  const fd = new FormData();
-  fd.set('bookId', hardcoverBookId);
-  fd.set('rating', String(userData.rating));
-  fd.set('status', userData.status);
-  fd.set('startDate', userData.startDate);
-  fd.set('endDate', userData.endDate);
-  fd.set('review', userData.review);
-  fd.set('progress', String(userData.progress));
-  if (editionId) fd.set('editionId', editionId);
-  return fd;
+  return {
+    bookId: hardcoverBookId,
+    rating: userData.rating,
+    status: userData.status,
+    startDate: userData.startDate,
+    endDate: userData.endDate,
+    review: userData.review,
+    progress: userData.progress,
+    ...(editionId && { editionId }),
+  };
 }

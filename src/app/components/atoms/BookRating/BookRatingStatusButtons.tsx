@@ -54,7 +54,7 @@ const BookRatingStatusButtons: React.FC<Props> = ({
               fontWeight: 600,
               fontSize: 13,
               minWidth: 'auto',
-              color: isActive ? '#fff' : 'rgba(255, 255, 255, 0.7)',
+              color: isActive ? color : 'rgba(255, 255, 255, 0.7)',
               background: isActive ? `${color}30` : 'rgba(255, 255, 255, 0.03)',
               borderColor: isActive
                 ? `${color}60`

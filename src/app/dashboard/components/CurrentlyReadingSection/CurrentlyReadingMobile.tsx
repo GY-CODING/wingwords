@@ -17,6 +17,7 @@ import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { CountUp } from '../../motion/CountUp';
 import { ProgressFill } from '../../motion/ProgressFill';
 import { DURATION, EASE_OUT } from '../../motion/tokens';
+import { truncatePercent } from '@/utils/functions/progress';
 
 const MotionBox = motion(Box);
 
@@ -270,7 +271,7 @@ export const CurrentlyReadingMobile = React.memo<CurrentlyReadingMobileProps>(
                     }}
                   >
                     <CountUp
-                      value={Math.round(progressPercentage)}
+                      value={truncatePercent(progressPercentage)}
                       suffix="%"
                       animateOnMount={hasNavigated.current}
                     />

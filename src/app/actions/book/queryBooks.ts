@@ -3,6 +3,7 @@
 
 import HardcoverBook from '@/domain/HardcoverBook';
 import { Book } from '@gycoding/nebula';
+import { logger } from '@/utils/logger';
 
 export default async function queryBooks(formData: FormData): Promise<Book[]> {
   const query = formData.get('title');
@@ -22,7 +23,9 @@ export default async function queryBooks(formData: FormData): Promise<Book[]> {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('Server Action - Error response:', errorText);
+      logger.error('Hardcover book search failed', {
+        additionalData: { body: errorText },
+      });
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
@@ -40,7 +43,7 @@ export default async function queryBooks(formData: FormData): Promise<Book[]> {
 
     return sortedBooks;
   } catch (error: any) {
-    console.error('Server Action - Error details:', error);
+    logger.error('Hardcover book search failed', {}, error);
     throw new Error(`Failed to fetch books: ${error.message}`);
   }
 }

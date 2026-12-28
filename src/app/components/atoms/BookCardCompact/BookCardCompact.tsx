@@ -10,12 +10,12 @@ import {
   LinearProgress,
   Rating,
   Skeleton,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ratioToPercent, truncatePercent } from '@/utils/functions/progress';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const MotionBox = motion(Box) as any;
@@ -193,9 +193,9 @@ export const BookCardCompact = ({ book, onClick }: BookCardCompactProps) => {
   const progress =
     currentStatus === EBookStatus.READING && rawProgress
       ? rawProgress <= 1
-        ? Math.round(rawProgress * 100)
+        ? ratioToPercent(rawProgress)
         : editionPages && editionPages > 0
-          ? Math.min(100, Math.round((rawProgress / editionPages) * 100))
+          ? Math.min(100, truncatePercent((rawProgress / editionPages) * 100))
           : null
       : null;
 
@@ -315,24 +315,23 @@ export const BookCardCompact = ({ book, onClick }: BookCardCompactProps) => {
             gap: { xs: '2px', sm: '4px' },
           }}
         >
-          <Tooltip title={title} arrow placement="top">
-            <Typography
-              variant="subtitle1"
-              sx={{
-                color: '#FFFFFF',
-                fontWeight: '700',
-                fontSize: { xs: '0.95rem', sm: '1.05rem' },
-                fontFamily: lora.style.fontFamily,
-                lineHeight: 1.3,
-                textOverflow: 'ellipsis',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                textShadow: 'none',
-              }}
-            >
-              {title}
-            </Typography>
-          </Tooltip>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              color: '#FFFFFF',
+              fontWeight: '700',
+              fontSize: { xs: '0.95rem', sm: '1.05rem' },
+              fontFamily: lora.style.fontFamily,
+              lineHeight: 1.3,
+              textOverflow: 'ellipsis',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textShadow: 'none',
+            }}
+          >
+            {title}
+          </Typography>
+
           <Typography
             sx={{
               color: 'rgba(255, 255, 255, 0.75)',

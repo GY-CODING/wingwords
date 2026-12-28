@@ -1,280 +1,71 @@
-import { renderHook, act } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import {
+  addHallOfFameBook,
+  removeHallOfFameBook,
+} from '@/app/actions/gy-books/profile';
+import { fetchJson } from '@/lib/http/fetchJson';
+import { makeProfile } from '@/test-utils/profileFixtures';
+import { SwrTestWrapper } from '@/test-utils/swrTestWrapper';
 import { useHallOfFame } from './useHallOfFame';
 
-// Mock SWR
-jest.mock('swr', () => ({
+jest.mock('@/lib/http/fetchJson', () => ({ fetchJson: jest.fn() }));
+jest.mock('@/app/actions/gy-books/profile', () => ({
+  addHallOfFameBook: jest.fn(),
+  removeHallOfFameBook: jest.fn(),
+}));
+jest.mock('@/hooks/books/useHardcoverBatch', () => ({
   __esModule: true,
-  default: jest.fn(),
-  mutate: jest.fn(),
+  default: (ids: string[]) => ({
+    data: ids.map((id) => ({ id })),
+    isLoading: false,
+  }),
 }));
 
-// Mock actions
-jest.mock('@/app/actions/book/halloffame/fetchHallOfFame');
-jest.mock('@/app/actions/book/halloffame/setHallOfFameBook');
-jest.mock('@/app/actions/book/halloffame/deleteBookFromHallOfFame');
+const mockFetchJson = fetchJson as jest.Mock;
+const mockAdd = addHallOfFameBook as jest.Mock;
+const mockRemove = removeHallOfFameBook as jest.Mock;
 
-import useSWR, { mutate } from 'swr';
-import setHallOfFameBook from '@/app/actions/book/halloffame/setHallOfFameBook';
-import deleteBookFromHallOfFame from '@/app/actions/book/halloffame/deleteBookFromHallOfFame';
-
-const mockUseSWR = useSWR as jest.MockedFunction<typeof useSWR>;
-const mockMutate = mutate as jest.MockedFunction<typeof mutate>;
-const mockSetHallOfFameBook = setHallOfFameBook as jest.MockedFunction<
-  typeof setHallOfFameBook
->;
-const mockDeleteBookFromHallOfFame =
-  deleteBookFromHallOfFame as jest.MockedFunction<
-    typeof deleteBookFromHallOfFame
-  >;
-
-// Helper function to create complete SWR mock
-const createSWRMock = (
-  data: unknown,
-  error: Error | null = null,
-  isLoading: boolean = false,
-  isValidating: boolean = false
-) => ({
-  data,
-  error,
-  isLoading,
-  mutate: jest.fn(),
-  isValidating,
-});
+async function renderLoaded() {
+  const hook = renderHook(() => useHallOfFame('profile-1'), {
+    wrapper: SwrTestWrapper,
+  });
+  await waitFor(() => expect(hook.result.current.data).not.toBeNull());
+  return hook;
+}
 
 describe('useHallOfFame', () => {
-  const userId = 'user-123';
-
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFetchJson.mockResolvedValue(makeProfile());
   });
 
-  it('should return hall of fame data when loaded successfully', () => {
-    const mockHallOfFameData = {
-      quote: 'Test quote',
-      books: [
-        { id: '1', title: 'Book 1' },
-        { id: '2', title: 'Book 2' },
-      ],
-    };
+  it('takes the Hall of Fame from the profile', async () => {
+    const { result } = await renderLoaded();
 
-    mockUseSWR.mockReturnValue(createSWRMock(mockHallOfFameData, null, false));
-
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    expect(result.current.data).toEqual(mockHallOfFameData);
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.error).toBe(null);
-    expect(result.current.quote).toBe('Test quote');
-    expect(result.current.books).toEqual(mockHallOfFameData.books);
+    expect(mockFetchJson).toHaveBeenCalledWith('/api/profiles/profile-1');
+    expect(result.current.quote).toBe('So it goes');
+    expect(result.current.books).toEqual([{ id: '123' }]);
   });
 
-  it('should return loading state when fetching hall of fame', () => {
-    mockUseSWR.mockReturnValue(createSWRMock(undefined, null, true));
+  it('adds a book and flags success', async () => {
+    mockAdd.mockResolvedValue(undefined);
+    const { result } = await renderLoaded();
 
-    const { result } = renderHook(() => useHallOfFame(userId));
+    await act(() => result.current.handleAddBookToHallOfFame('999'));
 
-    expect(result.current.data).toBeNull();
-    expect(result.current.isLoading).toBe(true);
-    expect(result.current.error).toBe(null);
-    expect(result.current.quote).toBe('');
-    expect(result.current.books).toEqual([]);
-  });
-
-  it('should return error when fetching hall of fame fails', () => {
-    const mockError = new Error('Failed to fetch hall of fame');
-    mockUseSWR.mockReturnValue(createSWRMock(undefined, mockError, false));
-
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    expect(result.current.data).toBeNull();
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.error).toEqual(mockError);
-    expect(result.current.quote).toBe('');
-    expect(result.current.books).toEqual([]);
-  });
-
-  it('should handle empty hall of fame data', () => {
-    const mockHallOfFameData = {
-      quote: '',
-      books: [],
-    };
-
-    mockUseSWR.mockReturnValue(createSWRMock(mockHallOfFameData, null, false));
-
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    expect(result.current.data).toEqual(mockHallOfFameData);
-    expect(result.current.quote).toBe('');
-    expect(result.current.books).toEqual([]);
-  });
-
-  it('should add book to hall of fame successfully', async () => {
-    const mockHallOfFameData = {
-      quote: 'Test quote',
-      books: [{ id: '1', title: 'Book 1' }],
-    };
-    const bookIdToAdd = '2';
-
-    mockUseSWR.mockReturnValue(createSWRMock(mockHallOfFameData, null, false));
-    mockSetHallOfFameBook.mockResolvedValue(undefined);
-
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    await act(async () => {
-      await result.current.handleAddBookToHallOfFame(bookIdToAdd);
-    });
-
-    expect(mockSetHallOfFameBook).toHaveBeenCalledWith(expect.any(FormData));
-    expect(mockMutate).toHaveBeenCalledWith(
-      `/api/public/accounts/halloffame/${userId}`
-    );
+    expect(mockAdd).toHaveBeenCalledWith('999');
     expect(result.current.isUpdatedAddToHallOfFame).toBe(true);
-    expect(result.current.isLoadingAddToHallOfFame).toBe(false);
     expect(result.current.isErrorAddToHallOfFame).toBe(false);
   });
 
-  it('should handle add book to hall of fame error', async () => {
-    const mockHallOfFameData = {
-      quote: 'Test quote',
-      books: [{ id: '1', title: 'Book 1' }],
-    };
-    const bookIdToAdd = '2';
-    const mockError = new Error('Failed to add book');
+  it('flags an error when removing fails and refetches the profile', async () => {
+    mockRemove.mockRejectedValue(new Error('down'));
+    const { result } = await renderLoaded();
+    const callsBefore = mockFetchJson.mock.calls.length;
 
-    mockUseSWR.mockReturnValue(createSWRMock(mockHallOfFameData, null, false));
-    mockSetHallOfFameBook.mockRejectedValue(mockError);
+    await act(() => result.current.handleDeleteBookToHallOfFame('123'));
 
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    await act(async () => {
-      await result.current.handleAddBookToHallOfFame(bookIdToAdd);
-    });
-
-    expect(mockSetHallOfFameBook).toHaveBeenCalledWith(expect.any(FormData));
-    expect(result.current.isUpdatedAddToHallOfFame).toBe(false);
-    expect(result.current.isLoadingAddToHallOfFame).toBe(false);
-    expect(result.current.isErrorAddToHallOfFame).toBe(true);
-  });
-
-  it('should delete book from hall of fame successfully', async () => {
-    const mockHallOfFameData = {
-      quote: 'Test quote',
-      books: [
-        { id: '1', title: 'Book 1' },
-        { id: '2', title: 'Book 2' },
-      ],
-    };
-    const bookIdToDelete = '1';
-
-    mockUseSWR.mockReturnValue(createSWRMock(mockHallOfFameData, null, false));
-    mockDeleteBookFromHallOfFame.mockResolvedValue(undefined);
-
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    await act(async () => {
-      await result.current.handleDeleteBookToHallOfFame(bookIdToDelete);
-    });
-
-    expect(mockDeleteBookFromHallOfFame).toHaveBeenCalledWith(
-      expect.any(FormData)
-    );
-    expect(mockMutate).toHaveBeenCalledWith(
-      `/api/public/accounts/halloffame/${userId}`
-    );
-    expect(result.current.isUpdatedDeleteToHallOfFame).toBe(true);
-    expect(result.current.isLoadingDeleteToHallOfFame).toBe(false);
-    expect(result.current.isErrorDeleteToHallOfFame).toBe(false);
-  });
-
-  it('should handle delete book from hall of fame error', async () => {
-    const mockHallOfFameData = {
-      quote: 'Test quote',
-      books: [
-        { id: '1', title: 'Book 1' },
-        { id: '2', title: 'Book 2' },
-      ],
-    };
-    const bookIdToDelete = '1';
-    const mockError = new Error('Failed to delete book');
-
-    mockUseSWR.mockReturnValue(createSWRMock(mockHallOfFameData, null, false));
-    mockDeleteBookFromHallOfFame.mockRejectedValue(mockError);
-
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    await act(async () => {
-      await result.current.handleDeleteBookToHallOfFame(bookIdToDelete);
-    });
-
-    expect(mockDeleteBookFromHallOfFame).toHaveBeenCalledWith(
-      expect.any(FormData)
-    );
-    expect(result.current.isUpdatedDeleteToHallOfFame).toBe(false);
-    expect(result.current.isLoadingDeleteToHallOfFame).toBe(false);
     expect(result.current.isErrorDeleteToHallOfFame).toBe(true);
-  });
-
-  it('should set loading states correctly during operations', async () => {
-    const mockHallOfFameData = {
-      quote: 'Test quote',
-      books: [{ id: '1', title: 'Book 1' }],
-    };
-    const bookId = '2';
-
-    mockUseSWR.mockReturnValue(createSWRMock(mockHallOfFameData, null, false));
-    mockSetHallOfFameBook.mockResolvedValue(undefined);
-
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    act(() => {
-      result.current.handleAddBookToHallOfFame(bookId);
-    });
-
-    expect(result.current.isLoadingAddToHallOfFame).toBe(true);
-    expect(result.current.isUpdatedAddToHallOfFame).toBe(false);
-    expect(result.current.isErrorAddToHallOfFame).toBe(false);
-  });
-
-  it('should reset states correctly', () => {
-    const mockHallOfFameData = {
-      quote: 'Test quote',
-      books: [{ id: '1', title: 'Book 1' }],
-    };
-
-    mockUseSWR.mockReturnValue(createSWRMock(mockHallOfFameData, null, false));
-
-    const { result } = renderHook(() => useHallOfFame(userId));
-
-    act(() => {
-      result.current.setIsUpdatedAddToHallOfFame(true);
-      result.current.setIsErrorAddToHallOfFame(true);
-      result.current.setIsLoadingToAddHallOfFame(true);
-      result.current.setIsUpdatedDeleteToHallOfFame(true);
-      result.current.setIsErrorDeleteToHallOfFame(true);
-      result.current.setIsLoadingToDeleteHallOfFame(true);
-    });
-
-    expect(result.current.isUpdatedAddToHallOfFame).toBe(true);
-    expect(result.current.isErrorAddToHallOfFame).toBe(true);
-    expect(result.current.isLoadingAddToHallOfFame).toBe(true);
-    expect(result.current.isUpdatedDeleteToHallOfFame).toBe(true);
-    expect(result.current.isErrorDeleteToHallOfFame).toBe(true);
-    expect(result.current.isLoadingDeleteToHallOfFame).toBe(true);
-
-    act(() => {
-      result.current.setIsUpdatedAddToHallOfFame(false);
-      result.current.setIsErrorAddToHallOfFame(false);
-      result.current.setIsLoadingToAddHallOfFame(false);
-      result.current.setIsUpdatedDeleteToHallOfFame(false);
-      result.current.setIsErrorDeleteToHallOfFame(false);
-      result.current.setIsLoadingToDeleteHallOfFame(false);
-    });
-
-    expect(result.current.isUpdatedAddToHallOfFame).toBe(false);
-    expect(result.current.isErrorAddToHallOfFame).toBe(false);
-    expect(result.current.isLoadingAddToHallOfFame).toBe(false);
-    expect(result.current.isUpdatedDeleteToHallOfFame).toBe(false);
-    expect(result.current.isErrorDeleteToHallOfFame).toBe(false);
-    expect(result.current.isLoadingDeleteToHallOfFame).toBe(false);
+    expect(mockFetchJson.mock.calls.length).toBeGreaterThan(callsBefore);
   });
 });

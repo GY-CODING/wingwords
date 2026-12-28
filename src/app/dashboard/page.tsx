@@ -4,6 +4,7 @@ import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
 import HardcoverBook from '@/domain/HardcoverBook';
 import { useFriendsActivityFeed } from '@/hooks/activities/useFriendsActivityFeed';
 import useLibrary from '@/hooks/books/useLibrary';
+import { useBookCovers } from '@/hooks/books/useBookCovers';
 import { getBookDisplayData } from '@/hooks/useBookDisplay';
 import { useUserQuote } from '@/hooks/useUserQuote';
 import { EBookStatus } from '@gycoding/nebula';
@@ -34,7 +35,9 @@ export default function DashboardPage() {
     loadMore: activitiesLoadMore,
     hasNext: activitiesHasNext,
     isLoadingMore: activitiesLoadingMore,
+    bookIds: activityBookIds,
   } = useFriendsActivityFeed();
+  const activityCovers = useBookCovers(activityBookIds);
 
   // 🚀 PETICIÓN 3: Solo la quote (sin cargar datos de HardcoverBatch)
   const { quote } = useUserQuote(user?.id || '');
@@ -110,8 +113,10 @@ export default function DashboardPage() {
       userLoading={userLoading}
       quote={quote}
       currentlyReadingBooks={currentlyReadingBooks}
+      libraryBooks={books}
       booksLoading={booksLoading}
       activities={activities}
+      activityCovers={activityCovers}
       activitiesLoading={activitiesLoading}
       activitiesLoadMore={activitiesLoadMore}
       activitiesHasNext={activitiesHasNext}

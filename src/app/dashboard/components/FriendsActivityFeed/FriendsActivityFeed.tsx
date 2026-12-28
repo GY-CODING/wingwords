@@ -18,6 +18,7 @@ import {
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { lora } from '@/utils/fonts/fonts';
 import { LikeButton } from '../../motion/LikeButton';
+import { ActivityCover } from './ActivityCover';
 import { DURATION, lateFadeIn } from '../../motion/tokens';
 import { AutoStories } from '@mui/icons-material';
 import { Box, Skeleton, Typography } from '@mui/material';
@@ -52,6 +53,7 @@ const FriendActivityItem = React.memo<{
 }>(
   ({
     activity,
+    bookCoverUrl,
     animateIn = false,
     currentUserId,
     onActivityClick,
@@ -125,6 +127,8 @@ const FriendActivityItem = React.memo<{
       <MotionBox
         {...(animateIn ? lateFadeIn : { initial: false })}
         sx={{
+          display: 'flex',
+          gap: 2,
           mb: 2,
           p: 2,
           borderRadius: 3,
@@ -137,159 +141,167 @@ const FriendActivityItem = React.memo<{
           },
         }}
       >
-        {/* Header: Friend Info + Activity Type */}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            mb: 1.5,
-            cursor:
-              activity.userId || activity.profileId ? 'pointer' : 'default',
-            borderRadius: 2,
-            p: 0.5,
-            mx: -0.5,
-            transition: 'background 0.15s ease',
-            '&:hover':
-              activity.userId || activity.profileId
-                ? { background: 'rgba(255, 255, 255, 0.04)' }
-                : {},
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            const id = activity.userId || activity.profileId;
-            if (id) onUserClick(id);
-          }}
-        >
-          {activity.username === null ? (
-            <Skeleton
-              variant="circular"
-              width={32}
-              height={32}
-              animation="wave"
-              sx={{
-                bgcolor: 'rgba(255, 255, 255, 0.04)',
-              }}
-            />
-          ) : (
-            <UserAvatar
-              src={activity.userPicture}
-              alt={activity.username}
-              size={32}
-              sx={{
-                border: '1.5px solid rgba(255, 255, 255, 0.1)',
-              }}
-            />
-          )}
-
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            {/* Username con skeleton si está cargando */}
-            {!activity.username ? (
+        {bookCoverUrl && (
+          <ActivityCover
+            url={bookCoverUrl}
+            onClick={() => onActivityClick(activity.bookId)}
+          />
+        )}
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {/* Header: Friend Info + Activity Type */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              mb: 1.5,
+              cursor:
+                activity.userId || activity.profileId ? 'pointer' : 'default',
+              borderRadius: 2,
+              p: 0.5,
+              mx: -0.5,
+              transition: 'background 0.15s ease',
+              '&:hover':
+                activity.userId || activity.profileId
+                  ? { background: 'rgba(255, 255, 255, 0.04)' }
+                  : {},
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              const id = activity.userId || activity.profileId;
+              if (id) onUserClick(id);
+            }}
+          >
+            {activity.username === null ? (
               <Skeleton
-                variant="text"
-                width="60%"
-                height={20}
+                variant="circular"
+                width={32}
+                height={32}
                 animation="wave"
                 sx={{
                   bgcolor: 'rgba(255, 255, 255, 0.04)',
-                  mb: 0.3,
                 }}
               />
             ) : (
-              <Typography
+              <UserAvatar
+                src={activity.userPicture}
+                alt={activity.username}
+                size={32}
                 sx={{
-                  fontFamily: lora.style.fontFamily,
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  color: '#fff',
-                  lineHeight: 1.2,
+                  border: '1.5px solid rgba(255, 255, 255, 0.1)',
                 }}
-              >
-                {activity.username}
-              </Typography>
+              />
             )}
 
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              {/* Username con skeleton si está cargando */}
+              {!activity.username ? (
+                <Skeleton
+                  variant="text"
+                  width="60%"
+                  height={20}
+                  animation="wave"
+                  sx={{
+                    bgcolor: 'rgba(255, 255, 255, 0.04)',
+                    mb: 0.3,
+                  }}
+                />
+              ) : (
+                <Typography
+                  sx={{
+                    fontFamily: lora.style.fontFamily,
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    color: '#fff',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {activity.username}
+                </Typography>
+              )}
+
+              <Typography
+                sx={{
+                  fontSize: '0.7rem',
+                  color: 'rgba(255, 255, 255, 0.5)',
+                  fontFamily: lora.style.fontFamily,
+                }}
+              >
+                {formatRelativeDateI18n(activity.date, locale)}
+              </Typography>
+            </Box>
+
+            {/* Activity Type Icon */}
+            <ActivityIcon type={activityType} size={20} />
+          </Box>
+
+          {/* Activity Type Label */}
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.5,
+              px: 1,
+              py: 0.5,
+              borderRadius: 2,
+              background: `${activityColor}25`,
+              border: `1px solid ${activityColor}40`,
+              mb: 1,
+            }}
+          >
+            <ActivityIcon type={activityType} size={14} />
             <Typography
               sx={{
                 fontSize: '0.7rem',
-                color: 'rgba(255, 255, 255, 0.5)',
+                fontWeight: 600,
+                color: activityColor,
                 fontFamily: lora.style.fontFamily,
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
               }}
             >
-              {formatRelativeDateI18n(activity.date, locale)}
+              {activityLabel}
             </Typography>
           </Box>
 
-          {/* Activity Type Icon */}
-          <ActivityIcon type={activityType} size={20} />
-        </Box>
-
-        {/* Activity Type Label */}
-        <Box
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 0.5,
-            px: 1,
-            py: 0.5,
-            borderRadius: 2,
-            background: `${activityColor}25`,
-            border: `1px solid ${activityColor}40`,
-            mb: 1,
-          }}
-        >
-          <ActivityIcon type={activityType} size={14} />
+          {/* Activity Message */}
           <Typography
+            onClick={() => onActivityClick(activity.bookId)}
             sx={{
-              fontSize: '0.7rem',
-              fontWeight: 600,
-              color: activityColor,
               fontFamily: lora.style.fontFamily,
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
+              fontSize: '0.9rem',
+              color: 'rgba(255, 255, 255, 0.85)',
+              lineHeight: 1.6,
+              mb: 1.5,
+              cursor: activity.bookId ? 'pointer' : 'default',
+              transition: 'color 0.15s ease',
+              '&:hover': activity.bookId ? { color: '#c084fc' } : {},
             }}
           >
-            {activityLabel}
+            {translateActivityMessage(activity.message, t)}
           </Typography>
-        </Box>
 
-        {/* Activity Message */}
-        <Typography
-          onClick={() => onActivityClick(activity.bookId)}
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: '0.9rem',
-            color: 'rgba(255, 255, 255, 0.85)',
-            lineHeight: 1.6,
-            mb: 1.5,
-            cursor: activity.bookId ? 'pointer' : 'default',
-            transition: 'color 0.15s ease',
-            '&:hover': activity.bookId ? { color: '#c084fc' } : {},
-          }}
-        >
-          {translateActivityMessage(activity.message, t)}
-        </Typography>
+          {/* Activity Badges */}
+          <ActivityBadges activity={activity} />
 
-        {/* Activity Badges */}
-        <ActivityBadges activity={activity} />
-
-        {/* Like button */}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-            mt: 1,
-            ml: -0.75,
-          }}
-        >
-          <LikeButton
-            isLiked={isLiked}
-            count={likes.length}
-            onClick={handleLike}
-            disabled={!currentUserId || isLiking}
-            label={t('dashboard.activity.like')}
-          />
+          {/* Like button */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
+              mt: 1,
+              ml: -0.75,
+            }}
+          >
+            <LikeButton
+              isLiked={isLiked}
+              count={likes.length}
+              onClick={handleLike}
+              disabled={!currentUserId || isLiking}
+              label={t('dashboard.activity.like')}
+            />
+          </Box>
         </Box>
       </MotionBox>
     );
@@ -438,6 +450,8 @@ interface FriendsActivityFeedProps {
   activities: FriendActivity[];
   isLoading: boolean;
   currentUserId?: string;
+  /** Cover of each book, by book id. */
+  covers?: Record<string, string>;
   loadMore?: () => void;
   hasNext?: boolean;
   isLoadingMore?: boolean;
@@ -452,6 +466,7 @@ export const FriendsActivityFeed = React.memo<FriendsActivityFeedProps>(
     activities,
     isLoading,
     currentUserId,
+    covers,
     loadMore,
     hasNext,
     isLoadingMore,
@@ -546,6 +561,9 @@ export const FriendsActivityFeed = React.memo<FriendsActivityFeedProps>(
             <FriendActivityItem
               key={`${activity.userId}-${activity.date}-${index}`}
               activity={activity}
+              bookCoverUrl={
+                activity.bookId ? covers?.[activity.bookId] : undefined
+              }
               animateIn={
                 initialCount.current !== null && index >= initialCount.current
               }

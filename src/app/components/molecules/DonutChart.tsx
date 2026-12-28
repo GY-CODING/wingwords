@@ -113,6 +113,8 @@ export default function DonutChart({ bookStatus }: DonutChartProps) {
 
   return (
     <PieChart
+      // No tooltips anywhere in Wingwords.
+      slotProps={{ tooltip: { trigger: 'none' } }}
       sx={{
         width: ['300px', '500px'],
         height: ['250px', '300px'],

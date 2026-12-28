@@ -2,6 +2,7 @@
 import { logger } from '@/utils/logger';
 import { mapHardcoverBooksToList } from '@/mapper/mapHardcoverToBookToBook';
 import {
+  GET_BOOK_COVERS_QUERY,
   GET_BOOKS_BY_IDS_QUERY,
   SEARCH_BOOKS_QUERY,
 } from '@/utils/constants/Query';
@@ -9,7 +10,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
   try {
-    const { ids, query } = await req.json();
+    const { ids, query, covers } = await req.json();
 
     const apiUrl = process.env.HARDCOVER_API_URL;
     const apiKey = process.env.HARDCOVER_API_TOKEN;
@@ -19,6 +20,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: 'Missing Hardcover API credentials' },
         { status: 500 }
+      );
+    }
+
+    if (covers === true && Array.isArray(ids) && ids.length > 0) {
+      return NextResponse.json(
+        await fetchCovers(apiUrl, apiKey, ids.slice(0, 200))
       );
     }
 
@@ -159,4 +166,31 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+/** `{ [bookId]: coverUrl }`, without the editions the full query brings. */
+async function fetchCovers(
+  apiUrl: string,
+  apiKey: string,
+  ids: unknown[]
+): Promise<Record<string, string>> {
+  const numericIds = ids
+    .map((id) => parseInt(String(id), 10))
+    .filter(Number.isFinite);
+  const resp = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: apiKey },
+    body: JSON.stringify({
+      query: GET_BOOK_COVERS_QUERY,
+      variables: { ids: numericIds },
+    }),
+  });
+  if (!resp.ok) throw new Error(`Hardcover API failed: ${resp.statusText}`);
+  const d = await resp.json();
+  if (d.errors) throw new Error(d.errors[0]?.message || 'GraphQL error');
+  const result: Record<string, string> = {};
+  for (const book of d.data?.books ?? []) {
+    if (book.image?.url) result[String(book.id)] = book.image.url;
+  }
+  return result;
 }

@@ -11,6 +11,11 @@ import { ReadingCalendar } from '../ReadingCalendar/ReadingCalendar';
 import { ReadingTimeline } from '../ReadingTimeline/ReadingTimeline';
 
 import { ViewType } from '../../utils/profileTypes';
+import {
+  PROFILE_BIG_ZOOM,
+  PROFILE_COVER_MIN,
+  PROFILE_TWO_COLUMNS,
+} from '../../utils/profileLayout';
 export type { ViewType } from '../../utils/profileTypes';
 
 interface BooksListProps {
@@ -139,6 +144,15 @@ export const BooksList: React.FC<BooksListProps> = ({
         width: '100%',
         py: { xs: 1, md: 2 },
         px: { xs: 0.5, md: 1 },
+        // Two-column profile: smaller covers, five or so per row (as on iPad).
+        [PROFILE_TWO_COLUMNS]: {
+          gridTemplateColumns: `repeat(auto-fill, minmax(${PROFILE_COVER_MIN}, 1fr))`,
+          columnGap: 2.5,
+          rowGap: 3.5,
+          px: 0,
+          pt: 0,
+        },
+        ...PROFILE_BIG_ZOOM,
       }}
     >
       {books.map((book, index) => (

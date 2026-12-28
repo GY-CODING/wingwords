@@ -4,7 +4,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import EditIcon from '@mui/icons-material/Edit';
 import FormatQuoteIcon from '@mui/icons-material/FormatQuote';
-import { Box, IconButton, TextField, Tooltip, Typography } from '@mui/material';
+import { Box, IconButton, TextField, Typography } from '@mui/material';
 import { AnimatePresence, motion } from 'framer-motion';
 import React from 'react';
 
@@ -123,46 +123,45 @@ export const HallOfFameQuoteInput: React.FC<HallOfFameQuoteInputProps> = ({
               >
                 {editedQuote.length}/200
               </Typography>
-              <Tooltip title="Cancel (Esc)" placement="top">
-                <IconButton
-                  onClick={handleCancel}
-                  size="small"
-                  sx={{
-                    color: 'rgba(255,255,255,0.35)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    borderRadius: '8px',
-                    p: 0.5,
-                    '&:hover': {
-                      color: 'rgba(255,255,255,0.65)',
-                      borderColor: 'rgba(255,255,255,0.2)',
-                    },
-                  }}
-                >
-                  <CloseIcon sx={{ fontSize: 15 }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Save (Enter)" placement="top">
-                <IconButton
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    onSave();
-                  }}
-                  size="small"
-                  sx={{
-                    color: '#f59e0b',
-                    border: '1px solid rgba(245,158,11,0.35)',
-                    borderRadius: '8px',
-                    p: 0.5,
-                    background: 'rgba(245,158,11,0.08)',
-                    '&:hover': {
-                      background: 'rgba(245,158,11,0.18)',
-                      borderColor: 'rgba(245,158,11,0.6)',
-                    },
-                  }}
-                >
-                  <CheckIcon sx={{ fontSize: 15 }} />
-                </IconButton>
-              </Tooltip>
+              <IconButton
+                aria-label="Cancel (Esc)"
+                onClick={handleCancel}
+                size="small"
+                sx={{
+                  color: 'rgba(255,255,255,0.35)',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  borderRadius: '8px',
+                  p: 0.5,
+                  '&:hover': {
+                    color: 'rgba(255,255,255,0.65)',
+                    borderColor: 'rgba(255,255,255,0.2)',
+                  },
+                }}
+              >
+                <CloseIcon sx={{ fontSize: 15 }} />
+              </IconButton>
+
+              <IconButton
+                aria-label="Save (Enter)"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  onSave();
+                }}
+                size="small"
+                sx={{
+                  color: '#f59e0b',
+                  border: '1px solid rgba(245,158,11,0.35)',
+                  borderRadius: '8px',
+                  p: 0.5,
+                  background: 'rgba(245,158,11,0.08)',
+                  '&:hover': {
+                    background: 'rgba(245,158,11,0.18)',
+                    borderColor: 'rgba(245,158,11,0.6)',
+                  },
+                }}
+              >
+                <CheckIcon sx={{ fontSize: 15 }} />
+              </IconButton>
             </Box>
           </MotionBox>
         ) : (

@@ -1,17 +1,27 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable react-hooks/exhaustive-deps */
-import deleteBookFromHallOfFame from '@/app/actions/book/halloffame/deleteBookFromHallOfFame';
-import fetchHallOfFame from '@/app/actions/book/halloffame/fetchHallOfFame';
-import setHallOfFameBook from '@/app/actions/book/halloffame/setHallOfFameBook';
+import { HallOfFame } from '@gycoding/nebula';
+import { useState } from 'react';
+import {
+  addHallOfFameBook,
+  removeHallOfFameBook,
+} from '@/app/actions/gy-books/profile';
 import type HardcoverBook from '@/domain/HardcoverBook';
-import { hallOfFame } from '@/domain/hallOfFame.model';
 import useHardcoverBatch from '@/hooks/books/useHardcoverBatch';
-import { useMemo, useState } from 'react';
-import useSWR, { mutate } from 'swr';
-import { SWR_KEYS } from '@/lib/swrKeys';
+import { useProfile, useProfileCache } from './useProfile';
 
-interface useHallOfFameProps {
-  data: hallOfFame | null;
+interface MutationState {
+  isLoading: boolean;
+  isUpdated: boolean;
+  isError: boolean;
+}
+
+const IDLE: MutationState = {
+  isLoading: false,
+  isUpdated: false,
+  isError: false,
+};
+
+interface UseHallOfFameReturn {
+  data: HallOfFame | null;
   isLoading: boolean;
   error: Error | null;
   quote: string;
@@ -32,127 +42,83 @@ interface useHallOfFameProps {
   handleDeleteBookToHallOfFame: (bookId: string) => Promise<void>;
 }
 
-export function useHallOfFame(userId: string): useHallOfFameProps {
-  const [isLoadingAddToHallOfFame, setIsLoadingToAddHallOfFame] =
-    useState(false);
-  const [isUpdatedAddToHallOfFame, setIsUpdatedAddToHallOfFame] =
-    useState(false);
-  const [isErrorAddToHallOfFame, setIsErrorAddToHallOfFame] = useState(false);
+const EMPTY_BOOK_IDS: string[] = [];
 
-  const [isLoadingDeleteToHallOfFame, setIsLoadingToDeleteHallOfFame] =
-    useState(false);
-  const [isUpdatedDeleteToHallOfFame, setIsUpdatedDeleteToHallOfFame] =
-    useState(false);
-  const [isErrorDeleteToHallOfFame, setIsErrorDeleteToHallOfFame] =
-    useState(false);
+/** Hall of Fame of any profile; it comes inside `GET /api/profiles/[id]`. */
+export function useHallOfFame(profileId: string): UseHallOfFameReturn {
+  const { profile, isLoading, error } = useProfile(profileId);
+  const profileCache = useProfileCache();
+  const hallOfFame = profile?.hallOfFame ?? null;
+  const bookIds = hallOfFame?.books ?? EMPTY_BOOK_IDS;
+  const { data: books, isLoading: isLoadingBooks } = useHardcoverBatch(bookIds);
 
-  const { data, isLoading, error } = useSWR(SWR_KEYS.hallOfFame(userId), () =>
-    fetchHallOfFame(userId)
-  );
+  const [addState, setAddState] = useState<MutationState>(IDLE);
+  const [deleteState, setDeleteState] = useState<MutationState>(IDLE);
 
-  const quote = data?.quote || '';
-  const rawBooks = data?.books || [];
-  const ids = useMemo(
-    () =>
-      rawBooks
-        .map((b: any) => (typeof b === 'string' ? b : b?.id))
-        .filter(Boolean),
-    [rawBooks]
-  );
-  const { data: hardcoverData, isLoading: isLoadingHardcover } =
-    useHardcoverBatch(ids);
-  const books = (
-    hardcoverData && hardcoverData.length > 0 ? hardcoverData : rawBooks
-  ) as HardcoverBook[];
-
-  const cacheKey = SWR_KEYS.hallOfFame(userId);
-
-  const handleAddBookToHallOfFame = async (bookId: string): Promise<void> => {
-    setIsLoadingToAddHallOfFame(true);
-    setIsUpdatedAddToHallOfFame(false);
-    setIsErrorAddToHallOfFame(false);
-
-    // Optimistic: añadir el libro de inmediato a la lista
-    await mutate(
-      cacheKey,
-      (current: hallOfFame | undefined) =>
-        current
-          ? { ...current, books: [...(current.books ?? []), bookId as any] }
-          : current,
-      { revalidate: false }
-    );
-
+  const changeBooks = async (
+    change: (books: string[]) => string[],
+    save: () => Promise<void>,
+    setState: (state: MutationState) => void
+  ) => {
+    setState({ ...IDLE, isLoading: true });
+    await profileCache.update(profileId, (current) => ({
+      ...current,
+      hallOfFame: {
+        ...current.hallOfFame,
+        books: change(current.hallOfFame.books),
+      },
+    }));
     try {
-      const formData = new FormData();
-      formData.append('bookId', bookId);
-      void (await setHallOfFameBook(formData));
-      setIsUpdatedAddToHallOfFame(true);
-      await mutate(cacheKey);
-    } catch (error) {
-      console.error('Error adding book to Hall of Fame:', error);
-      setIsErrorAddToHallOfFame(true);
-      await mutate(cacheKey); // rollback
+      await save();
+      setState({ ...IDLE, isUpdated: true });
+    } catch {
+      setState({ ...IDLE, isError: true });
     } finally {
-      setIsLoadingToAddHallOfFame(false);
+      await profileCache.revalidate(profileId);
     }
   };
 
-  const handleDeleteBookToHallOfFame = async (
-    bookId: string
-  ): Promise<void> => {
-    setIsLoadingToDeleteHallOfFame(true);
-    setIsUpdatedDeleteToHallOfFame(false);
-    setIsErrorDeleteToHallOfFame(false);
-
-    // Optimistic: eliminar el libro de inmediato de la lista
-    await mutate(
-      cacheKey,
-      (current: hallOfFame | undefined) =>
-        current
-          ? {
-              ...current,
-              books: (current.books ?? []).filter(
-                (b: any) => (typeof b === 'string' ? b : b?.id) !== bookId
-              ),
-            }
-          : current,
-      { revalidate: false }
+  const handleAddBookToHallOfFame = (bookId: string) =>
+    changeBooks(
+      (current) => (current.includes(bookId) ? current : [...current, bookId]),
+      () => addHallOfFameBook(bookId),
+      setAddState
     );
 
-    try {
-      const formData = new FormData();
-      formData.append('bookId', bookId);
-      await deleteBookFromHallOfFame(formData);
-      setIsUpdatedDeleteToHallOfFame(true);
-      await mutate(cacheKey);
-    } catch (error) {
-      console.error('Error deleting book from Hall of Fame:', error);
-      setIsErrorDeleteToHallOfFame(true);
-      await mutate(cacheKey); // rollback
-    } finally {
-      setIsLoadingToDeleteHallOfFame(false);
-    }
-  };
+  const handleDeleteBookToHallOfFame = (bookId: string) =>
+    changeBooks(
+      (current) => current.filter((id) => id !== bookId),
+      () => removeHallOfFameBook(bookId),
+      setDeleteState
+    );
+
+  const setter =
+    (
+      setState: React.Dispatch<React.SetStateAction<MutationState>>,
+      key: keyof MutationState
+    ) =>
+    (value: boolean) =>
+      setState((state) => ({ ...state, [key]: value }));
 
   return {
-    data: data || null,
-    isLoading: isLoading || isLoadingHardcover,
+    data: hallOfFame,
+    isLoading: isLoading || isLoadingBooks,
     error,
-    quote,
-    books,
+    quote: hallOfFame?.quote ?? '',
+    books: books ?? [],
     handleAddBookToHallOfFame,
     handleDeleteBookToHallOfFame,
-    isLoadingAddToHallOfFame,
-    isUpdatedAddToHallOfFame,
-    isErrorAddToHallOfFame,
-    setIsLoadingToAddHallOfFame,
-    setIsUpdatedAddToHallOfFame,
-    setIsErrorAddToHallOfFame,
-    isLoadingDeleteToHallOfFame,
-    isUpdatedDeleteToHallOfFame,
-    isErrorDeleteToHallOfFame,
-    setIsLoadingToDeleteHallOfFame,
-    setIsUpdatedDeleteToHallOfFame,
-    setIsErrorDeleteToHallOfFame,
+    isLoadingAddToHallOfFame: addState.isLoading,
+    isUpdatedAddToHallOfFame: addState.isUpdated,
+    isErrorAddToHallOfFame: addState.isError,
+    setIsLoadingToAddHallOfFame: setter(setAddState, 'isLoading'),
+    setIsUpdatedAddToHallOfFame: setter(setAddState, 'isUpdated'),
+    setIsErrorAddToHallOfFame: setter(setAddState, 'isError'),
+    isLoadingDeleteToHallOfFame: deleteState.isLoading,
+    isUpdatedDeleteToHallOfFame: deleteState.isUpdated,
+    isErrorDeleteToHallOfFame: deleteState.isError,
+    setIsLoadingToDeleteHallOfFame: setter(setDeleteState, 'isLoading'),
+    setIsUpdatedDeleteToHallOfFame: setter(setDeleteState, 'isUpdated'),
+    setIsErrorDeleteToHallOfFame: setter(setDeleteState, 'isError'),
   };
 }

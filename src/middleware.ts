@@ -2,8 +2,12 @@ import { NextResponse } from 'next/server';
 import { auth0 } from './lib/auth0';
 import { logger } from '@/utils/logger';
 
-// Rutas que requieren autenticación
-const protectedRoutes = ['/profile', '/users/community'];
+/**
+ * Pages that need a session. Other profiles and lists are only visible to
+ * logged-in users (the API has no public profile endpoints).
+ * API routes are not listed: each repository enforces its own auth.
+ */
+const protectedRoutes = ['/profile', '/users', '/lists'];
 
 export async function middleware(request: Request) {
   const { pathname } = new URL(request.url);
@@ -23,10 +27,9 @@ export async function middleware(request: Request) {
     '.map',
   ];
   const isStatic = staticPatterns.some((ext) => pathname.endsWith(ext));
-  const isPublicAPI = pathname.startsWith('/api/public');
-  const isAuthGet = pathname === '/api/auth/get';
+  const isApiRoute = pathname.startsWith('/api/');
 
-  if (!isStatic && !isPublicAPI && !isAuthGet) {
+  if (!isStatic && !isApiRoute) {
     logger.debug('Proxy', { pathname });
   }
 
@@ -37,8 +40,8 @@ export async function middleware(request: Request) {
   }
 
   // Verificar si es una ruta protegida
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    pathname.startsWith(route)
+  const isProtectedRoute = protectedRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
 
   if (isProtectedRoute) {

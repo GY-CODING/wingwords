@@ -1,19 +1,18 @@
-import rateBook from '@/app/actions/book/rateBook';
+import { rateBook } from '@/app/actions/gy-books/books';
+import { useCacheSync } from '@/hooks/cache/useCacheSync';
 import { formatPercent, formatProgress } from '@/domain/userData.model';
 import { useRemoveBook } from '@/hooks/useRemoveBook';
 import { useUser } from '@/hooks/useUser';
-import { invalidateLibrary } from '@/store/librarySlice';
-import { useAppDispatch } from '@/store/hooks';
 import { EBookStatus } from '@gycoding/nebula';
-import { useEffect, useState } from 'react';
-import { mutate as globalMutate } from 'swr';
+import { useEffect, useRef, useState } from 'react';
 import { BookRatingProps } from '../types';
+import { logger } from '@/utils/logger';
 
 export function useBookRatingState(props: BookRatingProps) {
   const { bookId, apiBook, mutate } = props;
   const { data: user, isLoading: isUserLoading } = useUser();
   const { handleDeleteBook, isLoading: isDeleteLoading } = useRemoveBook();
-  const dispatch = useAppDispatch();
+  const cacheSync = useCacheSync();
   const [tempRating, setTempRating] = useState<number>(0);
   const [tempStatus, setTempStatus] = useState<EBookStatus>(
     EBookStatus.WANT_TO_READ
@@ -23,6 +22,9 @@ export function useBookRatingState(props: BookRatingProps) {
   const [tempProgress, setTempProgress] = useState<number>(0);
   const [tempReview, setTempReview] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // State updates land on the next render: a double click got two saves (and
+  // every activity twice) through `isSubmitting`. The ref blocks it at once.
+  const inFlight = useRef(false);
   const [isProgressPercent, setIsProgressPercent] = useState(true);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -55,31 +57,26 @@ export function useBookRatingState(props: BookRatingProps) {
   }, [apiBook]);
 
   const handleApply = async () => {
-    if (!user || isSubmitting) return;
+    if (!user || inFlight.current) return;
+    inFlight.current = true;
     setIsSubmitting(true);
     try {
       let progressValue = tempProgress as unknown as number;
       if (isProgressPercent) {
         progressValue = formatPercent(progressValue);
       }
-      const formData = new FormData();
-      formData.append('bookId', bookId);
-      formData.append('rating', tempRating.toString());
-      formData.append('startDate', tempStartDate);
-      formData.append('endDate', tempEndDate);
-      formData.append('progress', progressValue as unknown as string);
-      formData.append('review', tempReview);
-      const statusToSave = tempStatus;
-      formData.append('status', statusToSave.toString());
-
-      // Solo incluir editionId si hay una selectedEdition
-      if (props.selectedEdition?.id) {
-        formData.append('editionId', props.selectedEdition.id.toString());
-      }
       const updatedApiBook = await rateBook(
-        formData,
-        user.username,
-        apiBook?.userData
+        {
+          bookId,
+          rating: tempRating,
+          status: tempStatus,
+          startDate: tempStartDate,
+          endDate: tempEndDate,
+          progress: Number(progressValue),
+          review: tempReview,
+          editionId: props.selectedEdition?.id?.toString(),
+        },
+        { username: user.username, previous: apiBook?.userData }
       );
 
       // Actualización optimista: preservar datos de Hardcover, solo actualizar userData
@@ -99,16 +96,14 @@ export function useBookRatingState(props: BookRatingProps) {
         );
       }
 
-      // Invalidar caches relacionados con el estado del libro
-      dispatch(invalidateLibrary());
-      await globalMutate(
-        (key) =>
-          typeof key === 'string' &&
-          (key.includes('/api/public/books/activities') ||
-            key.includes('/books/stats')),
-        undefined,
-        { revalidate: true }
-      );
+      if (updatedApiBook) {
+        await cacheSync.bookSaved({
+          ...apiBook,
+          id: bookId,
+          userData: updatedApiBook.userData,
+          averageRating: updatedApiBook.averageRating,
+        });
+      }
 
       if (updatedApiBook && updatedApiBook.userData) {
         setTempRating(updatedApiBook.userData.rating || 0);
@@ -128,8 +123,13 @@ export function useBookRatingState(props: BookRatingProps) {
       setAnchorEl(null);
       setDrawerOpen(false);
     } catch (error) {
-      console.error('Error applying changes:', error);
+      logger.error(
+        'Book rating could not be saved',
+        { additionalData: { bookId } },
+        error
+      );
     } finally {
+      inFlight.current = false;
       setIsSubmitting(false);
     }
   };

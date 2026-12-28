@@ -42,7 +42,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@google/genai": "^1.45.0",
-    "@gycoding/nebula": "^1.0.13",
+    "@gycoding/nebula": "^1.0.16",
     "@mui/icons-material": "^7.1.1",
     "@mui/material": "^7.3.4",
     "@mui/material-nextjs": "^7.3.9",
@@ -71,6 +71,7 @@
     "react-markdown": "^10.1.0",
     "react-redux": "^9.2.0",
     "remark-gfm": "4.0.1",
+    "server-only": "^0.0.1",
     "swr": "^2.4.1"
   },
   "devDependencies": {

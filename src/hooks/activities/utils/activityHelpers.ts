@@ -1,4 +1,5 @@
 import { Activity } from '@/domain/activity.model';
+import { truncatePercent } from '@/utils/functions/progress';
 
 // ─── Interpolation helper ───────────────────────────────────────────────────
 
@@ -17,8 +18,9 @@ const STARTED_RE = /^(.+) has started reading "(.+)" by (.+?)\.?$/;
 const FINISHED_RE = /^(.+) has finished reading "(.+)" by (.+?)\.?$/;
 const RATED_RE =
   /^(.+) has given a rating of ([0-9.]+) stars to "(.+)" by (.+?)\.?$/;
+/** Accepts decimals: older activities were saved with float noise (55.000000000000001%). */
 const PROGRESS_PERCENT_RE =
-  /^(.+) has made progress \((\d+)%\) on "(.+)" by (.+?)\.?$/;
+  /^(.+) has made progress \((\d+(?:\.\d+)?)%\) on "(.+)" by (.+?)\.?$/;
 const PROGRESS_PAGES_RE =
   /^(.+) has made progress \((\d+) pages?\) on "(.+)" by (.+?)\.?$/;
 const WANT_TO_READ_RE =
@@ -59,7 +61,7 @@ export function translateActivityMessage(
   if ((m = message.match(PROGRESS_PERCENT_RE))) {
     return interpolate(t('activity.message.progress.percent'), {
       username: m[1],
-      percent: m[2],
+      percent: truncatePercent(Number(m[2])),
       title: m[3],
       author: m[4],
     });

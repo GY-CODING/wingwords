@@ -1,29 +1,40 @@
+import { createLogger, LogData, LogEnvironment } from '@gycoding/nebula';
 import store from '@/store';
 
-export type LogLevel = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
+const LOG_ORIGIN = 'WINGWORDS';
 
+/**
+ * Context of a log line. Known fields go to their own slot of the shared
+ * format; any other key (`route`, `status`…) is kept inside `additionalData`.
+ */
 export interface LogContext {
-  env?: string;
-  profileId?: string; // frontend
-  userId?: string; // backend (userSub)
+  /** GY Books profile; filled from the session store in the browser. */
+  profileId?: string;
+  /** Auth0 subject (server side). */
+  userId?: string;
   additionalData?: Record<string, unknown>;
   [key: string]: unknown;
 }
 
-const COLORS = {
-  DEBUG: '\x1b[36m',
-  INFO: '\x1b[32m',
-  WARN: '\x1b[33m',
-  ERROR: '\x1b[31m',
-  RESET: '\x1b[0m',
-};
+const LOG_ENVIRONMENTS = Object.values(LogEnvironment) as string[];
 
-/**
- * CLIENT SAFE Redux access
- */
-function getProfileId(): string | undefined {
+/** `LOG_ENV` (nebula) → `ENV` (this app) → `NEXT_PUBLIC_LOG_ENV` (browser) → build mode. */
+function resolveEnvironment(): LogEnvironment {
+  const configured = (
+    process.env.LOG_ENV ??
+    process.env.ENV ??
+    process.env.NEXT_PUBLIC_LOG_ENV
+  )?.toUpperCase();
+  if (configured && LOG_ENVIRONMENTS.includes(configured)) {
+    return configured as LogEnvironment;
+  }
+  return process.env.NODE_ENV === 'production'
+    ? LogEnvironment.PRO
+    : LogEnvironment.LOCAL;
+}
+
+function getSessionProfileId(): string | undefined {
   if (typeof window === 'undefined') return undefined;
-
   try {
     return store.getState().user.profile?.id;
   } catch {
@@ -31,94 +42,32 @@ function getProfileId(): string | undefined {
   }
 }
 
-/**
- * Clean undefined / empty values
- */
-function clean(value: unknown): unknown {
-  if (value === '' || value === undefined || value === null) {
-    return undefined;
-  }
-  return value;
-}
-
-/**
- * Build final context
- */
-function buildContext(context?: LogContext) {
-  const env = context?.env || process.env.ENV || 'LOCAL';
-
-  const profileId = clean(context?.profileId || getProfileId());
-  const userId = clean(context?.userId);
-
+function toLogData(context: LogContext = {}): LogData {
+  const { profileId, userId, additionalData, ...extra } = context;
   return {
-    env,
     profileId,
     userId,
-    additionalData: context?.additionalData || {},
+    additionalData: { ...extra, ...additionalData },
   };
 }
 
-/**
- * FORMAT EXACTO:
- * LEVEL message [{"data": {...}}]
- */
-function formatMessage(level: LogLevel, message: string, context?: LogContext) {
-  const ctx = buildContext(context);
-
-  const payload = [
-    {
-      data: {
-        env: ctx.env,
-        profileId: ctx.profileId || '',
-        userId: ctx.userId || '',
-        additionalData: ctx.additionalData,
-      },
-    },
-  ];
-
-  return `${level} ${message} ${JSON.stringify(payload)}`;
-}
+const baseLogger = createLogger({
+  origin: LOG_ORIGIN,
+  getEnvironment: resolveEnvironment,
+  getProfileId: getSessionProfileId,
+});
 
 /**
- * OUTPUT
+ * App logger. Lines follow the GYCODING format shared with the back:
+ * `LEVEL message. - [{"data": {"env", "profileId", "userId", "additionalData"}}]`
  */
-function output(level: LogLevel, message: string, context?: LogContext) {
-  const color = COLORS[level];
-  const reset = COLORS.RESET;
-
-  const line = formatMessage(level, message, context);
-
-  if (process.env.NODE_ENV !== 'production') {
-    console.log(`${color}${line}${reset}`);
-  } else {
-    console.log(line);
-  }
-}
-
 export const logger = {
-  debug: (msg: string, ctx?: LogContext) => {
-    if (process.env.NODE_ENV !== 'production') {
-      output('DEBUG', msg, ctx);
-    }
-  },
-
-  info: (msg: string, ctx?: LogContext) => {
-    output('INFO', msg, ctx);
-  },
-
-  warn: (msg: string, ctx?: LogContext) => {
-    output('WARN', msg, ctx);
-  },
-
-  error: (msg: string, ctx?: LogContext, err?: unknown) => {
-    const safeCtx: LogContext = {
-      ...ctx,
-      additionalData: {
-        ...ctx?.additionalData,
-        error: err instanceof Error ? err.message : String(err),
-      },
-    };
-
-    output('ERROR', msg, safeCtx);
-  },
+  debug: (message: string, context?: LogContext) =>
+    baseLogger.debug(message, toLogData(context)),
+  info: (message: string, context?: LogContext) =>
+    baseLogger.info(message, toLogData(context)),
+  warn: (message: string, context?: LogContext) =>
+    baseLogger.warn(message, toLogData(context)),
+  error: (message: string, context?: LogContext, error?: unknown) =>
+    baseLogger.error(message, toLogData(context), error),
 };

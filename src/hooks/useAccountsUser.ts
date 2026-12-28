@@ -1,28 +1,26 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import useSWR from 'swr';
+import { useMemo } from 'react';
 import { User } from '@/domain/friend.model';
-import getAccountsUser from '@/app/actions/accounts/user/fetchAccountsUser';
-import { SWR_KEYS } from '@/lib/swrKeys';
+import { BookList } from '@/domain/list.model';
+import { mapApiLists } from '@/mapper/list.mapper';
+import { toCommunityUser } from '@/mapper/profile.mapper';
+import { useProfile } from './useProfile';
 
-interface useBookProps {
+interface UseAccountsUserReturn {
   data: User | null;
+  /** Public lists of the profile owner (the API never sends private ones). */
+  lists: BookList[];
   isLoading: boolean;
   error: Error | null;
 }
 
-export function useAccountsUser(id: string): useBookProps {
-  const { data, isLoading, error } = useSWR(
-    id ? SWR_KEYS.accountsUser(id) : null,
-    () => getAccountsUser(id),
-    {
-      revalidateOnFocus: false,
-      shouldRetryOnError: false,
-    }
-  );
+export function useAccountsUser(id: string): UseAccountsUserReturn {
+  const { profile, isLoading, error } = useProfile(id);
 
-  return {
-    data: data || null,
-    isLoading,
-    error,
-  };
+  const data = useMemo(
+    () => (profile ? toCommunityUser(profile) : null),
+    [profile]
+  );
+  const lists = useMemo(() => mapApiLists(profile?.lists), [profile?.lists]);
+
+  return { data, lists, isLoading, error };
 }

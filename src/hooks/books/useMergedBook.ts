@@ -1,8 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Book } from '@gycoding/nebula';
 import useSWR from 'swr';
-import getApiBook from '@/app/actions/book/fetchApiBook';
 import fetchBookById from '@/app/actions/book/fetchBookById';
 import type HardcoverBook from '@/domain/HardcoverBook';
+import { API_ROUTES } from '@/lib/apiRoutes';
+import { fetchJson } from '@/lib/http/fetchJson';
 
 type Result = {
   data: HardcoverBook | null;
@@ -14,50 +15,38 @@ type Result = {
   ) => Promise<HardcoverBook | null | undefined>;
 };
 
-export function useMergedBook(id?: string): Result {
-  const fetcher = async (bookId: string) => {
-    if (!bookId) return null;
+/**
+ * Hardcover metadata + the viewer's GY Books data (rating, status, progress).
+ * Both are requested in parallel and either may fail on its own.
+ */
+async function fetchMergedBook(bookId: string): Promise<HardcoverBook | null> {
+  const [gyBook, hardcoverBook] = await Promise.all([
+    fetchJson<Book | null>(API_ROUTES.book(bookId)).catch(() => null),
+    fetchBookById(bookId).catch(() => null),
+  ]);
 
-    // call both sources in parallel and allow one to fail
-    const [apiResult, hardcoverResult] = await Promise.all([
-      getApiBook(bookId).catch(() => null),
-      fetchBookById(bookId).catch(() => null),
-    ]);
-
-    // If we have a HardcoverBook, prefer it and augment with api data
-    if (hardcoverResult) {
-      const merged: any = { ...(hardcoverResult as any) };
-      if (apiResult) {
-        // apiResult may provide averageRating and userData
-        if ((apiResult as any).averageRating !== undefined)
-          merged.averageRating = (apiResult as any).averageRating;
-        if ((apiResult as any).userData !== undefined)
-          merged.userData = (apiResult as any).userData;
-      }
-      return merged as HardcoverBook;
-    }
-
-    // Fallback: return apiResult casted to HardcoverBook when hardcover missing
-    if (apiResult) {
-      return apiResult as unknown as HardcoverBook;
-    }
-
-    return null;
-  };
-
-  const { data, error, isLoading, mutate } = useSWR(id ? id : null, fetcher, {
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    shouldRetryOnError: false,
-    dedupingInterval: 60000, // Cache por 60 segundos
-  });
-
+  if (!hardcoverBook) return gyBook as unknown as HardcoverBook | null;
+  if (!gyBook) return hardcoverBook;
   return {
-    data: (data as HardcoverBook) || null,
-    isLoading,
-    error: error ?? null,
-    mutate,
-  };
+    ...hardcoverBook,
+    averageRating: gyBook.averageRating ?? hardcoverBook.averageRating,
+    ...(gyBook.userData && { userData: gyBook.userData }),
+  } as HardcoverBook;
+}
+
+export function useMergedBook(id?: string): Result {
+  const { data, error, isLoading, mutate } = useSWR(
+    id || null,
+    fetchMergedBook,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      shouldRetryOnError: false,
+      dedupingInterval: 60_000,
+    }
+  );
+
+  return { data: data ?? null, isLoading, error: error ?? null, mutate };
 }
 
 export default useMergedBook;

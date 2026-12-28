@@ -13,133 +13,6 @@ import { defineMessages } from '@/lib/i18n/defineMessages';
  *   npm run i18n:check     → verifica consistencia
  */
 const appMessages = defineMessages({
-  // ── Hero ─────────────────────────────────────────────────────────────────
-  heroSubtitle: {
-    id: 'landing.hero.subtitle',
-    defaultMessage:
-      'Track your reading journey, discover new books, curate your personal Hall of Fame, and connect with fellow readers worldwide.',
-  },
-  heroButtonExplore: {
-    id: 'landing.hero.button.explore',
-    defaultMessage: 'Explore Library',
-  },
-  heroButtonJoin: {
-    id: 'landing.hero.button.join',
-    defaultMessage: 'Join Community',
-  },
-  heroBadge: {
-    id: 'landing.hero.badge',
-    defaultMessage: "v1.1 • What's new",
-  },
-
-  // ── Stats ─────────────────────────────────────────────────────────────────
-  statsBooksLabel: {
-    id: 'landing.stats.books',
-    defaultMessage: 'Books',
-  },
-  statsUpdatesValue: {
-    id: 'landing.stats.updates.value',
-    defaultMessage: 'Real-time',
-  },
-  statsUpdatesLabel: {
-    id: 'landing.stats.updates',
-    defaultMessage: 'Updates',
-  },
-  statsFeaturesLabel: {
-    id: 'landing.stats.features',
-    defaultMessage: 'Features',
-  },
-
-  // ── Features section ──────────────────────────────────────────────────────
-  featuresSectionTitle: {
-    id: 'landing.features.section.title',
-    defaultMessage: 'Everything You Need to Read Better',
-  },
-  featuresSectionSubtitle: {
-    id: 'landing.features.section.subtitle',
-    defaultMessage:
-      'All the features you need to track, discover, and share your reading journey',
-  },
-
-  // Feature cards
-  featuresSmartLibraryTitle: {
-    id: 'landing.features.smart-library.title',
-    defaultMessage: 'Smart Library Management',
-  },
-  featuresSmartLibraryDescription: {
-    id: 'landing.features.smart-library.description',
-    defaultMessage:
-      'Organize your books with custom filters: Want to Read, Reading, Read. Filter by ratings and track your progress effortlessly.',
-  },
-  featuresDiscoverTitle: {
-    id: 'landing.features.discover.title',
-    defaultMessage: 'Discover & Explore',
-  },
-  featuresDiscoverDescription: {
-    id: 'landing.features.discover.description',
-    defaultMessage:
-      'Search through thousands of books, find detailed information, and browse multiple editions to pick your perfect cover.',
-  },
-  featuresSocialTitle: {
-    id: 'landing.features.social.title',
-    defaultMessage: 'Social Reading Network',
-  },
-  featuresSocialDescription: {
-    id: 'landing.features.social.description',
-    defaultMessage:
-      'Search for readers, add friends, and follow their reading activities. See what your friends are reading in real-time.',
-  },
-  featuresHallOfFameTitle: {
-    id: 'landing.features.hall-of-fame.title',
-    defaultMessage: 'Hall of Fame',
-  },
-  featuresHallOfFameDescription: {
-    id: 'landing.features.hall-of-fame.description',
-    defaultMessage:
-      'Curate your favorite books in a personal Hall of Fame and add your favorite quotes from each masterpiece.',
-  },
-  featuresEditionsTitle: {
-    id: 'landing.features.editions.title',
-    defaultMessage: 'Multiple Editions',
-  },
-  featuresEditionsDescription: {
-    id: 'landing.features.editions.description',
-    defaultMessage:
-      'Choose from different book editions to customize your library with the cover art you love most.',
-  },
-  featuresActivityTitle: {
-    id: 'landing.features.activity.title',
-    defaultMessage: 'Activity Feed',
-  },
-  featuresActivityDescription: {
-    id: 'landing.features.activity.description',
-    defaultMessage:
-      "Stay connected with your reading community. View your activity and your friends' reading progress and updates.",
-  },
-
-  // ── CTA section ───────────────────────────────────────────────────────────
-  ctaTitle: {
-    id: 'landing.cta.title',
-    defaultMessage: 'Connect with Fellow Book Lovers',
-  },
-  ctaDescription: {
-    id: 'landing.cta.description',
-    defaultMessage:
-      'Build meaningful connections with readers who share your literary interests. Follow their activities, exchange recommendations, and grow your reading community.',
-  },
-  ctaButton: {
-    id: 'landing.cta.button',
-    defaultMessage: 'Find Readers',
-  },
-  ctaFeaturesFollow: {
-    id: 'landing.cta.features.follow',
-    defaultMessage: 'Follow readers with similar tastes',
-  },
-  ctaFeaturesShare: {
-    id: 'landing.cta.features.share',
-    defaultMessage: 'Share your reading activity',
-  },
-
   // ── Footer ────────────────────────────────────────────────────────────────
   footerDescription: {
     id: 'landing.footer.description',
@@ -389,11 +262,28 @@ const appMessages = defineMessages({
   // ── Book detail page ──────────────────────────────────────────────────────
   bookDetailHallOfFameAdd: {
     id: 'book.detail.hallOfFame.add',
-    defaultMessage: 'Hall of Fame',
+    defaultMessage: 'Add to Hall of Fame',
   },
   bookDetailHallOfFameIn: {
     id: 'book.detail.hallOfFame.in',
-    defaultMessage: 'In Hall of Fame',
+    defaultMessage: 'In your Hall of Fame',
+  },
+  bookDetailHallOfFameRemove: {
+    id: 'book.detail.hallOfFame.remove',
+    defaultMessage: 'Remove',
+  },
+  bookDetailHallOfFameRemoveAria: {
+    id: 'book.detail.hallOfFame.remove.aria',
+    defaultMessage: 'Remove from Hall of Fame',
+  },
+  bookDetailHallOfFameFull: {
+    id: 'book.detail.hallOfFame.full',
+    defaultMessage: 'Hall of Fame is full',
+  },
+  bookDetailHallOfFameFullHint: {
+    id: 'book.detail.hallOfFame.full.hint',
+    defaultMessage:
+      'You can have up to {max} books. Remove one to add this one.',
   },
   bookDetailPages: {
     id: 'book.detail.pages',
@@ -489,6 +379,42 @@ const appMessages = defineMessages({
     id: 'book.rating.apply',
     defaultMessage: 'Apply Changes',
   },
+  bookReadingTitle: {
+    id: 'book.reading.title',
+    defaultMessage: 'Your reading',
+  },
+  bookReadingStatusWantToReadShort: {
+    id: 'book.reading.status.wantToRead.short',
+    defaultMessage: 'Bookmark',
+  },
+  bookReadingSectionDates: {
+    id: 'book.reading.section.dates',
+    defaultMessage: 'Dates',
+  },
+  bookReadingSectionReview: {
+    id: 'book.reading.section.review',
+    defaultMessage: 'Your review',
+  },
+  bookReadingAdd: {
+    id: 'book.reading.add',
+    defaultMessage: 'Add',
+  },
+  bookReadingProgressPercent: {
+    id: 'book.reading.progress.percent',
+    defaultMessage: 'Percentage',
+  },
+  bookReadingProgressPages: {
+    id: 'book.reading.progress.pages',
+    defaultMessage: 'Pages',
+  },
+  bookReadingSave: {
+    id: 'book.reading.save',
+    defaultMessage: 'Save changes',
+  },
+  bookReadingRemove: {
+    id: 'book.reading.remove',
+    defaultMessage: 'Remove from library',
+  },
   bookRatingReviewPlaceholder: {
     id: 'book.rating.review.placeholder',
     defaultMessage: 'Write your review...',
@@ -556,6 +482,15 @@ const appMessages = defineMessages({
   dashboardStatsMiniRead: {
     id: 'dashboard.stats.read',
     defaultMessage: 'Read',
+  },
+
+  dashboardCalendarReading: {
+    id: 'dashboard.calendar.reading',
+    defaultMessage: 'Reading',
+  },
+  dashboardCalendarFinished: {
+    id: 'dashboard.calendar.finished',
+    defaultMessage: 'Finished',
   },
 
   dashboardQuickActionsTitle: {
@@ -876,17 +811,9 @@ const appMessages = defineMessages({
     id: 'profile.timeline.subtitle',
     defaultMessage: 'Your adventure through {count} books',
   },
-  profileTimelineCompleted: {
-    id: 'profile.timeline.completed',
-    defaultMessage: '{count} completed',
-  },
-  profileTimelineReading: {
-    id: 'profile.timeline.reading',
-    defaultMessage: '{count} reading',
-  },
-  profileTimelinePagesPerDay: {
-    id: 'profile.timeline.pagesPerDay',
-    defaultMessage: '{count} pages/day avg',
+  profileTimelineStatsPagesPerDay: {
+    id: 'profile.timeline.stats.pagesPerDay',
+    defaultMessage: 'pages/day',
   },
   profileTimelineNow: { id: 'profile.timeline.now', defaultMessage: 'Now' },
 
@@ -1097,6 +1024,24 @@ const appMessages = defineMessages({
   statsError: {
     id: 'stats.error',
     defaultMessage: 'Error loading statistics: {message}',
+  },
+
+  // Who liked an activity
+  activityLikesTitle: {
+    id: 'activity.likes.title',
+    defaultMessage: 'Likes',
+  },
+  activityLikesShow: {
+    id: 'activity.likes.show',
+    defaultMessage: 'See who liked it',
+  },
+  activityLikesClose: {
+    id: 'activity.likes.close',
+    defaultMessage: 'Close',
+  },
+  activityLikesUnknown: {
+    id: 'activity.likes.unknown',
+    defaultMessage: 'User not available',
   },
 
   // Activity empty state
@@ -1403,10 +1348,6 @@ const appMessages = defineMessages({
     id: 'lists.tab.empty',
     defaultMessage: 'No lists yet. Create your first one!',
   },
-  listsTabEmptyOther: {
-    id: 'lists.tab.empty.other',
-    defaultMessage: 'No lists yet.',
-  },
   listsTabNewList: {
     id: 'lists.tab.new-list',
     defaultMessage: 'New list',
@@ -1414,6 +1355,10 @@ const appMessages = defineMessages({
   listsTabCreate: {
     id: 'lists.tab.create',
     defaultMessage: 'Create list',
+  },
+  listsTabDragToReorder: {
+    id: 'lists.tab.drag-to-reorder',
+    defaultMessage: 'Drag to reorder',
   },
 
   // ListCard
@@ -1450,6 +1395,32 @@ const appMessages = defineMessages({
   listsModalCreating: {
     id: 'lists.modal.creating',
     defaultMessage: 'Creating…',
+  },
+  listsModalVisibilityLabel: {
+    id: 'lists.modal.visibility.label',
+    defaultMessage: 'Public list',
+  },
+
+  // List visibility
+  listsVisibilityPublic: {
+    id: 'lists.visibility.public',
+    defaultMessage: 'Public',
+  },
+  listsVisibilityPrivate: {
+    id: 'lists.visibility.private',
+    defaultMessage: 'Private',
+  },
+  listsVisibilityPublicHint: {
+    id: 'lists.visibility.public.hint',
+    defaultMessage: 'Your friends can see it on your profile',
+  },
+  listsVisibilityPrivateHint: {
+    id: 'lists.visibility.private.hint',
+    defaultMessage: 'Only you can see it',
+  },
+  listsVisibilityToggle: {
+    id: 'lists.visibility.toggle',
+    defaultMessage: 'Change list visibility',
   },
 
   // List detail page — status badges
@@ -1551,6 +1522,51 @@ const appMessages = defineMessages({
     defaultMessage: 'Latest',
   },
 
+  // v1.2
+  changelogV12Date: {
+    id: 'changelog.v1-2.date',
+    defaultMessage: 'December 2026',
+  },
+  changelogV12Title: {
+    id: 'changelog.v1-2.title',
+    defaultMessage: 'Hall of Fame, private lists & a new book page',
+  },
+  changelogV12Intro: {
+    id: 'changelog.v1-2.intro',
+    defaultMessage:
+      'This release reworks some of the places you visit most and fixes the bugs you told us about:',
+  },
+  changelogV12Feature1: {
+    id: 'changelog.v1-2.feature.1',
+    defaultMessage:
+      'A new 3D Hall of Fame: browse your favourite books on a shelf, with your own rating under each one.',
+  },
+  changelogV12Feature2: {
+    id: 'changelog.v1-2.feature.2',
+    defaultMessage:
+      'Public and private lists: choose who sees each list and put your lists in the order you want.',
+  },
+  changelogV12Feature3: {
+    id: 'changelog.v1-2.feature.3',
+    defaultMessage:
+      'A redesigned book page: status, rating, progress, dates and review all in one place under the cover.',
+  },
+  changelogV12Feature4: {
+    id: 'changelog.v1-2.feature.4',
+    defaultMessage:
+      'A new home: your friends’ activity comes first, with a calendar of what you read this month.',
+  },
+  changelogV12Feature5: {
+    id: 'changelog.v1-2.feature.5',
+    defaultMessage:
+      'See who liked your activity, and everything updates as you go, without reloading the page.',
+  },
+  changelogV12Feature6: {
+    id: 'changelog.v1-2.feature.6',
+    defaultMessage:
+      'Fixes: no more duplicated activity when rating a book, progress percentages that match everywhere and saved editions that stay put.',
+  },
+
   // v1.1
   changelogV11Date: {
     id: 'changelog.v1-1.date',
@@ -1615,17 +1631,6 @@ const appMessages = defineMessages({
   changelogV10Feature5: {
     id: 'changelog.v1-0.feature.5',
     defaultMessage: 'Complete integration with GY Accounts.',
-  },
-
-  // ── Translation banner ────────────────────────────────────────────────────
-  translationBannerTitle: {
-    id: 'translation.banner.title',
-    defaultMessage: 'Translations in progress',
-  },
-  translationBannerMessage: {
-    id: 'translation.banner.message',
-    defaultMessage:
-      "We're actively working on translating the app. If something doesn't look right, English is the default fallback language.",
   },
 });
 

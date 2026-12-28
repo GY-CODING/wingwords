@@ -101,7 +101,9 @@ export function mapHardcoverBookToBook(
 
   // 4️⃣ Portada y pageCount iniciales
   const coverUrl = hardcoverBook.image?.url || DEFAULT_COVER_IMAGE;
-  const pageCount = editions.find((e) => e.pages != null)?.pages ?? 0;
+  // Los libros sin serie llegan sin ediciones: se usan las páginas del libro.
+  const pageCount =
+    editions.find((e) => e.pages)?.pages ?? hardcoverBook.pages ?? 0;
 
   // 5️⃣ Construir objeto inicial
   let book: HardcoverBook = {
@@ -109,7 +111,10 @@ export function mapHardcoverBookToBook(
     title: hardcoverBook.title ?? '',
     description: hardcoverBook.description ?? '',
     pageCount,
-    cover: { url: coverUrl },
+    cover: {
+      url: coverUrl,
+      ...(hardcoverBook.image?.color && { color: hardcoverBook.image.color }),
+    },
     author,
     series,
     editions,
@@ -124,7 +129,7 @@ export function mapHardcoverBookToBook(
     book = {
       ...book,
       title: BookHelpers.getDisplayTitle(book),
-      cover: { url: BookHelpers.getDisplayCoverUrl(book) },
+      cover: { ...book.cover, url: BookHelpers.getDisplayCoverUrl(book) },
       pageCount: selectedEdition?.pages ?? book.pageCount,
     };
   }

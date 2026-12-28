@@ -41,6 +41,8 @@ export default function AuthorsBarChart({
 
   return (
     <BarChart
+      // No tooltips anywhere in Wingwords.
+      slotProps={{ tooltip: { trigger: 'none' } }}
       sx={{
         '& .MuiBarChart-root': {
           backgroundColor: 'transparent',

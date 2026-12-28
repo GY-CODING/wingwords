@@ -16,6 +16,7 @@ import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { CountUp } from '../../motion/CountUp';
 import { ProgressFill } from '../../motion/ProgressFill';
 import { DURATION, EASE_OUT } from '../../motion/tokens';
+import { truncatePercent } from '@/utils/functions/progress';
 
 /** El libro entra desde el lado hacia el que se navega y sale por el contrario. */
 const slideVariants = {
@@ -390,7 +391,7 @@ export const CurrentlyReadingSection = React.memo<CurrentlyReadingSectionProps>(
                             }}
                           >
                             <CountUp
-                              value={Math.round(progressPercentage)}
+                              value={truncatePercent(progressPercentage)}
                               suffix="%"
                               animateOnMount={hasNavigated.current}
                             />{' '}

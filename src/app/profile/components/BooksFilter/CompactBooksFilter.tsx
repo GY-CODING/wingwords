@@ -8,19 +8,15 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterListIcon from '@mui/icons-material/FilterList';
-import SearchIcon from '@mui/icons-material/Search';
 import SortIcon from '@mui/icons-material/Sort';
 import {
   Badge,
   Box,
   FormControl,
   IconButton,
-  InputAdornment,
   Menu,
   MenuItem,
   Select,
-  TextField,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
@@ -36,6 +32,8 @@ import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import { ActiveFiltersChips } from './ActiveFiltersChips';
 import { BooksFilterMobileDrawer } from './BooksFilterMobileDrawer';
+import { LibrarySearchField } from './LibrarySearchField';
+import { PROFILE_TWO_COLUMNS } from '../../utils/profileLayout';
 
 const MotionIconButton = motion(IconButton);
 
@@ -128,6 +126,8 @@ interface CompactBooksFilterProps {
   onSeriesChange: (series: string) => void;
   onRatingChange: (rating: number) => void;
   onSearchChange: (search: string) => void;
+  /** Books shown, for the count beside the views in two columns. */
+  resultsCount?: number;
   orderBy: string;
   orderDirection: 'asc' | 'desc';
   onOrderByChange: (orderBy: string) => void;
@@ -151,6 +151,7 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
   onSeriesChange,
   onRatingChange,
   onSearchChange,
+  resultsCount,
   orderBy,
   orderDirection,
   onOrderByChange,
@@ -320,29 +321,27 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
   };
 
   const renderOrderButton = () => (
-    <Tooltip title={t('profile.filter.sort')} arrow>
-      <MotionIconButton
-        onClick={handleOrderMenuOpen}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        sx={{
-          background: orderBy
-            ? 'rgba(255, 255, 255, 0.08)'
-            : 'rgba(255, 255, 255, 0.04)',
-          backdropFilter: 'blur(10px)',
-          border: `1px solid rgba(255, 255, 255, ${orderBy ? '0.12' : '0.08'})`,
-          color: 'rgba(255, 255, 255, 0.7)',
-          width: 32,
-          height: 32,
-          '&:hover': {
-            background: 'rgba(255, 255, 255, 0.1)',
-            borderColor: 'rgba(255, 255, 255, 0.15)',
-          },
-        }}
-      >
-        <SortIcon sx={{ fontSize: 16 }} />
-      </MotionIconButton>
-    </Tooltip>
+    <MotionIconButton
+      onClick={handleOrderMenuOpen}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      sx={{
+        background: orderBy
+          ? 'rgba(255, 255, 255, 0.08)'
+          : 'rgba(255, 255, 255, 0.04)',
+        backdropFilter: 'blur(10px)',
+        border: `1px solid rgba(255, 255, 255, ${orderBy ? '0.12' : '0.08'})`,
+        color: 'rgba(255, 255, 255, 0.7)',
+        width: 32,
+        height: 32,
+        '&:hover': {
+          background: 'rgba(255, 255, 255, 0.1)',
+          borderColor: 'rgba(255, 255, 255, 0.15)',
+        },
+      }}
+    >
+      <SortIcon sx={{ fontSize: 16 }} />
+    </MotionIconButton>
   );
 
   // Mobile version - solo botón que abre drawer
@@ -350,29 +349,27 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
     return (
       <>
         {/* Botón de filtros */}
-        <Tooltip title={t('profile.filter.title')} arrow>
-          <Badge badgeContent={activeFiltersCount} color="secondary">
-            <MotionIconButton
-              onClick={() => setMobileDrawerOpen(true)}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              sx={{
-                background: 'rgba(255, 255, 255, 0.04)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: 'rgba(255, 255, 255, 0.7)',
-                width: 36,
-                height: 36,
-                '&:hover': {
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  borderColor: 'rgba(255, 255, 255, 0.15)',
-                },
-              }}
-            >
-              <FilterListIcon sx={{ fontSize: 18 }} />
-            </MotionIconButton>
-          </Badge>
-        </Tooltip>
+        <Badge badgeContent={activeFiltersCount} color="secondary">
+          <MotionIconButton
+            onClick={() => setMobileDrawerOpen(true)}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            sx={{
+              background: 'rgba(255, 255, 255, 0.04)',
+              backdropFilter: 'blur(10px)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              color: 'rgba(255, 255, 255, 0.7)',
+              width: 36,
+              height: 36,
+              '&:hover': {
+                background: 'rgba(255, 255, 255, 0.08)',
+                borderColor: 'rgba(255, 255, 255, 0.15)',
+              },
+            }}
+          >
+            <FilterListIcon sx={{ fontSize: 18 }} />
+          </MotionIconButton>
+        </Badge>
 
         {/* Mobile Drawer con todo (view toggle + filtros + orden) */}
         <BooksFilterMobileDrawer
@@ -420,73 +417,112 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
           display: 'flex',
           alignItems: 'center',
           gap: 1,
+          // Two columns, as on iPad: search across with the filters button,
+          // then the views on the left and the count on the right.
+          [PROFILE_TWO_COLUMNS]: {
+            display: 'grid',
+            width: '100%',
+            gridTemplateColumns: 'minmax(0, 1fr) auto',
+            gridTemplateAreas: '"search filter" "view count"',
+            columnGap: 1.5,
+            rowGap: 1.5,
+          },
         }}
       >
+        <Box
+          sx={{
+            display: 'none',
+            [PROFILE_TWO_COLUMNS]: { display: 'block', gridArea: 'search' },
+          }}
+        >
+          <LibrarySearchField value={search} onChange={onSearchChange} />
+        </Box>
+
         {/* View Toggle */}
         {onViewChange && view !== undefined && (
-          <BooksViewToggle
-            view={view}
-            onViewChange={onViewChange}
-            isOwnProfile={isOwnProfile}
-          />
+          <Box sx={{ [PROFILE_TWO_COLUMNS]: { gridArea: 'view' } }}>
+            <BooksViewToggle
+              view={view}
+              onViewChange={onViewChange}
+              isOwnProfile={isOwnProfile}
+            />
+          </Box>
         )}
 
-        {/* Botón de expandir/colapsar filtros */}
-        <Tooltip
-          title={
-            filtersExpanded
-              ? t('library.filters.hide')
-              : t('profile.filter.title')
-          }
-          arrow
-        >
-          <MotionIconButton
-            onClick={() => setFiltersExpanded(!filtersExpanded)}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+        {resultsCount !== undefined && (
+          <Typography
             sx={{
-              background: filtersExpanded
-                ? 'rgba(255, 255, 255, 0.08)'
-                : 'rgba(255, 255, 255, 0.04)',
-              backdropFilter: 'blur(10px)',
-              border: `1px solid rgba(255, 255, 255, ${filtersExpanded ? '0.12' : '0.08'})`,
-              color: 'rgba(255, 255, 255, 0.7)',
-              width: 32,
-              height: 32,
-              position: 'relative',
-              '&:hover': {
-                background: 'rgba(255, 255, 255, 0.1)',
-                borderColor: 'rgba(255, 255, 255, 0.15)',
+              display: 'none',
+              [PROFILE_TWO_COLUMNS]: {
+                display: 'block',
+                gridArea: 'count',
+                fontFamily: lora.style.fontFamily,
+                fontSize: 14,
+                color: 'rgba(255, 255, 255, 0.5)',
               },
             }}
           >
-            <Badge
-              badgeContent={activeFiltersCount}
-              color="secondary"
-              sx={{
-                '& .MuiBadge-badge': {
-                  right: 2,
-                  top: 2,
-                  fontSize: 9,
-                  height: 14,
-                  minWidth: 14,
-                  padding: '0 4px',
-                },
-              }}
-            >
-              {filtersExpanded ? (
-                <ExpandLessIcon sx={{ fontSize: 16 }} />
-              ) : (
-                <FilterAltIcon
-                  sx={{
-                    fontSize: 16,
-                    color: activeFiltersCount > 0 ? '#a855f7' : undefined,
-                  }}
-                />
-              )}
-            </Badge>
-          </MotionIconButton>
-        </Tooltip>
+            {t(
+              resultsCount === 1
+                ? 'lists.card.books'
+                : 'lists.card.books.plural',
+              { count: resultsCount }
+            )}
+          </Typography>
+        )}
+
+        {/* Botón de expandir/colapsar filtros */}
+        <MotionIconButton
+          onClick={() => setFiltersExpanded(!filtersExpanded)}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          sx={{
+            [PROFILE_TWO_COLUMNS]: {
+              gridArea: 'filter',
+              width: 44,
+              height: 44,
+            },
+            background: filtersExpanded
+              ? 'rgba(255, 255, 255, 0.08)'
+              : 'rgba(255, 255, 255, 0.04)',
+            backdropFilter: 'blur(10px)',
+            border: `1px solid rgba(255, 255, 255, ${filtersExpanded ? '0.12' : '0.08'})`,
+            color: 'rgba(255, 255, 255, 0.7)',
+            width: 32,
+            height: 32,
+            position: 'relative',
+            '&:hover': {
+              background: 'rgba(255, 255, 255, 0.1)',
+              borderColor: 'rgba(255, 255, 255, 0.15)',
+            },
+          }}
+        >
+          <Badge
+            badgeContent={activeFiltersCount}
+            color="secondary"
+            sx={{
+              '& .MuiBadge-badge': {
+                right: 2,
+                top: 2,
+                fontSize: 9,
+                height: 14,
+                minWidth: 14,
+                padding: '0 4px',
+              },
+            }}
+          >
+            {filtersExpanded ? (
+              <ExpandLessIcon sx={{ fontSize: 16 }} />
+            ) : (
+              <FilterAltIcon
+                sx={{
+                  fontSize: 16,
+                  color: activeFiltersCount > 0 ? '#a855f7' : undefined,
+                }}
+              />
+            )}
+          </Badge>
+        </MotionIconButton>
       </Box>
 
       {/* Panel de filtros expandido */}
@@ -520,46 +556,10 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
                 gap: 2.25,
               }}
             >
-              {/* Search */}
-              <TextField
-                value={search}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder={t('profile.filter.search')}
-                size="small"
-                fullWidth
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    borderRadius: '14px',
-                    color: '#fff',
-                    height: 44,
-                    '& fieldset': {
-                      borderColor: 'rgba(255, 255, 255, 0.08)',
-                      borderRadius: '14px',
-                    },
-                    '&:hover fieldset': {
-                      borderColor: 'rgba(168, 85, 247, 0.35)',
-                    },
-                    '&.Mui-focused fieldset': {
-                      borderColor: 'rgba(168, 85, 247, 0.55)',
-                      borderWidth: 1,
-                    },
-                    '& input': {
-                      fontFamily: lora.style.fontFamily,
-                      fontSize: 14,
-                    },
-                  },
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon
-                        sx={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: 16 }}
-                      />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              {/* In two columns the search sits on top of the list. */}
+              <Box sx={{ [PROFILE_TWO_COLUMNS]: { display: 'none' } }}>
+                <LibrarySearchField value={search} onChange={onSearchChange} />
+              </Box>
 
               {/* Estado: fichas con icono, como en la hoja de filtros de la app */}
               <Box>
@@ -747,40 +747,33 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
                 </Typography>
                 {renderOrderButton()}
                 {orderBy && (
-                  <Tooltip
-                    title={`Sort ${
-                      orderDirection === 'asc' ? 'Ascending' : 'Descending'
-                    }`}
-                    arrow
+                  <MotionIconButton
+                    onClick={() =>
+                      onOrderDirectionChange(
+                        orderDirection === 'asc' ? 'desc' : 'asc'
+                      )
+                    }
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    sx={{
+                      background: 'rgba(255, 255, 255, 0.06)',
+                      backdropFilter: 'blur(10px)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      color: 'rgba(255, 255, 255, 0.7)',
+                      width: 32,
+                      height: 32,
+                      '&:hover': {
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        borderColor: 'rgba(255, 255, 255, 0.15)',
+                      },
+                    }}
                   >
-                    <MotionIconButton
-                      onClick={() =>
-                        onOrderDirectionChange(
-                          orderDirection === 'asc' ? 'desc' : 'asc'
-                        )
-                      }
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      sx={{
-                        background: 'rgba(255, 255, 255, 0.06)',
-                        backdropFilter: 'blur(10px)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                        color: 'rgba(255, 255, 255, 0.7)',
-                        width: 32,
-                        height: 32,
-                        '&:hover': {
-                          background: 'rgba(255, 255, 255, 0.1)',
-                          borderColor: 'rgba(255, 255, 255, 0.15)',
-                        },
-                      }}
-                    >
-                      {orderDirection === 'asc' ? (
-                        <ArrowUpwardIcon sx={{ fontSize: 16 }} />
-                      ) : (
-                        <ArrowDownwardIcon sx={{ fontSize: 16 }} />
-                      )}
-                    </MotionIconButton>
-                  </Tooltip>
+                    {orderDirection === 'asc' ? (
+                      <ArrowUpwardIcon sx={{ fontSize: 16 }} />
+                    ) : (
+                      <ArrowDownwardIcon sx={{ fontSize: 16 }} />
+                    )}
+                  </MotionIconButton>
                 )}
               </Box>
             </Box>

@@ -127,7 +127,7 @@ export const ReadingStatsCards = React.memo<ReadingStatsCardsProps>(
         {isLoading
           ? cards.map((card) => (
               <motion.div
-                key={card.title}
+                key={`skeleton-${card.title}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: DURATION.base }}

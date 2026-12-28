@@ -7,6 +7,8 @@ import { DURATION, EASE_OUT } from './tokens';
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
+const plain = (value: number) => String(value);
+
 interface CountUpProps {
   value: number;
   /** Retardo antes de empezar a contar (s). */
@@ -14,6 +16,8 @@ interface CountUpProps {
   duration?: number;
   /** Texto detrás del número (p. ej. "%"). */
   suffix?: string;
+  /** Formato del número (p. ej. miles). Debe ser estable entre renders. */
+  format?: (value: number) => string;
   /**
    * Contar también al montarse (desde 0). Por defecto no: al cargar la página
    * el número sale ya en su valor y solo se anima cuando cambia después.
@@ -31,6 +35,7 @@ export const CountUp: React.FC<CountUpProps> = ({
   delay = 0,
   duration = DURATION.focal,
   suffix = '',
+  format = plain,
   animateOnMount = false,
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
@@ -47,7 +52,7 @@ export const CountUp: React.FC<CountUpProps> = ({
       // Se guarda lo que de verdad se ha pintado: si el efecto se cancela a
       // medias (cambio de valor, doble montaje en StrictMode) se sigue desde ahí.
       previous.current = n;
-      const text = `${Math.round(n)}${suffix}`;
+      const text = `${format(Math.round(n))}${suffix}`;
       if (node.firstChild) node.firstChild.nodeValue = text;
       else node.textContent = text;
     };
@@ -68,12 +73,12 @@ export const CountUp: React.FC<CountUpProps> = ({
       onUpdate: write,
     });
     return () => controls.stop();
-  }, [value, delay, duration, suffix, reduceMotion]);
+  }, [value, delay, duration, suffix, format, reduceMotion]);
 
   return (
     <span ref={ref} style={{ fontVariantNumeric: 'tabular-nums' }}>
       {/* Valor final en el HTML: el lector de pantalla y el primer pintado no ven el 0 */}
-      {`${Math.round(value)}${suffix}`}
+      {`${format(Math.round(value))}${suffix}`}
     </span>
   );
 };

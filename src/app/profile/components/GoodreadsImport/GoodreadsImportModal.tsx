@@ -17,7 +17,6 @@ import {
   Stack,
   ToggleButton,
   ToggleButtonGroup,
-  Tooltip,
   Typography,
   useMediaQuery,
 } from '@mui/material';
@@ -1074,31 +1073,20 @@ const BookResultRow: React.FC<BookResultRowProps> = ({
         {isLoading ? (
           <CircularProgress size={16} sx={{ color: '#a855f7', mt: 0.25 }} />
         ) : (
-          <Tooltip
-            title={
-              hasMatch
-                ? isSelected
-                  ? 'Deselect'
-                  : 'Select for import'
-                : 'No match found'
-            }
-            placement="top"
-          >
-            <span>
-              <Checkbox
-                checked={isSelected}
-                disabled={!hasMatch}
-                onChange={() => onToggleSkipped(source.goodreadsId)}
-                size="small"
-                sx={{
-                  p: 0,
-                  color: 'rgba(255,255,255,0.25)',
-                  '&.Mui-checked': { color: '#a855f7' },
-                  '&.Mui-disabled': { color: 'rgba(255,255,255,0.12)' },
-                }}
-              />
-            </span>
-          </Tooltip>
+          <span>
+            <Checkbox
+              checked={isSelected}
+              disabled={!hasMatch}
+              onChange={() => onToggleSkipped(source.goodreadsId)}
+              size="small"
+              sx={{
+                p: 0,
+                color: 'rgba(255,255,255,0.25)',
+                '&.Mui-checked': { color: '#a855f7' },
+                '&.Mui-disabled': { color: 'rgba(255,255,255,0.12)' },
+              }}
+            />
+          </span>
         )}
       </Box>
 
@@ -1238,67 +1226,62 @@ const BookResultRow: React.FC<BookResultRowProps> = ({
             const isSelected = selectedCandidate?.id === candidate.id;
             const coverUrl = candidate.cover?.url || DEFAULT_COVER_IMAGE;
             return (
-              <Tooltip
+              <Box
                 key={candidate.id}
-                title={`${candidate.title} — ${candidate.author?.name ?? ''}`}
-                placement="top"
-              >
-                <Box
-                  onClick={() =>
-                    onSelectCandidate(
-                      source.goodreadsId,
-                      isSelected ? null : candidate
-                    )
-                  }
-                  sx={{
-                    width: 40,
-                    height: 60,
-                    borderRadius: '6px',
-                    overflow: 'hidden',
-                    cursor: 'pointer',
+                onClick={() =>
+                  onSelectCandidate(
+                    source.goodreadsId,
+                    isSelected ? null : candidate
+                  )
+                }
+                sx={{
+                  width: 40,
+                  height: 60,
+                  borderRadius: '6px',
+                  overflow: 'hidden',
+                  cursor: 'pointer',
+                  border: isSelected
+                    ? '2px solid #a855f7'
+                    : '2px solid transparent',
+                  transition: 'border-color 0.15s ease, transform 0.15s ease',
+                  flexShrink: 0,
+                  position: 'relative',
+                  '&:hover': {
+                    transform: 'scale(1.08)',
                     border: isSelected
                       ? '2px solid #a855f7'
-                      : '2px solid transparent',
-                    transition: 'border-color 0.15s ease, transform 0.15s ease',
-                    flexShrink: 0,
-                    position: 'relative',
-                    '&:hover': {
-                      transform: 'scale(1.08)',
-                      border: isSelected
-                        ? '2px solid #a855f7'
-                        : '2px solid rgba(168,85,247,0.5)',
-                    },
-                  }}
-                >
-                  <Image
-                    src={coverUrl}
-                    alt={candidate.title}
-                    fill
-                    sizes="40px"
-                    style={{ objectFit: 'cover' }}
-                    unoptimized
-                  />
-                  {libraryBookIds?.has(candidate.id) && (
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        bottom: 2,
-                        right: 2,
-                        width: 14,
-                        height: 14,
-                        borderRadius: '50%',
-                        background: '#818cf8',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        boxShadow: '0 0 0 1.5px rgba(18,10,30,0.9)',
-                      }}
-                    >
-                      <CheckCircleIcon sx={{ color: '#fff', fontSize: 10 }} />
-                    </Box>
-                  )}
-                </Box>
-              </Tooltip>
+                      : '2px solid rgba(168,85,247,0.5)',
+                  },
+                }}
+              >
+                <Image
+                  src={coverUrl}
+                  alt={candidate.title}
+                  fill
+                  sizes="40px"
+                  style={{ objectFit: 'cover' }}
+                  unoptimized
+                />
+                {libraryBookIds?.has(candidate.id) && (
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      bottom: 2,
+                      right: 2,
+                      width: 14,
+                      height: 14,
+                      borderRadius: '50%',
+                      background: '#818cf8',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 0 0 1.5px rgba(18,10,30,0.9)',
+                    }}
+                  >
+                    <CheckCircleIcon sx={{ color: '#fff', fontSize: 10 }} />
+                  </Box>
+                )}
+              </Box>
             );
           })}
         </Stack>

@@ -106,17 +106,22 @@ export default function FriendCard({
         aria-label={t('profile.tooltip.removeFriend')}
         sx={{
           flexShrink: 0,
-          // Círculo rojo suave con "quitar amigo", como en la app
-          width: 40,
-          height: 40,
-          background: 'rgba(239, 68, 68, 0.1)',
-          border: '1px solid rgba(239, 68, 68, 0.22)',
-          borderRadius: '50%',
-          color: '#f87171',
-          transition: 'background-color 0.2s, border-color 0.2s',
+          // Discreto en reposo, como en las apps: el rojo solo al pasar por encima
+          width: 36,
+          height: 36,
+          background: 'rgba(255, 255, 255, 0.04)',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          borderRadius: '10px',
+          color: 'rgba(255, 255, 255, 0.55)',
+          transition: 'background-color 0.2s, border-color 0.2s, color 0.2s',
           '&:hover': {
-            background: 'rgba(239, 68, 68, 0.2)',
-            borderColor: 'rgba(239, 68, 68, 0.45)',
+            background: 'rgba(239, 68, 68, 0.12)',
+            borderColor: 'rgba(239, 68, 68, 0.4)',
+            color: '#f87171',
+          },
+          '&:focus-visible': {
+            outline: '2px solid #c084fc',
+            outlineOffset: 2,
           },
         }}
         onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
@@ -125,7 +130,7 @@ export default function FriendCard({
           handleDeleteFriend(friend.id);
         }}
       >
-        <PersonRemoveOutlinedIcon sx={{ fontSize: 20 }} />
+        <PersonRemoveOutlinedIcon sx={{ fontSize: 18 }} />
       </MotionIconButton>
     </MotionBox>
   );

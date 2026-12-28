@@ -14,7 +14,7 @@ import type HardcoverBook from '@/domain/HardcoverBook';
 import { BookHelpers } from '@/domain/HardcoverBook';
 import { useHardcoverBatch } from '@/hooks/books/useHardcoverBatch';
 import { useAppSelector } from '@/store/hooks';
-import { useActivities } from '@/hooks/useActivities';
+import { ProfileActivity, useActivities } from '@/hooks/useActivities';
 import { useTranslation } from '@/hooks/useTranslation';
 import { translateActivityMessage } from '@/hooks/activities/utils/activityHelpers';
 import { lora } from '@/utils/fonts/fonts';
@@ -33,10 +33,13 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
 import { useActivityLike } from '@/hooks/activities/useActivityLike';
+import { ActivityLikesDialog } from './ActivityLikesDialog';
+import { BackToTopButton } from '@/app/components/atoms/BackToTopButton';
+import { PROFILE_BIG_ZOOM } from '@/app/profile/utils/profileLayout';
 
 const MotionBox = motion(Box);
 
-type ActivityEntry = Activity & { activityId?: string; likes?: string[] };
+type ActivityEntry = ProfileActivity;
 
 interface ActivityTabProps {
   id: UUID;
@@ -190,6 +193,8 @@ const ActivityItem: React.FC<{
     activityId: string,
     profileId: string
   ) => Promise<string[] | null>;
+  /** En tu perfil: ver a quién le ha gustado. */
+  onShowLikes: (likes: string[]) => void;
 }> = React.memo(
   ({
     activity,
@@ -200,6 +205,7 @@ const ActivityItem: React.FC<{
     isOwnActivity = false,
     profileId,
     onLikeToggle,
+    onShowLikes,
   }) => {
     const activityType = getActivityType(activity.message);
     const ActivityIconComponent = getActivityIconComponent(activityType);
@@ -259,6 +265,10 @@ const ActivityItem: React.FC<{
         profileId,
       ]
     );
+
+    // En tu perfil el corazón no da "me gusta": enseña quién te lo ha dado
+    const canShowLikes = isOwnActivity && likes.length > 0;
+    const likeLabel = isLiked ? 'Unlike activity' : 'Like activity';
 
     return (
       <MotionBox
@@ -364,16 +374,29 @@ const ActivityItem: React.FC<{
                     alignItems: 'center',
                     gap: 0.25,
                     ml: 'auto',
+                    ...(canShowLikes && {
+                      cursor: 'pointer',
+                      my: -1,
+                      mr: -1,
+                      p: 1,
+                    }),
                   }}
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (canShowLikes) onShowLikes(likes);
+                  }}
                 >
                   <IconButton
                     size="small"
-                    onClick={handleLike}
+                    onClick={canShowLikes ? undefined : handleLike}
                     disabled={
-                      !currentUserId || !activity.activityId || isLiking
+                      !canShowLikes &&
+                      (!currentUserId || !activity.activityId || isLiking)
                     }
-                    aria-label={isLiked ? 'Unlike activity' : 'Like activity'}
+                    aria-haspopup={canShowLikes ? 'dialog' : undefined}
+                    aria-label={
+                      canShowLikes ? t('activity.likes.show') : likeLabel
+                    }
                     sx={{
                       p: 0.5,
                       color: showFilled(isLiked)
@@ -584,6 +607,13 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
     (s) => s.library
   );
   const [loadedCount, setLoadedCount] = useState(0);
+  // Los ids se quedan al cerrar para que la lista no desaparezca a mitad de animación
+  const [shownLikes, setShownLikes] = useState<string[]>([]);
+  const [isLikesOpen, setIsLikesOpen] = useState(false);
+  const showLikes = useCallback((likes: string[]) => {
+    setShownLikes(likes);
+    setIsLikesOpen(true);
+  }, []);
 
   // User edition cover overrides from library
   const userCoverMap = useMemo(() => {
@@ -651,7 +681,7 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1 }}>
+            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1, ...PROFILE_BIG_ZOOM }}>
               <SkeletonMonthSeparator />
               {[...Array(5)].map((_, i) => (
                 <SkeletonActivityItem key={i} />
@@ -666,7 +696,7 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1 }}>
+            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1, ...PROFILE_BIG_ZOOM }}>
               {activities.map((activity: ActivityEntry, index: number) => (
                 <React.Fragment
                   key={`${activity.bookId || 'activity'}-${index}-${activity.date ? new Date(activity.date).getTime() : index}`}
@@ -690,6 +720,7 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
                     isOwnActivity={!!user?.id && user.id === String(id)}
                     profileId={String(id)}
                     onLikeToggle={toggleLike}
+                    onShowLikes={showLikes}
                   />
                 </React.Fragment>
               ))}
@@ -707,6 +738,12 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
           </motion.div>
         )}
       </AnimatePresence>
+      <BackToTopButton />
+      <ActivityLikesDialog
+        open={isLikesOpen}
+        likes={shownLikes}
+        onClose={() => setIsLikesOpen(false)}
+      />
     </Box>
   );
 };

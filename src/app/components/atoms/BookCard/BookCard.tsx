@@ -3,25 +3,7 @@ import { useBookDisplay } from '@/hooks/useBookDisplay';
 import { lora } from '@/utils/fonts/fonts';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import StarIcon from '@mui/icons-material/Star';
-import { Box, Tooltip, Typography } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
-
-function useIsEllipsis() {
-  const ref = useRef<HTMLElement>(null);
-  const [isTruncated, setIsTruncated] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const check = () => setIsTruncated(el.scrollWidth > el.clientWidth);
-    check();
-    const observer = new ResizeObserver(check);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return { ref, isTruncated };
-}
+import { Box, Typography } from '@mui/material';
 
 interface BookCardProps {
   book: HardcoverBook;
@@ -31,7 +13,6 @@ interface BookCardProps {
 export function BookCard({ book, compact = false }: BookCardProps) {
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const { title, coverUrl } = useBookDisplay(book)!;
-  const { ref: titleRef, isTruncated } = useIsEllipsis();
   return (
     <Box
       component="a"
@@ -105,32 +86,24 @@ export function BookCard({ book, compact = false }: BookCardProps) {
         }}
       >
         <Box>
-          <Tooltip
-            title={isTruncated ? title : ''}
-            arrow
-            placement="top"
-            disableHoverListener={!isTruncated}
+          <Typography
+            sx={{
+              color: '#fff',
+              fontSize: compact
+                ? { xs: '13px', sm: '14px', md: '16px' }
+                : { xs: '15px', sm: '17px', md: '20px' },
+              fontWeight: '700',
+              fontFamily: lora.style.fontFamily,
+              textOverflow: 'ellipsis',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              lineHeight: 1.2,
+              letterSpacing: '0.01em',
+              textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)',
+            }}
           >
-            <Typography
-              ref={titleRef}
-              sx={{
-                color: '#fff',
-                fontSize: compact
-                  ? { xs: '13px', sm: '14px', md: '16px' }
-                  : { xs: '15px', sm: '17px', md: '20px' },
-                fontWeight: '700',
-                fontFamily: lora.style.fontFamily,
-                textOverflow: 'ellipsis',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                lineHeight: 1.2,
-                letterSpacing: '0.01em',
-                textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)',
-              }}
-            >
-              {title}
-            </Typography>
-          </Tooltip>
+            {title}
+          </Typography>
 
           {/* Como en la app: autor en gris y la saga como chip morado */}
           <Typography

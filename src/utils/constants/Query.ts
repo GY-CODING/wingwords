@@ -62,8 +62,10 @@ export const GET_BOOKS_BY_IDS_QUERY = `
       title
       description
       release_date
+      pages
       image {
         url
+        color
       }
       contributions(limit: 1) {
         author {
@@ -202,6 +204,18 @@ export const GET_AUTHOR_BY_ID_QUERY = `
             url
           }
         }
+      }
+    }
+  }
+`;
+
+/** Only the cover: for lists that show many books (the friends' feed). */
+export const GET_BOOK_COVERS_QUERY = `
+  query GetBookCovers($ids: [Int!]!) {
+    books(where: {id: {_in: $ids}}) {
+      id
+      image {
+        url
       }
     }
   }

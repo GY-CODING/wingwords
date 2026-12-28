@@ -1,8 +1,12 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { Activity, feedActivity } from '@/domain/activity.model';
+import { Activity as ApiActivity } from '@gycoding/nebula';
 import { useCallback, useMemo } from 'react';
 import useSWRInfinite from 'swr/infinite';
-import { useUserProfiles } from './useUserProfiles';
+import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
+import { Activity } from '@/domain/activity.model';
+import { API_ROUTES, DEFAULT_FEED_PAGE_SIZE } from '@/lib/apiRoutes';
+import { fetchJson } from '@/lib/http/fetchJson';
+import { Page } from '@/lib/http/page';
+import { useFriends } from '@/hooks/useFriends';
 import {
   cleanActivityMessage,
   extractBookId,
@@ -10,22 +14,18 @@ import {
   sortActivitiesByDate,
 } from './utils/activityHelpers';
 
-/**
- * Interface para actividades de amigos con información del usuario
- */
 export interface FriendActivity extends Activity {
-  /** profileId del autor de la actividad */
+  activityId: string;
+  /** Author of the activity. */
   profileId: string;
+  /** Same as `profileId`; kept for the profile links of the feed. */
   userId: string;
   username: string | null;
   userPicture: string | null;
-  /** Array de profileIds que han dado like */
+  /** Profile IDs that liked the activity. */
   likes: string[];
 }
 
-/**
- * Interface para el resultado del hook
- */
 export interface UseFriendsActivityFeedResult {
   activities: FriendActivity[];
   bookIds: string[];
@@ -36,171 +36,97 @@ export interface UseFriendsActivityFeedResult {
   isLoadingMore?: boolean;
 }
 
-/**
- * Fetcher para obtener actividades
- */
-async function fetchFriendsActivityFeed(): Promise<feedActivity[]> {
-  const response = await fetch('/api/auth/books/activity', {
-    method: 'GET',
-    credentials: 'include',
-    cache: 'no-store',
-  });
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      return [];
-    }
-    throw new Error(`Failed to fetch friends activity: ${response.status}`);
-  }
-
-  const data = await response.json();
-  return data as feedActivity[];
+interface Author {
+  username: string;
+  picture: string;
 }
-type PageResult = {
-  activities: feedActivity[];
-  hasNext: boolean;
+
+const FEED_SWR_OPTIONS = {
+  revalidateOnFocus: false,
+  revalidateOnReconnect: false,
+  shouldRetryOnError: false,
+  dedupingInterval: 60_000,
+  keepPreviousData: true,
+  revalidateFirstPage: false,
+} as const;
+
+const toFriendActivity = (
+  activity: ApiActivity,
+  author: Author | undefined
+): FriendActivity => {
+  const bookId = extractBookId(activity.message);
+  return {
+    activityId: activity.id,
+    profileId: activity.profileId,
+    userId: activity.profileId,
+    username: author?.username ?? null,
+    userPicture: author?.picture ?? null,
+    ...(bookId && { bookId }),
+    message: cleanActivityMessage(activity.message),
+    date: new Date(activity.date),
+    formattedDate: formatRelativeDate(activity.date),
+    likes: activity.likes ?? [],
+  };
 };
 
-const PAGE_SIZE = 50;
-
-async function fetchPage(key: string): Promise<PageResult> {
-  // key expected: '/api/auth/books/activity?page=X&size=Y'
-  const query = key.split('?')[1] || '';
-  const params = new URLSearchParams(query);
-  const page = Number(params.get('page') ?? 0);
-  const size = Number(params.get('size') ?? PAGE_SIZE);
-
-  const response = await fetch(
-    `/api/auth/books/activity?page=${page}&size=${size}`,
-    {
-      method: 'GET',
-      credentials: 'include',
-      cache: 'no-store',
-    }
-  );
-
-  if (!response.ok) {
-    if (response.status === 401) return { activities: [], hasNext: false };
-    throw new Error(`Failed to fetch friends activity: ${response.status}`);
-  }
-
-  const data = (await response.json()) as feedActivity[];
-  const hasNext = response.headers.get('X-Has-Next') === 'true';
-  return { activities: data, hasNext };
-}
-
+/**
+ * Friends' activity, paginated. Authors are resolved from the friends list
+ * (already cached) instead of one profile request per author.
+ */
 export function useFriendsActivityFeed(): UseFriendsActivityFeedResult {
-  // 1. Actividades paginadas con SWR Infinite
-  // Nota: el waterfall activities → profiles es inherente (necesitamos los profileIds
-  // de las actividades para poder pedir los perfiles). La solución real requiere que
-  // el backend embeba los perfiles en la respuesta. Mientras tanto:
-  // - keepPreviousData: muestra datos cacheados instantáneamente en navegación
-  // - revalidateOnFocus + refreshInterval: sensación near-realtime sin WebSockets
-  // - profiles cache (120s dedup): el segundo paso es casi instantáneo en visitas repetidas
+  const { user } = useGyCodingUser();
+  const { data: friends } = useFriends();
+
   const {
     data: pages,
     error,
     size,
     setSize,
     isValidating,
-  } = useSWRInfinite<PageResult>(
-    (index) => `/api/auth/books/activity?page=${index}&size=${PAGE_SIZE}`,
-    fetchPage,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      shouldRetryOnError: false,
-      dedupingInterval: 60000,
-      keepPreviousData: true,
-      revalidateFirstPage: false,
-    }
+  } = useSWRInfinite<Page<ApiActivity>>(
+    (pageIndex) => API_ROUTES.activityFeed(pageIndex, DEFAULT_FEED_PAGE_SIZE),
+    fetchJson,
+    FEED_SWR_OPTIONS
   );
 
-  // 2. Extraer profileIds únicos (usando profileId del modelo FeedActivity)
-  const allActivities = useMemo(
-    () => (pages ? pages.flatMap((p) => p.activities) : []),
-    [pages]
-  );
-
-  const uniqueProfileIds = useMemo(() => {
-    if (!allActivities || allActivities.length === 0) return [];
-    const ids = Array.from(
-      new Set(
-        allActivities
-          .map((activity) => activity.profileId)
-          .filter((id): id is string => Boolean(id))
-      )
+  const authors = useMemo(() => {
+    const byProfileId = new Map<string, Author>();
+    friends?.forEach(({ id, username, picture }) =>
+      byProfileId.set(id, { username, picture })
     );
-    return ids;
-  }, [allActivities]);
+    if (user) byProfileId.set(user.id, user);
+    return byProfileId;
+  }, [friends, user]);
 
-  // 3. Obtener perfiles con hook optimizado (con caché SWR)
-  const { profiles, isLoading: loadingProfiles } =
-    useUserProfiles(uniqueProfileIds);
+  const activities = useMemo(
+    () =>
+      (pages ?? [])
+        .flatMap((page) => page.items)
+        .map((activity) =>
+          toFriendActivity(activity, authors.get(activity.profileId))
+        )
+        .sort(sortActivitiesByDate),
+    [pages, authors]
+  );
 
-  // 4. Procesar actividades: agregar username y picture
-  const processedActivities: FriendActivity[] = useMemo(() => {
-    if (!allActivities || allActivities.length === 0) return [];
+  const bookIds = useMemo(
+    () =>
+      [...new Set(activities.map((a) => a.bookId).filter(Boolean))] as string[],
+    [activities]
+  );
 
-    const processed = allActivities
-      .map((activity) => {
-        // Obtener perfil usando profileId (puede estar cargando aún)
-        const userProfile = profiles[activity.profileId];
-
-        // Extraer datos del perfil o null para mostrar skeleton
-        const username = userProfile?.username || null;
-        const userPicture = userProfile?.picture || null;
-
-        // Procesar datos de la actividad
-        const bookId = extractBookId(activity.message);
-        const cleanedMessage = cleanActivityMessage(activity.message);
-        const formattedDate = formatRelativeDate(activity.date);
-
-        return {
-          activityId: activity.id,
-          profileId: activity.profileId,
-          userId: activity.userId,
-          username,
-          userPicture,
-          bookId: bookId || activity.bookId,
-          message: cleanedMessage,
-          date: new Date(activity.date),
-          formattedDate,
-          likes: activity.likes ?? [],
-        };
-      })
-      .sort(sortActivitiesByDate);
-
-    return processed;
-  }, [allActivities, profiles]);
-
-  // 5. Extraer bookIds únicos
-  const bookIds = useMemo(() => {
-    const ids = processedActivities
-      .map((activity) => activity.bookId)
-      .filter((id): id is string => Boolean(id));
-    return Array.from(new Set(ids));
-  }, [processedActivities]);
-
-  const hasNext = useMemo(() => {
-    if (!pages || pages.length === 0) return false;
-    return pages[pages.length - 1].hasNext;
-  }, [pages]);
-
+  const hasNext = pages?.at(-1)?.hasNext ?? false;
   const loadMore = useCallback(() => {
-    if (hasNext) setSize((s) => s + 1);
+    if (hasNext) setSize((current) => current + 1);
   }, [hasNext, setSize]);
 
-  const isLoading = !pages && !error;
-  const isLoadingMore = isValidating && size > 1;
-
   return {
-    activities: processedActivities,
+    activities,
     bookIds,
-    isLoading,
-    error: error || null,
+    isLoading: !pages && !error,
+    error: error ?? null,
     loadMore,
     hasNext,
-    isLoadingMore,
+    isLoadingMore: isValidating && size > 1,
   };
 }

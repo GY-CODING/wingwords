@@ -8,6 +8,11 @@ import { useUser } from '@/hooks/useUser';
 import store from '@/store';
 import { getTheme } from '@/styles/theme';
 import { ESeverity } from '@/utils/constants/ESeverity';
+import {
+  BIG_ZOOM,
+  HEADER_HEIGHT_VAR,
+  HEADER_HEIGHT_VARS,
+} from '@/utils/layout/bigScreen';
 import { ETheme } from '@/utils/constants/theme.enum';
 import { Auth0Provider } from '@auth0/nextjs-auth0';
 import {
@@ -59,8 +64,11 @@ const ClientLayoutContent = ({ children }: { children: React.ReactNode }) => {
           flexDirection: 'column',
           minHeight: '100vh',
           // height: ['100dvh', '100vh'],
-          overflow: ['hidden', 'auto'],
+          // clip, not hidden/auto: it cuts the same but is no scroll container,
+          // so sticky children (the profile side column) still stick.
+          overflow: 'clip',
           backgroundColor: '#0A0A0A',
+          ...HEADER_HEIGHT_VARS,
           // Aura morada fija de la app móvil, detrás de todas las páginas
           position: 'relative',
           isolation: 'isolate',
@@ -98,6 +106,8 @@ const ClientLayoutContent = ({ children }: { children: React.ReactNode }) => {
             justifyContent: 'space-between',
             px: { xs: 2, md: 3 },
             transition: 'all 0.3s ease',
+            // Big screens: the header grows with the content (see bigScreen.ts).
+            ...BIG_ZOOM,
           }}
         >
           {!isHydrated ? (
@@ -163,7 +173,7 @@ const ClientLayoutContent = ({ children }: { children: React.ReactNode }) => {
         <Box
           suppressHydrationWarning={true}
           sx={{
-            mt: { xs: '56px', md: '80px' },
+            mt: { xs: '56px', md: HEADER_HEIGHT_VAR },
             pb: {
               xs: isMobile && isHydrated ? `${BOTTOM_NAV_HEIGHT}px` : 0,
               md: 0,
@@ -172,7 +182,7 @@ const ClientLayoutContent = ({ children }: { children: React.ReactNode }) => {
             minHeight: 0,
             display: 'flex',
             flexDirection: 'column',
-            overflow: 'hidden',
+            overflow: 'clip',
           }}
         >
           {children}

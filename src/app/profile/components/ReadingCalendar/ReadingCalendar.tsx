@@ -3,17 +3,33 @@
 import type { UserProfileBook } from '@/domain/user.model';
 import { getBookDisplayData } from '@/hooks/useBookDisplay';
 import { useTranslation } from '@/hooks/useTranslation';
+import {
+  SummaryPills,
+  SUMMARY_COLORS,
+  type SummaryPill,
+} from '../SummaryPills/SummaryPills';
 import { lora } from '@/utils/fonts/fonts';
 import { EBookStatus } from '@gycoding/nebula';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { Box, IconButton, Paper, Tooltip, Typography } from '@mui/material';
-import { format, getDay, parse, startOfWeek } from 'date-fns';
+import { Box, IconButton, Paper, Typography } from '@mui/material';
+import {
+  differenceInCalendarWeeks,
+  endOfMonth,
+  endOfWeek,
+  format,
+  getDay,
+  max,
+  min,
+  parse,
+  startOfMonth,
+  startOfWeek,
+} from 'date-fns';
 import { enUS } from 'date-fns/locale';
 import { motion } from 'framer-motion';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import React, { useCallback, useMemo, useState } from 'react';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { Calendar, dateFnsLocalizer } = require('react-big-calendar');
@@ -62,8 +78,21 @@ interface BookEvent extends CalendarEvent {
 
 const MotionBox = motion(Box);
 
+const WEEK = { weekStartsOn: 1 } as const;
+
+/**
+ * The calendar cuts a book into one line per week; the title goes only on
+ * the middle line of the month shown, so it isn't repeated on every row.
+ */
+function isMiddleLine(event: BookEvent, rowStart: Date, month: Date): boolean {
+  const first = max([event.start, startOfWeek(startOfMonth(month), WEEK)]);
+  const last = min([event.end, endOfWeek(endOfMonth(month), WEEK)]);
+  const lines = differenceInCalendarWeeks(last, first, WEEK) + 1;
+  const line = differenceInCalendarWeeks(rowStart, first, WEEK);
+  return line === Math.floor((lines - 1) / 2);
+}
+
 export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
-  const router = useRouter();
   const { t } = useTranslation();
   const [view, setView] = useState<View>('month');
   const [date, setDate] = useState(new Date());
@@ -123,105 +152,51 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
 
   // Componente personalizado para el evento
   const EventComponent = useCallback(
-    ({ event }: { event: BookEvent }) => {
+    ({ event, slotStart }: { event: BookEvent; slotStart?: Date }) => {
       const { resource } = event;
+      const showTitle = !slotStart || isMiddleLine(event, slotStart, date);
       return (
-        <Tooltip
-          title={
-            <Box sx={{ display: 'flex', gap: 1.5, p: 1, minWidth: 250 }}>
-              {/* Portada del libro */}
-              <Box
-                sx={{
-                  width: 60,
-                  height: 90,
-                  borderRadius: '8px',
-                  overflow: 'hidden',
-                  flexShrink: 0,
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
-                }}
-              >
-                <Box
-                  component="img"
-                  src={resource.coverUrl}
-                  alt={event.title}
-                  sx={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
-                />
-              </Box>
-              {/* Info del libro */}
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography
-                  sx={{
-                    fontWeight: 'bold',
-                    mb: 0.5,
-                    fontSize: 13,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {event.title}
-                </Typography>
-                <Typography sx={{ fontSize: 11, mb: 0.5, opacity: 0.9 }}>
-                  by {resource.author}
-                </Typography>
-                <Typography sx={{ fontSize: 11, mb: 0.5, opacity: 0.8 }}>
-                  📖 {resource.pageCount} pages
-                </Typography>
-                <Typography sx={{ fontSize: 11, opacity: 0.8 }}>
-                  📅 {format(event.start, 'MMM d')} -{' '}
-                  {format(event.end, 'MMM d, yyyy')}
-                </Typography>
-              </Box>
-            </Box>
-          }
-          arrow
-          PopperProps={{
-            sx: {
-              '& .MuiTooltip-tooltip': {
-                backgroundColor: 'rgba(20, 20, 20, 0.98)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '12px',
-                padding: 0,
-                maxWidth: 'none',
-              },
-              '& .MuiTooltip-arrow': {
-                color: 'rgba(20, 20, 20, 0.98)',
-                '&::before': {
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                },
-              },
+        <Box
+          component={Link}
+          href={`/books/${event.id}`}
+          aria-label={event.title}
+          sx={{
+            textDecoration: 'none',
+            height: '100%',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            padding: '2px 4px',
+            cursor: 'pointer',
+            background: resource.isReading
+              ? 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)'
+              : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+            borderRadius: '4px',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '4px',
+            '&:hover': {
+              transform: 'scale(1.02)',
+              boxShadow: resource.isReading
+                ? '0 4px 12px rgba(59, 130, 246, 0.4)'
+                : '0 4px 12px rgba(16, 185, 129, 0.4)',
             },
+            transition: 'all 0.2s ease',
           }}
         >
+          {/* Hidden rather than removed, so every line keeps the same height. */}
           <Box
-            onClick={() => router.push(`/books/${event.id}`)}
+            component="span"
             sx={{
-              height: '100%',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              padding: '2px 4px',
-              cursor: 'pointer',
-              background: resource.isReading
-                ? 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)'
-                : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              borderRadius: '4px',
-              fontSize: '11px',
-              fontWeight: 600,
-              color: '#fff',
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              '&:hover': {
-                transform: 'scale(1.02)',
-                boxShadow: resource.isReading
-                  ? '0 4px 12px rgba(59, 130, 246, 0.4)'
-                  : '0 4px 12px rgba(16, 185, 129, 0.4)',
-              },
-              transition: 'all 0.2s ease',
+              minWidth: 0,
+              visibility: showTitle ? 'visible' : 'hidden',
             }}
           >
             {resource.isReading ? (
@@ -233,69 +208,113 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
               {event.title}
             </span>
           </Box>
-        </Tooltip>
+        </Box>
       );
     },
-    [router]
+    [date]
   );
 
-  // Toolbar personalizado
-  const CustomToolbar = useCallback((toolbar: ToolbarProps) => {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: { xs: 2, md: 3 },
-          px: { xs: 0, md: 1 },
-        }}
-      >
-        {/* Botón anterior */}
-        <IconButton
-          onClick={() => toolbar.onNavigate('PREV')}
+  const summaryPills = useMemo<SummaryPill[]>(
+    () =>
+      [
+        {
+          key: 'finished',
+          color: SUMMARY_COLORS.finished,
+          value: stats.completed,
+          label: t('profile.calendar.stats.finished'),
+        },
+        {
+          key: 'reading',
+          color: SUMMARY_COLORS.reading,
+          value: stats.reading,
+          label: t('profile.calendar.stats.reading'),
+        },
+        {
+          key: 'pages',
+          color: SUMMARY_COLORS.pages,
+          value: stats.totalPages.toLocaleString(),
+          label: t('profile.calendar.stats.pages'),
+        },
+      ].filter((p) => p.key !== 'reading' || stats.reading > 0),
+    [stats, t]
+  );
+
+  // Toolbar personalizado. En pantallas anchas lleva el resumen a la derecha
+  // (en vez de encima) para que el mes entero quepa en un portátil.
+  const CustomToolbar = useCallback(
+    (toolbar: ToolbarProps) => {
+      return (
+        <Box
           sx={{
-            color: 'rgba(255, 255, 255, 0.7)',
-            '&:hover': {
-              color: '#a855f7',
-              background: 'rgba(147, 51, 234, 0.1)',
-            },
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+            mb: { xs: 2, md: 2 },
+            px: { xs: 0, md: 1 },
           }}
         >
-          <ChevronLeftIcon />
-        </IconButton>
-
-        {/* Mes y año actual - más minimalista */}
-        <Box sx={{ textAlign: 'center' }}>
-          <Typography
+          <Box
             sx={{
-              color: '#fff',
-              fontFamily: lora.style.fontFamily,
-              fontSize: { xs: 18, md: 20 },
-              fontWeight: 600,
-              textTransform: 'capitalize',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: { xs: 'space-between', md: 'flex-start' },
+              gap: { md: 1 },
+              flex: { xs: 1, md: 'none' },
             }}
           >
-            {toolbar.label}
-          </Typography>
-        </Box>
+            {/* Botón anterior */}
+            <IconButton
+              onClick={() => toolbar.onNavigate('PREV')}
+              sx={{
+                color: 'rgba(255, 255, 255, 0.7)',
+                '&:hover': {
+                  color: '#a855f7',
+                  background: 'rgba(147, 51, 234, 0.1)',
+                },
+              }}
+            >
+              <ChevronLeftIcon />
+            </IconButton>
 
-        {/* Botón siguiente */}
-        <IconButton
-          onClick={() => toolbar.onNavigate('NEXT')}
-          sx={{
-            color: 'rgba(255, 255, 255, 0.7)',
-            '&:hover': {
-              color: '#a855f7',
-              background: 'rgba(147, 51, 234, 0.1)',
-            },
-          }}
-        >
-          <ChevronRightIcon />
-        </IconButton>
-      </Box>
-    );
-  }, []);
+            {/* Mes y año actual - más minimalista */}
+            <Box sx={{ textAlign: 'center' }}>
+              <Typography
+                sx={{
+                  color: '#fff',
+                  fontFamily: lora.style.fontFamily,
+                  fontSize: { xs: 18, md: 20 },
+                  fontWeight: 600,
+                  textTransform: 'capitalize',
+                }}
+              >
+                {toolbar.label}
+              </Typography>
+            </Box>
+
+            {/* Botón siguiente */}
+            <IconButton
+              onClick={() => toolbar.onNavigate('NEXT')}
+              sx={{
+                color: 'rgba(255, 255, 255, 0.7)',
+                '&:hover': {
+                  color: '#a855f7',
+                  background: 'rgba(147, 51, 234, 0.1)',
+                },
+              }}
+            >
+              <ChevronRightIcon />
+            </IconButton>
+          </Box>
+
+          <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+            <SummaryPills pills={summaryPills} justify="flex-end" />
+          </Box>
+        </Box>
+      );
+    },
+    [summaryPills]
+  );
 
   if (events.length === 0) {
     return (
@@ -357,7 +376,7 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
       sx={{
         width: '100%',
         position: 'relative',
-        py: 4,
+        py: { xs: 4, md: 2 },
         px: 2,
       }}
     >
@@ -367,81 +386,13 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         sx={{
-          mb: { xs: 2, md: 3 },
+          mb: 2,
           textAlign: 'center',
+          display: { xs: 'block', md: 'none' },
         }}
       >
-        {/* Resumen en píldoras, como en la app: "● 29 Terminados" */}
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 1,
-            justifyContent: 'flex-start',
-            flexWrap: 'wrap',
-            mb: 2,
-          }}
-        >
-          {[
-            {
-              key: 'finished',
-              color: '#5ee6a8',
-              value: stats.completed,
-              label: t('profile.calendar.stats.finished'),
-            },
-            {
-              key: 'reading',
-              color: '#818cf8',
-              value: stats.reading,
-              label: t('profile.calendar.stats.reading'),
-            },
-            {
-              key: 'pages',
-              color: '#fbbf24',
-              value: stats.totalPages.toLocaleString(),
-              label: t('profile.calendar.stats.pages'),
-            },
-          ]
-            .filter((p) => p.key !== 'reading' || stats.reading > 0)
-            .map((p) => (
-              <Box
-                key={p.key}
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 0.9,
-                  height: 34,
-                  px: 1.5,
-                  borderRadius: 999,
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  fontFamily: lora.style.fontFamily,
-                  fontSize: 13.5,
-                  color: 'rgba(255, 255, 255, 0.6)',
-                }}
-              >
-                <Box
-                  component="span"
-                  sx={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: '50%',
-                    background: p.color,
-                  }}
-                />
-                <Box
-                  component="span"
-                  sx={{
-                    color: '#fff',
-                    fontWeight: 700,
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
-                >
-                  {p.value}
-                </Box>
-                {p.label}
-              </Box>
-            ))}
-        </Box>
+        {/* Resumen en píldoras, como en la app: "● 29 Terminados". En md+ va en la barra del mes. */}
+        <SummaryPills pills={summaryPills} justify="center" />
       </MotionBox>
 
       {/* Calendario */}
@@ -455,7 +406,7 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
           backdropFilter: { xs: 'none', md: 'blur(16px)' },
           border: { xs: 'none', md: '1px solid rgba(255, 255, 255, 0.06)' },
           borderRadius: { xs: '12px', md: '20px' },
-          minHeight: { xs: 'auto', md: 600 },
+          minHeight: 'auto',
           '& .rbc-calendar': {
             fontFamily: lora.style.fontFamily,
           },

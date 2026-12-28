@@ -1,6 +1,7 @@
 'use server';
 
 import HardcoverAuthor from '@/domain/HardcoverAuthor';
+import { logger } from '@/utils/logger';
 
 export default async function fetchAuthorById(
   id: number
@@ -14,7 +15,9 @@ export default async function fetchAuthorById(
   if (response.status === 404) return null;
 
   if (!response.ok) {
-    console.error('fetchAuthorById error:', await response.text());
+    logger.error('Hardcover author could not be retrieved', {
+      additionalData: { status: response.status, body: await response.text() },
+    });
     return null;
   }
 

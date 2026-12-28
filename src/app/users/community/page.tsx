@@ -12,6 +12,7 @@ import { useUserSearch } from './hooks/useUserSearch';
 import { TabNavigation } from './components/TabNavigation/TabNavigation';
 import { FriendsTab } from './components/FriendsTab/FriendsTab';
 import { DiscoverTab } from './components/DiscoverTab/DiscoverTab';
+import { BIG_ZOOM, bigPage } from '@/utils/layout/bigScreen';
 
 const MotionBox = motion(Box);
 
@@ -41,6 +42,7 @@ function CommunityHero({ tab, friendsCount, onTabChange }: CommunityHeroProps) {
         pt: { xs: 6, sm: 8, md: 10 },
         pb: { xs: 3, sm: 4 },
         gap: { xs: 2, sm: 3 },
+        ...BIG_ZOOM,
       }}
     >
       <MotionBox
@@ -191,6 +193,7 @@ function FriendsPageContent() {
           width: '100%',
           maxWidth: { xs: '100%', xl: '1400px' },
           px: { xs: 2, sm: 4, md: 6, lg: 8 },
+          ...bigPage(),
         }}
       >
         {tab === 0 && (

@@ -9,6 +9,8 @@ export interface Series {
 
 export interface Cover {
   url?: string;
+  /** Dominant color of the cover, as hex. */
+  color?: string;
 }
 
 export interface AuthorImage {

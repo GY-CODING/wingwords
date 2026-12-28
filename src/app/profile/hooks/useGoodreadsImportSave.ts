@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import rateBook from '@/app/actions/book/rateBook';
-import { buildRateBookFormData } from '@/mapper/goodreadsImport.mapper';
+import { rateBook } from '@/app/actions/gy-books/books';
+import { useCacheSync } from '@/hooks/cache/useCacheSync';
+import { buildRateBookInput } from '@/mapper/goodreadsImport.mapper';
 import type { ImportBookResult } from './useGoodreadsImport';
 
 export type SaveStatus = 'idle' | 'saving' | 'done' | 'error';
@@ -39,6 +40,7 @@ export function useGoodreadsImportSave(): UseGoodreadsImportSaveReturn {
     failedTitles: [],
   });
   const [saveError, setSaveError] = useState<string | null>(null);
+  const cacheSync = useCacheSync();
 
   const resetSave = useCallback(() => {
     setSaveStatus('idle');
@@ -80,13 +82,13 @@ export function useGoodreadsImportSave(): UseGoodreadsImportSaveReturn {
         await Promise.allSettled(
           batch.map(async (result) => {
             const hardcoverBookId = result.selectedCandidate!.id;
-            const formData = buildRateBookFormData(
+            const input = buildRateBookInput(
               hardcoverBookId,
               result.source,
               result.preferredEditionId
             );
             try {
-              await rateBook(formData, username);
+              await rateBook(input, { username });
               successCount++;
             } catch {
               errorCount++;
@@ -104,6 +106,8 @@ export function useGoodreadsImportSave(): UseGoodreadsImportSaveReturn {
         });
       }
 
+      if (successCount > 0) await cacheSync.libraryReplaced();
+
       if (errorCount > 0 && successCount === 0) {
         setSaveError('All imports failed. Please try again.');
         setSaveStatus('error');
@@ -111,7 +115,7 @@ export function useGoodreadsImportSave(): UseGoodreadsImportSaveReturn {
         setSaveStatus('done');
       }
     },
-    []
+    [cacheSync]
   );
 
   return { saveStatus, saveProgress, saveError, importBooks, resetSave };

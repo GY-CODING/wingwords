@@ -2,7 +2,7 @@ import FriendRequest from '@/app/components/atoms/FriendRequest/FriendRequest';
 import { FriendRequestWithUser } from '@/domain/friend.model';
 import { useTranslation } from '@/hooks/useTranslation';
 import { lora } from '@/utils/fonts/fonts';
-import { ECommands } from '@/utils/constants/ECommands';
+import { EFriendRequestCommand } from '@gycoding/nebula';
 import CloseIcon from '@mui/icons-material/Close';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { Box, CircularProgress, IconButton, Typography } from '@mui/material';
@@ -18,7 +18,10 @@ interface FriendRequestsPanelProps {
   isLoadingManageRequest: (requestId: string) => boolean;
   friendRequestsWithUsers: FriendRequestWithUser[];
   onClose: () => void;
-  onManageRequest: (requestId: string, command: ECommands) => Promise<void>;
+  onManageRequest: (
+    requestId: string,
+    command: EFriendRequestCommand
+  ) => Promise<void>;
 }
 
 /**
