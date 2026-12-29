@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { BOTTOM_NAV_HEIGHT } from '@/app/ClientLayout/components/MobileBottomNav/MobileBottomNav.constants';
 import { LANDING_BOOK_IDS, LANDING_BOOKS } from '../landingBooks';
+import { WW } from '@/app/components/ww/tokens';
 import { LandingShelf } from './LandingShelf';
 import { HEADER_HEIGHT_VAR } from '@/utils/layout/bigScreen';
 import { LandingSignIn } from './LandingSignIn';
@@ -115,26 +116,7 @@ export const LandingHero = () => {
                 px: { xs: 0, md: 5 },
                 py: { xs: 0, md: 6 },
                 borderRadius: { md: '28px' },
-                // The iPad card: faint white fill, an edge that catches the light on top
-                // and a purple glow underneath. Static, no shine.
-                background: {
-                  md: 'linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02) 50%, rgba(147,51,234,0.07)) padding-box, linear-gradient(#0A0A0A, #0A0A0A) padding-box, linear-gradient(135deg, rgba(255,255,255,0.32), rgba(192,132,252,0.22) 35%, rgba(255,255,255,0.04) 65%, rgba(147,51,234,0.3)) border-box',
-                },
-                border: { md: '1px solid transparent' },
-                boxShadow: {
-                  md: '0 18px 80px -10px rgba(147,51,234,0.35), 0 10px 40px rgba(0,0,0,0.5)',
-                },
-                '&::before': {
-                  content: '""',
-                  display: { xs: 'none', md: 'block' },
-                  position: 'absolute',
-                  top: -1,
-                  left: 40,
-                  right: 40,
-                  height: '1px',
-                  background:
-                    'linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent)',
-                },
+                background: { md: WW.surface },
               }}
             >
               <LandingSignIn size="lg" />

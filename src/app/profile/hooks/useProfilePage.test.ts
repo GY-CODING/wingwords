@@ -47,7 +47,8 @@ describe('useProfilePage', () => {
 
     act(() => result.current.onViewChange('calendar'));
     act(() => result.current.onTabChange(3));
-    expect(result.current).toMatchObject({ view: 'calendar', tab: 3 });
+    expect(result.current.view).toBe('calendar');
+    expect(window.location.search).toBe('?tab=3');
   });
 
   it('ignores an unknown view and waits for the library', () => {

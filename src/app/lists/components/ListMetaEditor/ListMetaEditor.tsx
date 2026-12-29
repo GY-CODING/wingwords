@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, IconButton, TextField } from '@mui/material';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
+import { Box, TextField } from '@mui/material';
+import { WwButton } from '@/app/components/ww/WwButton';
+import { WW } from '@/app/components/ww/tokens';
 import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/hooks/useTranslation';
 import { UpdateBookListMetaPayload } from '@/domain/list.model';
@@ -45,7 +45,7 @@ export function ListMetaEditor({
         display: 'flex',
         flexDirection: 'column',
         gap: 1.5,
-        maxWidth: 520,
+        maxWidth: 720,
       }}
     >
       <TextField
@@ -57,11 +57,11 @@ export function ListMetaEditor({
         sx={{
           '& .MuiOutlinedInput-root': {
             fontFamily: lora.style.fontFamily,
-            fontSize: 22,
+            fontSize: { xs: 24, md: 32 },
             fontWeight: 700,
             color: '#fff',
-            background: 'rgba(255,255,255,0.04)',
-            borderRadius: '10px',
+            background: WW.field,
+            borderRadius: '14px',
             '& fieldset': { borderColor: 'rgba(255,255,255,0.12)' },
             '&.Mui-focused fieldset': {
               borderColor: 'rgba(168,85,247,0.6)',
@@ -80,10 +80,10 @@ export function ListMetaEditor({
         sx={{
           '& .MuiOutlinedInput-root': {
             fontFamily: lora.style.fontFamily,
-            fontSize: 13,
-            color: 'rgba(255,255,255,0.6)',
-            background: 'rgba(255,255,255,0.03)',
-            borderRadius: '10px',
+            fontSize: 17,
+            color: WW.ink,
+            background: WW.field,
+            borderRadius: '14px',
             '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
             '&.Mui-focused fieldset': {
               borderColor: 'rgba(168,85,247,0.5)',
@@ -92,38 +92,16 @@ export function ListMetaEditor({
         }}
       />
       <Box sx={{ display: 'flex', gap: 1 }}>
-        <IconButton
-          aria-label={t('lists.detail.save')}
+        <WwButton
+          size="sm"
           onClick={handleSave}
           disabled={isSaving || !name.trim()}
-          size="small"
-          sx={{
-            background: 'rgba(168,85,247,0.15)',
-            border: '1px solid rgba(168,85,247,0.4)',
-            color: '#c084fc',
-            '&:hover': { background: 'rgba(168,85,247,0.3)' },
-            '&.Mui-disabled': { opacity: 0.4 },
-          }}
         >
-          <CheckIcon fontSize="small" />
-        </IconButton>
-
-        <IconButton
-          aria-label={t('lists.detail.cancel')}
-          onClick={onCancel}
-          size="small"
-          sx={{
-            background: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            color: 'rgba(255,255,255,0.4)',
-            '&:hover': {
-              background: 'rgba(255,255,255,0.08)',
-              color: '#fff',
-            },
-          }}
-        >
-          <CloseIcon fontSize="small" />
-        </IconButton>
+          {t('lists.detail.save')}
+        </WwButton>
+        <WwButton variant="ghost" size="sm" onClick={onCancel}>
+          {t('lists.detail.cancel')}
+        </WwButton>
       </Box>
     </Box>
   );

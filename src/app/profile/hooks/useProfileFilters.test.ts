@@ -100,4 +100,17 @@ describe('useProfileFilters', () => {
     rerender();
     expect(result.current.status).toBeNull();
   });
+
+  it('clears every filter at once', () => {
+    const { result } = renderHook(() => useProfileFilters());
+    act(() => result.current.handleSearchChange('dune'));
+    mockRouter.replace.mockClear();
+
+    act(() => result.current.handleClearFilters());
+
+    expect(result.current.search).toBe('');
+    expect(result.current.status).toBeNull();
+    expect(result.current.rating).toBe(0);
+    expect(mockRouter.replace).toHaveBeenCalledTimes(1);
+  });
 });

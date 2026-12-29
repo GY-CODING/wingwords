@@ -31,9 +31,9 @@ interface SortableListsGridProps {
 
 /** One card per row on phones, two from md, three on big and ultrawide screens. */
 export const LIST_CARD_SX = {
-  width: { xs: '100%', md: 'calc(50% - 8px)' },
+  width: { xs: '100%', md: 'calc(50% - 12px)' },
   '@media (orientation: landscape) and (min-width: 2200px)': {
-    width: 'calc((100% - 32px) / 3)',
+    width: 'calc((100% - 48px) / 3)',
   },
 } as const;
 
@@ -77,7 +77,7 @@ export function SortableListsGrid({
       }}
     >
       <SortableContext items={ids} strategy={rectSortingStrategy}>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
           {lists.map((list) => (
             <SortableListCard
               key={list.id}
@@ -121,7 +121,9 @@ function SortableListCard({
       {...attributes}
       {...listeners}
       onClickCapture={(event) => {
-        if (isDraggingRef.current) event.stopPropagation();
+        if (!isDraggingRef.current) return;
+        event.preventDefault();
+        event.stopPropagation();
       }}
       style={{
         transform: [
@@ -149,9 +151,9 @@ function SortableListCard({
         '& img': { WebkitUserDrag: 'none', pointerEvents: 'none' },
         // The lifted card shows the drag has started.
         boxShadow: isDragging ? '0 12px 32px rgba(0,0,0,0.5)' : 'none',
-        borderRadius: '18px',
+        borderRadius: '24px',
         outline: 'none',
-        '&:focus-visible': { boxShadow: '0 0 0 2px rgba(168,85,247,0.7)' },
+        '&:focus-visible': { boxShadow: '0 0 0 2px #C084FC' },
       }}
     >
       <ListCard

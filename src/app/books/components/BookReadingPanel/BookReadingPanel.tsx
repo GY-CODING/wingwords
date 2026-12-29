@@ -85,8 +85,9 @@ export function BookReadingPanel({
     return (
       <Typography
         sx={{
-          color: 'rgba(255,255,255,0.6)',
-          fontSize: 14,
+          fontFamily: lora.style.fontFamily,
+          color: '#C9C2D3',
+          fontSize: 17,
           textAlign: 'center',
         }}
       >
@@ -106,11 +107,11 @@ export function BookReadingPanel({
         component="h2"
         sx={{
           fontFamily: lora.style.fontFamily,
-          fontSize: 12,
-          fontWeight: 700,
-          letterSpacing: '.14em',
-          textTransform: 'uppercase',
-          color: '#c4b5fd',
+          fontSize: 28,
+          fontWeight: 600,
+          letterSpacing: '-.01em',
+          color: '#F4F1F8',
+          mb: 0.5,
         }}
       >
         {t('book.reading.title')}

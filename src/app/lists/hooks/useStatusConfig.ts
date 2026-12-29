@@ -27,5 +27,10 @@ export function useStatusConfig(): Record<
       color: '#6ee7b7',
       bg: 'rgba(110,231,183,0.75)',
     },
+    NOT_FINISHED: {
+      label: t('book.rating.status.notFinished'),
+      color: '#f87171',
+      bg: 'rgba(248,113,113,0.75)',
+    },
   };
 }

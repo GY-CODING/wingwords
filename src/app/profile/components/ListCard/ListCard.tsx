@@ -1,23 +1,20 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Box, Typography, Chip } from '@mui/material';
-import { motion } from 'framer-motion';
-import { useRouter } from 'next/navigation';
-import { lora } from '@/utils/fonts/fonts';
+import { Box } from '@mui/material';
+import Link from 'next/link';
+import { WW } from '@/app/components/ww/tokens';
+import { luminance, parseHex, shade } from '@/utils/three/color';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
 import { BookList, EListVisibility } from '@/domain/list.model';
 import { sortBooksByOrder } from '@/mapper/list.mapper';
 import { ListVisibilityBadge } from '@/app/components/atoms/ListVisibilityBadge';
-import { DonutChart } from '@/app/components/atoms/DonutChart';
 import { useHardcoverBatch } from '@/hooks/books/useHardcoverBatch';
 import { useAppSelector } from '@/store/hooks';
 import HardcoverBook, { BookHelpers } from '@/domain/HardcoverBook';
 import { useTranslation } from '@/hooks/useTranslation';
 import { ListCoverFan } from './ListCoverFan';
 import { listReadStats } from '@/utils/lists/listReadStats';
-
-const MotionBox = motion(Box);
 
 interface ListCardProps {
   list: BookList;
@@ -26,17 +23,13 @@ interface ListCardProps {
   onVisibilityChange?: (list: BookList, visibility: EListVisibility) => void;
 }
 
-const MAX_COVERS = 3;
-const CARD_MIN_HEIGHT = 200;
-
-// ─── ListCard ─────────────────────────────────────────────────────────────────
+const MAX_COVERS = 5;
 
 export const ListCard: React.FC<ListCardProps> = ({
   list,
   href,
   onVisibilityChange,
 }) => {
-  const router = useRouter();
   const { t } = useTranslation();
 
   // Covers for the fan
@@ -90,259 +83,138 @@ export const ListCard: React.FC<ListCardProps> = ({
     [userMergedBooks, list.books]
   );
 
-  const visibilityBadge = onVisibilityChange && (
-    <ListVisibilityBadge
-      visibility={list.visibility}
-      onToggle={(next) => onVisibilityChange(list, next)}
-    />
-  );
-
-  const sharedCardSx = {
-    cursor: 'pointer',
-    width: '100%',
-    borderRadius: '18px',
-    border: '1px solid rgba(255,255,255,0.07)',
-    background: 'rgba(255,255,255,0.03)',
-    backdropFilter: 'blur(8px)',
-    overflow: 'hidden',
-    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-    '&:hover': {
-      borderColor: 'rgba(168,85,247,0.4)',
-      boxShadow: '0 8px 32px rgba(0,0,0,0.35)',
-    },
-  } as const;
-
-  const chipSx = {
-    alignSelf: 'flex-start',
-    fontFamily: lora.style.fontFamily,
-    fontSize: 11,
-    height: 22,
-    background: 'rgba(168,85,247,0.1)',
-    color: '#c084fc',
-    border: '1px solid rgba(168,85,247,0.25)',
-  } as const;
+  const tint = coverUrls.length
+    ? shade(
+        parseHex(
+          (hardcoverBooks ?? []).find(
+            (b: HardcoverBook) => String(b.id) === previewIds[0]
+          )?.cover?.color,
+          WW.raised
+        ),
+        -0.62
+      )
+    : WW.surface;
+  // A black cover would leave the card without an edge.
+  const color = luminance(tint) < 0.012 ? WW.raised : tint;
 
   return (
-    <>
-      {/* ══ MOBILE layout (xs only) — list item style ═══════════════════════ */}
-      <MotionBox
-        whileHover={{ y: -1 }}
-        whileTap={{ scale: 0.99 }}
-        transition={{ duration: 0.18 }}
-        onClick={() => router.push(href)}
+    <Box
+      className="list-card"
+      sx={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        minHeight: { xs: 190, sm: 250 },
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.05fr)',
+        borderRadius: '24px',
+        overflow: 'hidden',
+        background: color,
+        fontFamily: WW.serif,
+        color: WW.soft,
+      }}
+    >
+      <Box
         sx={{
-          ...sharedCardSx,
-          display: { xs: 'flex', sm: 'none' },
-          flexDirection: 'row',
-          alignItems: 'center',
-          p: '14px 16px',
-          gap: 1.5,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          minWidth: 0,
+          p: { xs: 2, sm: 3.5 },
+          pr: { xs: 0, sm: 0 },
         }}
       >
-        {/* Left: name + description */}
         <Box
+          component={Link}
+          href={href}
+          draggable={false}
           sx={{
-            flex: 1,
-            minWidth: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 0.5,
+            color: WW.ink,
+            fontSize: { xs: 20, sm: 28 },
+            fontWeight: 600,
+            lineHeight: 1.15,
+            letterSpacing: '-.01em',
+            textDecoration: 'none',
+            overflowWrap: 'anywhere',
+            display: '-webkit-box',
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            '&:focus-visible': { outline: 'none' },
+            // The whole card opens the list; the visibility stays above it.
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              inset: 0,
+              zIndex: 10,
+              borderRadius: '24px',
+            },
+            '&:focus-visible::after': {
+              outline: `2px solid ${WW.lilac}`,
+              outlineOffset: '-2px',
+            },
           }}
         >
-          <Typography
-            sx={{
-              fontFamily: lora.style.fontFamily,
-              fontWeight: 700,
-              fontSize: 14,
-              color: '#fff',
-              lineHeight: 1.3,
-              overflow: 'hidden',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-            }}
-          >
-            {list.name}
-          </Typography>
-          {list.description && (
-            <Typography
-              sx={{
-                fontFamily: lora.style.fontFamily,
-                fontSize: 11,
-                color: 'rgba(255,255,255,0.4)',
-                overflow: 'hidden',
-                display: '-webkit-box',
-                WebkitLineClamp: 1,
-                WebkitBoxOrient: 'vertical',
-                lineHeight: 1.4,
-              }}
-            >
-              {list.description}
-            </Typography>
-          )}
-          {visibilityBadge && <Box sx={{ mt: 0.5 }}>{visibilityBadge}</Box>}
+          {list.name}
         </Box>
-
-        <ListCoverFan coverUrls={coverUrls} coverWidth={40} />
-
-        {/* Right: chip + donut */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 0.75,
-            flexShrink: 0,
-          }}
-        >
-          <Chip
-            label={`${list.books.length}`}
-            size="small"
-            sx={{ ...chipSx, fontSize: 10, height: 18, px: 0.5 }}
-          />
-          <DonutChart percent={readPercent} size={32} strokeWidth={5} />
-          <Typography
-            sx={{
-              fontFamily: lora.style.fontFamily,
-              fontSize: 9,
-              color: 'rgba(255,255,255,0.35)',
-              lineHeight: 1,
-            }}
-          >
-            {readPercent}%
-          </Typography>
-        </Box>
-      </MotionBox>
-
-      {/* ══ DESKTOP layout (sm+) ════════════════════════════════════════════ */}
-      <MotionBox
-        whileHover={{ y: -2 }}
-        whileTap={{ scale: 0.99 }}
-        transition={{ duration: 0.18 }}
-        onClick={() => router.push(href)}
-        sx={{
-          ...sharedCardSx,
-          display: { xs: 'none', sm: 'flex' },
-          flexDirection: 'row',
-          // Grows with long names instead of clipping them; cards in a row share height.
-          height: '100%',
-          minHeight: CARD_MIN_HEIGHT,
-        }}
-      >
-        {/* Left: info */}
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            gap: 1.25,
-            p: '20px 24px',
-            flexShrink: 0,
-            width: '42%',
-            minWidth: 0,
-            '& > *': { flexShrink: 0 },
-          }}
-        >
-          <Typography
-            sx={{
-              fontFamily: lora.style.fontFamily,
-              fontWeight: 800,
-              fontSize: 18,
-              color: '#fff',
-              lineHeight: 1.25,
-              overflow: 'hidden',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-            }}
-          >
-            {list.name}
-          </Typography>
-
-          {list.description && (
-            <Typography
-              sx={{
-                fontFamily: lora.style.fontFamily,
-                fontSize: 12,
-                color: 'rgba(255,255,255,0.4)',
-                overflow: 'hidden',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                lineHeight: 1.5,
-              }}
-            >
-              {list.description}
-            </Typography>
-          )}
-
+        {list.description && (
           <Box
+            component="p"
             sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.75,
-              flexWrap: 'wrap',
+              m: '8px 0 0',
+              fontSize: 16,
+              lineHeight: 1.4,
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
             }}
           >
-            <Chip
-              label={
-                list.books.length === 1
-                  ? t('lists.card.books', { count: list.books.length })
-                  : t('lists.card.books.plural', { count: list.books.length })
-              }
-              size="small"
-              sx={chipSx}
-            />
-            {visibilityBadge}
+            {list.description}
           </Box>
-
-          <Box
-            sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mt: 0.5 }}
-          >
-            <DonutChart percent={readPercent} size={44} strokeWidth={5} />
-            <Box>
-              <Typography
-                sx={{
-                  fontFamily: lora.style.fontFamily,
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color: '#a855f7',
-                  lineHeight: 1.2,
-                }}
-              >
-                {readPercent}%
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: lora.style.fontFamily,
-                  fontSize: 10,
-                  color: 'rgba(255,255,255,0.35)',
-                  lineHeight: 1.3,
-                }}
-              >
-                {t('lists.card.read', {
+        )}
+        {onVisibilityChange && (
+          <Box sx={{ position: 'relative', zIndex: 11, mt: 1.5 }}>
+            <ListVisibilityBadge
+              visibility={list.visibility}
+              onToggle={(next) => onVisibilityChange(list, next)}
+            />
+          </Box>
+        )}
+        <Box sx={{ mt: 'auto', pt: 2, width: '100%' }}>
+          <Box sx={{ fontSize: 16, color: WW.ink, mb: 1 }}>
+            {list.books.length === 0
+              ? t('lists.card.books.plural', { count: 0 })
+              : t('lists.card.read', {
                   done: readCount,
                   total: list.books.length,
                 })}
-              </Typography>
-            </Box>
+          </Box>
+          <Box
+            role="progressbar"
+            aria-label={list.name}
+            aria-valuenow={readPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            sx={{
+              height: 8,
+              borderRadius: '4px',
+              background: 'rgba(255,255,255,.14)',
+              overflow: 'hidden',
+            }}
+          >
+            <Box
+              sx={{
+                width: `${readPercent}%`,
+                height: '100%',
+                borderRadius: '4px',
+                background: WW.lilac,
+              }}
+            />
           </Box>
         </Box>
-
-        {/* Right: fanned covers */}
-        <Box
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            p: 2,
-          }}
-        >
-          <ListCoverFan coverUrls={coverUrls} coverWidth={96} />
-        </Box>
-      </MotionBox>
-    </>
+      </Box>
+      <ListCoverFan coverUrls={coverUrls} />
+    </Box>
   );
 };

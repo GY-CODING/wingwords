@@ -28,8 +28,7 @@ const ActiveIndicator: React.FC = () => (
       width: 24,
       height: 3,
       borderRadius: 2,
-      background: 'linear-gradient(90deg, #9333ea, #c084fc)',
-      boxShadow: '0 0 6px rgba(147, 51, 234, 0.3)',
+      background: '#C084FC',
     }}
   />
 );
@@ -128,7 +127,6 @@ interface MobileBottomNavProps {
 
 /**
  * Bottom navigation bar para mobile.
- * Estilo glassmorphism con indicador animado tipo iOS.
  * Se adapta al safe area de dispositivos con home indicator.
  * Muestra items diferentes según si el usuario está logueado.
  */
@@ -166,11 +164,9 @@ export const MobileBottomNav = React.memo<MobileBottomNavProps>(
           left: 0,
           right: 0,
           zIndex: 1100,
-          // Glassmorphism
-          background: 'rgba(10, 10, 10, 0.85)',
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+          // Solid: the 3D scenes animate underneath, and blur would redraw every frame.
+          background: '#0A0A0A',
+          boxShadow: '0 -1px 0 #1A1720',
           // Safe area
           paddingBottom: BOTTOM_NAV_SAFE_AREA_PADDING,
         }}

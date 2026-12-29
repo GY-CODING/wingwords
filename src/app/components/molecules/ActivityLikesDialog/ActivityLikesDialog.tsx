@@ -10,6 +10,7 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
+import { WW } from '@/app/components/ww/tokens';
 import { useTranslation } from '@/hooks/useTranslation';
 import { lora } from '@/utils/fonts/fonts';
 import { LikersList } from './components/LikersList';
@@ -23,10 +24,9 @@ interface ActivityLikesDialogProps {
 
 const TITLE_ID = 'activity-likes-title';
 const SURFACE = {
-  background: '#140c23',
+  background: WW.raised,
   backgroundImage: 'none',
-  border: '1px solid rgba(255, 255, 255, 0.08)',
-  color: '#fff',
+  color: WW.ink,
 };
 
 /** Who liked an activity: a window on desktop, a swipeable sheet on mobile. */
@@ -58,22 +58,19 @@ export function ActivityLikesDialog({
           component="h2"
           sx={{
             fontFamily: lora.style.fontFamily,
-            fontSize: 18,
-            fontWeight: 700,
+            fontSize: 22,
+            fontWeight: 600,
           }}
         >
           {t('activity.likes.title')}
-          <Box
-            component="span"
-            sx={{ ml: 1, color: 'rgba(255, 255, 255, 0.5)', fontWeight: 500 }}
-          >
+          <Box component="span" sx={{ ml: 1, color: WW.mute, fontWeight: 500 }}>
             {likes.length}
           </Box>
         </Typography>
         <IconButton
           onClick={onClose}
           aria-label={t('activity.likes.close')}
-          sx={{ color: 'rgba(255, 255, 255, 0.6)' }}
+          sx={{ color: WW.soft }}
         >
           <CloseIcon sx={{ fontSize: 20 }} />
         </IconButton>

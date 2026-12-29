@@ -6,7 +6,6 @@ import { useFriendsActivityFeed } from '@/hooks/activities/useFriendsActivityFee
 import useLibrary from '@/hooks/books/useLibrary';
 import { useBookCovers } from '@/hooks/books/useBookCovers';
 import { getBookDisplayData } from '@/hooks/useBookDisplay';
-import { useUserQuote } from '@/hooks/useUserQuote';
 import { EBookStatus } from '@gycoding/nebula';
 import { useRouter } from 'next/navigation';
 import React, { useMemo } from 'react';
@@ -39,9 +38,6 @@ export default function DashboardPage() {
   } = useFriendsActivityFeed();
   const activityCovers = useBookCovers(activityBookIds);
 
-  // 🚀 PETICIÓN 3: Solo la quote (sin cargar datos de HardcoverBatch)
-  const { quote } = useUserQuote(user?.id || '');
-
   // 📊 Calcular libros actualmente en lectura
   const currentlyReadingBooks = useMemo<HardcoverBook[]>(() => {
     if (!books || books.length === 0) return [];
@@ -50,54 +46,6 @@ export default function DashboardPage() {
       const displayData = getBookDisplayData(book);
       return displayData?.status === EBookStatus.READING;
     });
-  }, [books]);
-
-  // 📊 Calcular stats en memoria (evita peticiones adicionales)
-  const stats = useMemo(() => {
-    const totalBooks = books.length;
-
-    const booksRead = books.filter((book) => {
-      const displayData = getBookDisplayData(book);
-      return displayData?.status === EBookStatus.READ;
-    }).length;
-
-    const currentYear = new Date().getFullYear();
-    const lastYear = currentYear - 1;
-
-    // Calcular libros leídos este año
-    const booksReadThisYear = books.filter((book) => {
-      const displayData = getBookDisplayData(book);
-      if (displayData?.status !== EBookStatus.READ) return false;
-
-      const finishedAt = book.userData?.endDate;
-      if (!finishedAt) return false;
-
-      const finishedYear = new Date(finishedAt).getFullYear();
-      return finishedYear === currentYear;
-    }).length;
-
-    // Calcular libros leídos el año pasado
-    const booksReadLastYear = books.filter((book) => {
-      const displayData = getBookDisplayData(book);
-      if (displayData?.status !== EBookStatus.READ) return false;
-
-      const finishedAt = book.userData?.endDate;
-      if (!finishedAt) return false;
-
-      const finishedYear = new Date(finishedAt).getFullYear();
-      return finishedYear === lastYear;
-    }).length;
-
-    // Determinar qué año y cantidad mostrar
-    const displayYear = booksReadThisYear > 0 ? currentYear : lastYear;
-    const booksReadInDisplayYear =
-      booksReadThisYear > 0 ? booksReadThisYear : booksReadLastYear;
-    return {
-      totalBooks,
-      booksRead,
-      booksReadThisYear: booksReadInDisplayYear,
-      displayYear,
-    };
   }, [books]);
 
   // Redirect if no user
@@ -110,18 +58,15 @@ export default function DashboardPage() {
   return (
     <DashboardView
       user={user ?? undefined}
-      userLoading={userLoading}
-      quote={quote}
       currentlyReadingBooks={currentlyReadingBooks}
       libraryBooks={books}
-      booksLoading={booksLoading}
+      booksLoading={booksLoading || userLoading}
       activities={activities}
       activityCovers={activityCovers}
       activitiesLoading={activitiesLoading}
       activitiesLoadMore={activitiesLoadMore}
       activitiesHasNext={activitiesHasNext}
       activitiesLoadingMore={activitiesLoadingMore}
-      stats={stats}
     />
   );
 }

@@ -210,6 +210,24 @@ export function useProfileFilters(
     ]
   );
 
+  // One URL change: clearing filter by filter wrote the old ones back.
+  const handleClearFilters = useCallback(() => {
+    setStatusFilter(null);
+    setAuthorFilter('');
+    setSeriesFilter('');
+    setRatingFilter(0);
+    setSearch('');
+    updateUrl({
+      status: null,
+      author: '',
+      series: '',
+      rating: 0,
+      search: '',
+      orderBy,
+      orderDirection,
+    });
+  }, [orderBy, orderDirection, updateUrl]);
+
   // Sincronizar con cambios en URL (navegación del navegador)
   useEffect(() => {
     const currentUrlStatus = searchParams.get('status');
@@ -240,5 +258,6 @@ export function useProfileFilters(
     handleSearchChange,
     handleOrderByChange,
     handleOrderDirectionChange,
+    handleClearFilters,
   };
 }

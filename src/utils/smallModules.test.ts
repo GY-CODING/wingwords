@@ -148,7 +148,7 @@ describe('bigScreen', () => {
     expect(bigAutoGrid(200)[bigMedia(1700)].gridTemplateColumns).toBe(
       'repeat(auto-fill, minmax(200px, 1fr))'
     );
-    expect(HEADER_HEIGHT_VARS[ZOOM_MEDIA]).toEqual({ '--ww-header': '100px' });
+    expect(HEADER_HEIGHT_VARS[ZOOM_MEDIA]).toEqual({ '--ww-header': '90px' });
   });
 });
 

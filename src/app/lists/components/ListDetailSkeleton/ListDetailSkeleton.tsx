@@ -1,49 +1,36 @@
-'use client';
-
-import React from 'react';
+import { WW } from '@/app/components/ww/tokens';
 import { Box, Skeleton } from '@mui/material';
+import React from 'react';
+
+const bone = { bgcolor: WW.surface } as const;
 
 export const ListDetailSkeleton: React.FC = () => (
-  <Box>
-    <Skeleton
-      variant="text"
-      width={200}
-      height={38}
-      sx={{ bgcolor: 'rgba(255,255,255,0.06)', mb: 1 }}
-    />
-    <Skeleton
-      variant="text"
-      width={320}
-      height={18}
-      sx={{ bgcolor: 'rgba(255,255,255,0.04)', mb: 3 }}
-    />
+  <Box aria-busy="true">
+    <Skeleton variant="text" width="50%" height={96} sx={bone} />
+    <Skeleton variant="text" width="35%" height={28} sx={bone} />
     <Box
       sx={{
         display: 'grid',
         gridTemplateColumns: {
-          xs: 'repeat(2,1fr)',
-          sm: 'repeat(3,1fr)',
-          md: 'repeat(4,1fr)',
-          lg: 'repeat(5,1fr)',
+          xs: 'repeat(2, minmax(0,1fr))',
+          sm: 'repeat(3, minmax(0,1fr))',
+          lg: 'repeat(5, minmax(0,1fr))',
         },
-        gap: 1.5,
+        gap: { xs: '32px 18px', md: '48px 32px' },
+        mt: { xs: 6, md: 12 },
       }}
     >
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Box key={i} sx={{ borderRadius: '10px', overflow: 'hidden' }}>
-          <Skeleton
-            variant="rectangular"
-            sx={{ paddingTop: '150%', bgcolor: 'rgba(255,255,255,0.05)' }}
-          />
-          <Box sx={{ p: 1.25, background: 'rgba(255,255,255,0.02)' }}>
-            <Skeleton
-              variant="text"
-              width="75%"
-              height={14}
-              sx={{ bgcolor: 'rgba(255,255,255,0.05)' }}
-            />
-          </Box>
-        </Box>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Skeleton
+          key={i}
+          variant="rounded"
+          sx={{
+            ...bone,
+            height: 'auto',
+            aspectRatio: '2 / 3',
+            borderRadius: '6px',
+          }}
+        />
       ))}
     </Box>
   </Box>

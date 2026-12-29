@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { mainContributor } from '@/mapper/mainContributor';
 import { auth0 } from '@/lib/auth0';
 import { logger } from '@/utils/logger';
 import {
@@ -35,7 +36,8 @@ const GET_BOOKS_TITLES_QUERY = `
     books(where: {id: {_in: $ids}}) {
       id
       title
-      contributions(limit: 1) {
+      contributions(order_by: {id: asc}) {
+        contribution
         author {
           name
         }
@@ -116,7 +118,7 @@ async function fetchHardcoverTitles(
         const books: any[] = data?.data?.books ?? [];
         for (const book of books) {
           const author =
-            book.contributions?.[0]?.author?.name ?? 'Unknown Author';
+            mainContributor<any>(book.contributions)?.name ?? 'Unknown Author';
           titleMap.set(String(book.id), {
             title: book.title ?? 'Unknown Title',
             author,

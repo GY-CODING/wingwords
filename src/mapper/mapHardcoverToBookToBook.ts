@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { mainContributor } from './mainContributor';
 import HardcoverBook, {
   Author,
   BookHelpers,
@@ -14,7 +15,7 @@ export function mapHardcoverBookToBook(
 ): HardcoverBook {
   if (!hardcoverBook) throw new Error('Hardcover book data is undefined');
 
-  // 1️⃣ Autor principal (del primer contributions[])
+  // 1️⃣ Autor principal
   let author: Author = {
     id: 0,
     name: 'Unknown Author',
@@ -22,7 +23,7 @@ export function mapHardcoverBookToBook(
     biography: '',
   };
 
-  const mainAuthor = hardcoverBook.contributions?.[0]?.author;
+  const mainAuthor = mainContributor<any>(hardcoverBook.contributions);
   if (mainAuthor) {
     author = {
       id: mainAuthor.id ?? 0,

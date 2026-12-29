@@ -33,4 +33,5 @@ export interface ProfileFiltersActions {
   handleSearchChange: (search: string) => void;
   handleOrderByChange: (orderBy: string) => void;
   handleOrderDirectionChange: (direction: 'asc' | 'desc') => void;
+  handleClearFilters: () => void;
 }

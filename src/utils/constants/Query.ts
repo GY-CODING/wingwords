@@ -21,7 +21,8 @@ export const GET_BOOK_BY_ID_QUERY = `
       image {
         url
       }
-      contributions(limit: 1) {
+      contributions(order_by: {id: asc}) {
+        contribution
         author {
           id
           name
@@ -67,7 +68,8 @@ export const GET_BOOKS_BY_IDS_QUERY = `
         url
         color
       }
-      contributions(limit: 1) {
+      contributions(order_by: {id: asc}) {
+        contribution
         author {
           id
           name
@@ -109,7 +111,8 @@ query GetSpanishEditionByBookId {
     image {
       id
     }
-    contributions(limit: 1) {
+    contributions(order_by: {id: asc}) {
+      contribution
       author {
         id
         name
@@ -129,7 +132,8 @@ export const GET_STATS = `
     id
     title
     pages
-    contributions{
+    contributions(order_by: {id: asc}) {
+      contribution
       author {
         id
         name
@@ -149,7 +153,8 @@ export const GET_MULTIPLE_STATS = `
     id
     title
     pages
-    contributions{
+    contributions(order_by: {id: asc}) {
+      contribution
       author {
         id
         name

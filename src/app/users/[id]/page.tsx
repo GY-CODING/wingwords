@@ -1,6 +1,6 @@
 'use client';
 
-import ProfileSkeleton from '@/app/components/atoms/ProfileSkeleton/ProfileSkeleton';
+import { ProfilePageSkeleton as ProfileSkeleton } from '@/app/profile/components/ProfilePageSkeleton';
 import { ProfileLayout } from '@/app/profile/components/ProfileLayout/ProfileLayout';
 import { useProfilePage } from '@/app/profile/hooks/useProfilePage';
 import { useAccountsUser } from '@/hooks/useAccountsUser';

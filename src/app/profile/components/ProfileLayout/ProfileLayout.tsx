@@ -1,45 +1,37 @@
 'use client';
 
-import { Box, Container } from '@mui/material';
-import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useProfile } from '@/hooks/useProfile';
-import { BooksTab } from '../BooksTab/BooksTab';
-import { CompactBooksFilter } from '../BooksFilter/CompactBooksFilter';
+import { pageSx } from '@/app/components/ww/tokens';
+import { WwSection } from '@/app/components/ww/WwSection';
+import type { BookList } from '@/domain/list.model';
+import type { UserProfileBook } from '@/domain/user.model';
+import { useTranslation } from '@/hooks/useTranslation';
+import { Box, CircularProgress } from '@mui/material';
+import { UUID } from 'crypto';
+import React, { Suspense, useEffect, useRef } from 'react';
+import { PROFILE_TABS, resolveProfileTab } from '../../utils/profileTabs';
+import { ProfileActivity } from '../Activity/ProfileActivity';
+import { ProfileHallOfFame } from '../HallOfFame/ProfileHallOfFame';
+import { LibraryBar } from '../Library/LibraryBar';
+import { LibraryView } from '../Library/LibraryView';
+import { ProfileHero } from '../ProfileHero/ProfileHero';
 import {
-  ProfileHeader,
-  type ProfileHeaderProps,
-} from '../ProfileHeader/ProfileHeader';
-import { ProfileSideHeader } from '../ProfileSideColumn/ProfileSideHeader';
-import { ProfileSideTabs } from '../ProfileSideColumn/ProfileSideTabs';
-import { ProfileNavigation } from '../ProfileNavigation/ProfileNavigation';
-import { ProfileTabContent } from '../ProfileTabContent/ProfileTabContent';
+  PROFILE_PANEL_ID,
+  ProfileTabs,
+  profileTabId,
+} from '../ProfileTabs/ProfileTabs';
+import { ReadingNow } from '../ReadingNow/ReadingNow';
+import { ProfileStats } from '../ProfileStats/ProfileStats';
 import type {
-  ProfileUser,
+  ProfileFilterOptions,
   ProfileFilters,
   ProfileFiltersActions,
-  ProfileFilterOptions,
+  ProfileUser,
   ViewType,
 } from '../../utils/profileTypes';
-import type { UserProfileBook } from '@/domain/user.model';
-import type { BookList } from '@/domain/list.model';
-import {
-  PROFILE_TABS,
-  profileTabHref,
-  resolveProfileTab,
-} from '../../utils/profileTabs';
-import {
-  HEADER_HEIGHT_VAR,
-  ULTRAWIDE,
-  ULTRAWIDE_WIDTH,
-} from '@/utils/layout/bigScreen';
-import {
-  PROFILE_BIG_COLUMNS,
-  PROFILE_BIG_ZOOM,
-  PROFILE_MAX_WIDTH,
-  PROFILE_SIDE_WIDTH,
-  PROFILE_TWO_COLUMNS,
-} from '../../utils/profileLayout';
+
+const ListsTab = React.lazy(() =>
+  import('../ListsTab/ListsTab').then((m) => ({ default: m.ListsTab }))
+);
 
 export interface ProfileEditProps {
   friendsCount: number;
@@ -81,11 +73,9 @@ interface ProfileLayoutProps {
   visitorProps?: ProfileVisitorProps;
 }
 
-const noop = () => {};
-
+/** The shelf, and under it one section at a time, as tabs. */
 export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
   user,
-  basePath,
   books,
   booksLoading,
   hasMore,
@@ -99,201 +89,120 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
   editProps,
   visitorProps,
 }) => {
+  const { t } = useTranslation();
+
   const isOwnProfile = !!editProps;
   const visitorLists = visitorProps?.lists ?? [];
-  const showListsTab = isOwnProfile || visitorLists.length > 0;
-  const activeTab = resolveProfileTab(tab, showListsTab);
-  const router = useRouter();
+  const showLists = isOwnProfile || visitorLists.length > 0;
 
-  // A link to the Lists tab of a profile without public lists lands on the next tab.
+  const active = resolveProfileTab(tab, showLists);
+
+  // The tabs come after the shelf: a change of tab brings its content up.
+  const panel = useRef<HTMLDivElement>(null);
+  const shown = useRef<number>(PROFILE_TABS.LIBRARY);
   useEffect(() => {
-    if (activeTab === tab) return;
-    router.replace(profileTabHref(basePath, activeTab));
-    onTabChange(activeTab);
-  }, [activeTab, tab, basePath, router, onTabChange]);
-  // Hall of Fame lives in the profile, not in each book.
-  const { profile } = useProfile(user.id);
-  const hallOfFameCount = profile?.hallOfFame?.books.length ?? 0;
-
-  const headerProps: ProfileHeaderProps = {
-    user,
-    books,
-    isLoadingBooks: booksLoading,
-    canEdit: isOwnProfile,
-    friendsCount: editProps?.friendsCount ?? 0,
-    isLoadingFriends: editProps?.isLoadingFriends ?? false,
-    biography: editProps?.biography ?? user.biography ?? '',
-    isEditingBiography: editProps?.isEditingBiography ?? false,
-    isLoadingBiography: editProps?.isLoadingBiography ?? false,
-    onEditProfile: editProps?.onEditProfile ?? noop,
-    onBiographyChange: editProps?.onBiographyChange ?? noop,
-    onBiographySave: editProps?.onBiographySave ?? noop,
-    onBiographyCancel: editProps?.onBiographyCancel ?? noop,
-    onImportGoodreads: editProps?.onImportGoodreads,
-    isFriend: visitorProps?.isFriend,
-    isAddingFriend: visitorProps?.isAddingFriend,
-    isRemovingFriend: visitorProps?.isRemovingFriend,
-    onAddFriend: visitorProps?.onAddFriend,
-    onRemoveFriend: visitorProps?.onRemoveFriend,
-  };
+    if (shown.current === active) return;
+    shown.current = active;
+    panel.current?.scrollIntoView({ block: 'start' });
+  }, [active]);
 
   return (
-    <Container
-      maxWidth={false}
-      sx={{
-        mt: { xs: 0, md: 0 },
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
-        minHeight: 'calc(100vh - 64px)',
-        height: '100%',
-        borderRadius: 0,
-        boxShadow: 'none',
-        paddingTop: { xs: 2, md: 4 },
-        overflowY: 'auto',
-        overflowX: 'hidden',
-        // An overflow container would stop the side column from sticking.
-        [PROFILE_TWO_COLUMNS]: { overflow: 'visible' },
-      }}
-    >
+    <Box sx={{ width: '100%' }}>
+      <ProfileHero
+        user={user}
+        books={books}
+        booksLoading={booksLoading}
+        status={filters.status}
+        statusOptions={filterOptions.statusOptions}
+        onStatusChange={filters.handleStatusFilterChange}
+        editProps={editProps}
+        visitorProps={visitorProps}
+      />
+
+      <ProfileTabs
+        active={active}
+        showLists={showLists}
+        onChange={onTabChange}
+      />
+
       <Box
+        ref={panel}
+        role="tabpanel"
+        id={PROFILE_PANEL_ID}
+        aria-labelledby={profileTabId(active)}
         sx={{
-          width: '100%',
-          maxWidth: 1200,
-          mx: 'auto',
-          '@media (min-width: 1700px)': { maxWidth: PROFILE_MAX_WIDTH },
-          // Ultrawide: a centred column instead of the whole width.
-          [ULTRAWIDE]: { maxWidth: ULTRAWIDE_WIDTH },
+          ...pageSx,
+          // A short section must not pull the page up when it opens.
+          minHeight: '100vh',
+          pt: { xs: 5, md: 8 },
+          pb: { xs: 14, md: 15 },
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'stretch',
-          height: '100%',
-          [PROFILE_TWO_COLUMNS]: {
-            display: 'grid',
-            gridTemplateColumns: `${PROFILE_SIDE_WIDTH} minmax(0, 1fr)`,
-            columnGap: 'clamp(24px, 2vw, 48px)',
-            alignItems: 'start',
-          },
-          ...PROFILE_BIG_COLUMNS,
+          gap: { xs: 8, md: 12 },
+          scrollMarginTop: { xs: 120, md: 132 },
         }}
       >
-        {/* Two columns (landscape): header and tabs on the left. */}
-        <Box
-          sx={{
-            display: 'none',
-            [PROFILE_TWO_COLUMNS]: {
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1.75,
-              position: 'sticky',
-              top: `calc(${HEADER_HEIGHT_VAR} + 8px)`,
-              maxHeight: `calc(100vh - ${HEADER_HEIGHT_VAR} - 24px)`,
-              overflowY: 'auto',
-              scrollbarWidth: 'none',
-            },
-          }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1.75,
-              ...PROFILE_BIG_ZOOM,
-            }}
-          >
-            <ProfileSideHeader {...headerProps} />
-            <ProfileSideTabs
-              activeTab={activeTab}
-              onTabChange={onTabChange}
-              booksCount={books.length}
-              hallOfFameCount={hallOfFameCount}
-              basePath={basePath}
-              showListsTab={showListsTab}
-            />
-          </Box>
-        </Box>
-
-        <Box sx={{ [PROFILE_TWO_COLUMNS]: { display: 'none' } }}>
-          <ProfileHeader {...headerProps} />
-        </Box>
-
-        <Box
-          sx={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            mt: 0,
-            minHeight: 0,
-            // Lets the library toolbar stick on top while the books scroll.
-            [PROFILE_TWO_COLUMNS]: { overflow: 'visible' },
-          }}
-        >
-          <ProfileNavigation
-            activeTab={activeTab}
-            onTabChange={onTabChange}
-            booksCount={books.length}
-            hallOfFameCount={hallOfFameCount}
-            basePath={basePath}
-            showListsTab={showListsTab}
-          >
-            {activeTab === PROFILE_TABS.LIBRARY && (
-              <CompactBooksFilter
-                statusOptions={filterOptions.statusOptions}
-                statusFilter={filters.status}
-                authorOptions={filterOptions.authorOptions}
-                seriesOptions={filterOptions.seriesOptions}
-                authorFilter={filters.author}
-                seriesFilter={filters.series}
-                ratingFilter={filters.rating}
-                search={filters.search}
-                onStatusChange={filters.handleStatusFilterChange}
-                onAuthorChange={filters.handleAuthorFilterChange}
-                onSeriesChange={filters.handleSeriesFilterChange}
-                onRatingChange={filters.handleRatingFilterChange}
-                onSearchChange={filters.handleSearchChange}
-                resultsCount={filteredBooks.length}
-                orderBy={filters.orderBy}
-                orderDirection={filters.orderDirection}
-                onOrderByChange={filters.handleOrderByChange}
-                onOrderDirectionChange={filters.handleOrderDirectionChange}
-                view={view}
-                onViewChange={onViewChange}
-              />
-            )}
-          </ProfileNavigation>
-
-          {/* Same room under every tab; on mobile, clear of the bottom bar. */}
-          <Box
-            sx={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              pb: { xs: 12, md: 8 },
-            }}
-          >
-            <ProfileTabContent
-              tab={activeTab}
-              userId={user.id}
-              books={books}
-              booksLoading={booksLoading}
-              isOwnProfile={isOwnProfile}
-              visitorLists={visitorLists}
+        {active === PROFILE_TABS.LIBRARY && (
+          <>
+            {isOwnProfile && <ReadingNow books={books} />}
+            <WwSection
+              id="biblioteca"
+              title={t('profile.nav.library')}
+              lead={t('profile.library.lead', { count: books.length })}
             >
-              <BooksTab
+              {books.length > 0 && (
+                <LibraryBar
+                  filters={filters}
+                  options={filterOptions}
+                  resultsCount={filteredBooks.length}
+                  view={view}
+                  onViewChange={onViewChange}
+                />
+              )}
+              <LibraryView
                 books={books}
                 filteredBooks={filteredBooks}
                 loading={booksLoading}
                 hasMore={hasMore}
-                filterOptions={filterOptions}
-                filters={filters}
                 view={view}
-                onViewChange={onViewChange}
+                isOwnProfile={isOwnProfile}
+                onClearFilters={filters.handleClearFilters}
               />
-            </ProfileTabContent>
-          </Box>
-        </Box>
+            </WwSection>
+          </>
+        )}
+        {active === PROFILE_TABS.LISTS && (
+          <WwSection id="listas" title={t('profile.nav.lists')}>
+            <Suspense fallback={<CircularProgress />}>
+              <ListsTab
+                isOwnProfile={isOwnProfile}
+                userId={user.id as string}
+                visitorLists={visitorLists}
+              />
+            </Suspense>
+          </WwSection>
+        )}
+        {active === PROFILE_TABS.HALL_OF_FAME && (
+          <ProfileHallOfFame
+            userId={user.id as string}
+            library={books}
+            libraryLoading={booksLoading}
+            canEdit={isOwnProfile}
+          />
+        )}
+        {active === PROFILE_TABS.STATS && (
+          <ProfileStats books={books} booksLoading={booksLoading} />
+        )}
+        {active === PROFILE_TABS.ACTIVITY && (
+          <WwSection id="actividad" title={t('profile.nav.activity')}>
+            <ProfileActivity
+              profileId={user.id as UUID}
+              username={user.username}
+              library={books}
+            />
+          </WwSection>
+        )}
       </Box>
-    </Container>
+    </Box>
   );
 };

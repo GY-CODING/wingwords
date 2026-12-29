@@ -1,4 +1,9 @@
-import { PROFILE_TABS, profileTabHref, resolveProfileTab } from './profileTabs';
+import {
+  PROFILE_TABS,
+  parseProfileTab,
+  profileTabSearch,
+  resolveProfileTab,
+} from './profileTabs';
 
 describe('resolveProfileTab', () => {
   it('moves the hidden Lists tab to the next tab', () => {
@@ -20,14 +25,26 @@ describe('resolveProfileTab', () => {
   });
 });
 
-describe('profileTabHref', () => {
-  it('drops the query for the library tab', () => {
-    expect(profileTabHref('/users/1', PROFILE_TABS.LIBRARY)).toBe('/users/1');
+describe('parseProfileTab', () => {
+  it('reads the tab and falls back to the library', () => {
+    expect(parseProfileTab('2')).toBe(PROFILE_TABS.HALL_OF_FAME);
+    expect(parseProfileTab(null)).toBe(PROFILE_TABS.LIBRARY);
+    expect(parseProfileTab('9')).toBe(PROFILE_TABS.LIBRARY);
+    expect(parseProfileTab('x')).toBe(PROFILE_TABS.LIBRARY);
+  });
+});
+
+describe('profileTabSearch', () => {
+  it('changes only the tab', () => {
+    expect(profileTabSearch('?view=list&tab=1', PROFILE_TABS.STATS)).toBe(
+      '?view=list&tab=3'
+    );
   });
 
-  it('adds the tab query for any other tab', () => {
-    expect(profileTabHref('/users/1', PROFILE_TABS.HALL_OF_FAME)).toBe(
-      '/users/1?tab=2'
+  it('drops the tab for the library', () => {
+    expect(profileTabSearch('?tab=1', PROFILE_TABS.LIBRARY)).toBe('');
+    expect(profileTabSearch('?tab=1&view=list', PROFILE_TABS.LIBRARY)).toBe(
+      '?view=list'
     );
   });
 });

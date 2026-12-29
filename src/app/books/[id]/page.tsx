@@ -8,14 +8,7 @@ import { HallOfFameToggle } from '@/app/books/components/HallOfFameToggle';
 import { HALL_OF_FAME_MAX_BOOKS } from '@/utils/constants/hallOfFame';
 import { useUser } from '@/hooks/useUser';
 import { ESeverity } from '@/utils/constants/ESeverity';
-import { lora } from '@/utils/fonts/fonts';
-import AutoStoriesIcon from '@mui/icons-material/AutoStories';
-import MenuBookIcon from '@mui/icons-material/MenuBook';
-import NorthEastIcon from '@mui/icons-material/NorthEast';
-import StarIcon from '@mui/icons-material/Star';
-import { Avatar, Box, Skeleton, Typography } from '@mui/material';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
+import { Box } from '@mui/material';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import React from 'react';
@@ -26,28 +19,11 @@ import { Edition } from '@/domain/HardcoverBook';
 import useMergedBook from '@/hooks/books/useMergedBook';
 import { useEditionSelection } from '@/hooks/useEditionSelection';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
-import { bigMedia, bigPage } from '@/utils/layout/bigScreen';
-
-const MotionBox = motion(Box);
-
-// Píldora de datos (valoración, páginas, ediciones), como en la app
-const META_PILL_SX = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 0.75,
-  height: 36,
-  px: 1.5,
-  borderRadius: '999px',
-  background: 'rgba(255,255,255,0.04)',
-  border: '1px solid rgba(255,255,255,0.08)',
-} as const;
-
-const GLOW_SX = {
-  position: 'absolute' as const,
-  borderRadius: '50%',
-  filter: 'blur(100px)',
-  pointerEvents: 'none' as const,
-};
+import { BookHero } from '@/app/books/components/BookHero/BookHero';
+import { WwAvatar } from '@/app/components/ww/WwAvatar';
+import { WwButton } from '@/app/components/ww/WwButton';
+import { WwSection } from '@/app/components/ww/WwSection';
+import { cardSx, hoverCardSx, pageSx, WW } from '@/app/components/ww/tokens';
 
 export default function BookDetails() {
   const params = useParams();
@@ -132,6 +108,7 @@ export default function BookDetails() {
     (hallOfFame?.books.length ?? 0) >= HALL_OF_FAME_MAX_BOOKS;
   const isLoggedIn = !!user;
   const { t } = useTranslation();
+  const [fullSynopsis, setFullSynopsis] = React.useState(false);
 
   const allEditions: Edition[] = React.useMemo(() => {
     if (!book?.editions) return [];
@@ -141,508 +118,215 @@ export default function BookDetails() {
   if (isMergedLoading) {
     return <BookDetailsSkeleton />;
   }
+  if (!book) return null;
+
+  const pageCount = selectedEdition?.pages || book.pageCount || 0;
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        bgcolor: 'transparent',
-        position: 'relative',
-        overflow: 'hidden',
-        pb: { xs: '80px', md: '120px' },
-      }}
-    >
-      {/* Glows */}
-      <Box
-        sx={{
-          ...GLOW_SX,
-          top: '-5%',
-          left: '-5%',
-          width: 700,
-          height: 600,
-          background:
-            'radial-gradient(ellipse, rgba(147,51,234,0.08) 0%, transparent 70%)',
-        }}
-      />
-      <Box
-        sx={{
-          ...GLOW_SX,
-          top: '10%',
-          right: '-10%',
-          width: 500,
-          height: 500,
-          background:
-            'radial-gradient(ellipse, rgba(59,130,246,0.05) 0%, transparent 70%)',
-        }}
+    <Box sx={{ width: '100%' }}>
+      <BookHero
+        book={book}
+        title={displayTitle || book.title}
+        coverUrl={displayImage || coverUrl}
+        pageCount={pageCount}
+        authorName={authorName}
+        authorId={authorId}
+        editions={
+          allEditions.length > 0 && (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1.5,
+                flexWrap: 'wrap',
+              }}
+            >
+              <Box
+                component="span"
+                sx={{ fontFamily: WW.serif, fontSize: 15, color: WW.mute }}
+              >
+                {allEditions.length}{' '}
+                {allEditions.length === 1
+                  ? t('book.detail.edition.singular')
+                  : t('book.detail.edition.plural')}
+              </Box>
+              <EditionSelector
+                editions={allEditions}
+                selectedEdition={selectedEdition}
+                onEditionChange={setSelectedEdition}
+                disabled={isSaving || !isLoggedIn}
+              />
+            </Box>
+          )
+        }
       />
 
       <Box
         sx={{
-          width: '100%',
-          maxWidth: 1200,
-          mx: 'auto',
-          px: { xs: 2, sm: 4, md: 6 },
-          pt: { xs: 5, md: 9 },
-          ...bigPage('86%'),
+          ...pageSx,
+          pt: { xs: 5, md: 10 },
+          pb: { xs: 14, md: 15 },
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0,1fr)',
+            md: 'minmax(0,1fr) 400px',
+          },
+          gap: { xs: 6, md: 8 },
+          alignItems: 'start',
         }}
       >
-        {/* ── HERO ── */}
-        <MotionBox
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+        <Box
           sx={{
+            minWidth: 0,
             display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            gap: { xs: 4, md: 7 },
-            alignItems: 'flex-start',
-            mb: { xs: 6, md: 8 },
+            flexDirection: 'column',
+            gap: { xs: 8, md: 12 },
           }}
         >
-          {/* Cover wrapper — centers cover+actions on mobile */}
-          <Box
-            sx={{
-              display: { xs: 'flex', md: 'contents' },
-              justifyContent: { xs: 'center', md: 'unset' },
-              width: { xs: '100%', md: 'auto' },
-            }}
-          >
-            <Box
-              sx={{
-                flexShrink: 0,
-                position: 'relative',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-              }}
-            >
+          {book.description && (
+            <WwSection id="synopsis" title={t('book.hero.synopsis')} size="md">
               <Box
                 sx={{
-                  width: { xs: 200, sm: 230, md: 260 },
-                  height: { xs: 290, sm: 336, md: 380 },
-                  borderRadius: '18px',
-                  overflow: 'hidden',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  boxShadow:
-                    '0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(147,51,234,0.12)',
-                  position: 'relative',
-                }}
-              >
-                {displayImage ? (
-                  <Image
-                    src={displayImage}
-                    alt={displayTitle}
-                    fill
-                    style={{ objectFit: 'cover' }}
-                    sizes="260px"
-                    priority
-                  />
-                ) : (
-                  <Skeleton
-                    variant="rectangular"
-                    sx={{
-                      width: '100%',
-                      height: '100%',
-                      bgcolor: 'rgba(255,255,255,0.05)',
-                    }}
-                  />
-                )}
-              </Box>
-
-              {/* "Your reading", always open under the cover */}
-              <Box
-                sx={{
-                  mt: 3,
-                  width: { xs: '100%', md: 320 },
-                  maxWidth: 440,
-                }}
-              >
-                <BookReadingPanel
-                  apiBook={book as any}
-                  bookId={book?.id || ''}
-                  isRatingLoading={isMergedLoading}
-                  mutate={mutate as any}
-                  isLoggedIn={isLoggedIn}
-                  selectedEdition={selectedEdition}
-                  pageCount={
-                    selectedEdition?.pages || book?.pageCount || undefined
-                  }
-                  hallOfFame={
-                    user &&
-                    book && (
-                      <HallOfFameToggle
-                        isInHallOfFame={isOnHallOfFame}
-                        isFull={isHallOfFameFull}
-                        isLoading={
-                          isLoadingAddToHallOfFame ||
-                          isLoadingDeleteToHallOfFame
-                        }
-                        onAdd={() => handleAddBookToHallOfFame(String(book.id))}
-                        onRemove={() =>
-                          handleDeleteBookToHallOfFame(String(book.id))
-                        }
-                      />
-                    )
-                  }
-                />
-              </Box>
-            </Box>
-          </Box>
-
-          {/* Info */}
-          <Box sx={{ flex: 1, minWidth: 0, width: { xs: '100%', md: 'auto' } }}>
-            {/* Series + Title + Author — centered on mobile */}
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: { xs: 'center', md: 'flex-start' },
-                mb: 3,
-              }}
-            >
-              {/* Series badge */}
-              {book?.series && book.series.length > 0 && (
-                <MotionBox
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: 0.1 }}
-                  sx={{
-                    display: 'inline-flex',
-                    px: 1.75,
-                    py: 0.5,
-                    borderRadius: '100px',
-                    background: 'rgba(147,51,234,0.16)',
-                    mb: 2,
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      fontFamily: lora.style.fontFamily,
-                      fontSize: '0.85rem',
-                      color: '#c4a1ff',
-                    }}
-                  >
-                    {book.series[0]?.name}
-                  </Typography>
-                </MotionBox>
-              )}
-
-              {/* Title */}
-              <Typography
-                component="h1"
-                sx={{
-                  fontFamily: lora.style.fontFamily,
-                  fontWeight: 700,
-                  fontSize: { xs: '2rem', sm: '2.6rem', md: '3.2rem' },
-                  lineHeight: 1.1,
-                  color: '#fff',
-                  letterSpacing: '-0.02em',
-                  textWrap: 'balance',
-                  paddingBottom: '8px',
-                  textAlign: { xs: 'center', md: 'left' },
-                }}
-              >
-                {displayTitle}
-              </Typography>
-
-              {/* Autor en morado con su foto, como en la app */}
-              <Box
-                component={authorId ? Link : 'span'}
-                href={authorId ? `/authors/${authorId}` : undefined}
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 1.25,
-                  mt: 1,
-                  textDecoration: 'none',
-                  fontFamily: lora.style.fontFamily,
-                  color: '#a855f7',
-                  fontSize: { xs: '1.05rem', md: '1.2rem' },
-                  transition: 'color 0.2s',
-                  '&:hover': { color: '#c084fc' },
-                }}
-              >
-                {authorImage && (
-                  <Avatar
-                    src={authorImage}
-                    alt={authorName}
-                    sx={{ width: 30, height: 30 }}
-                  />
-                )}
-                {authorName}
-              </Box>
-            </Box>
-
-            {/* Meta row */}
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                mb: 3,
-                flexWrap: 'wrap',
-                justifyContent: { xs: 'center', md: 'flex-start' },
-              }}
-            >
-              {/* Rating: píldora dorada */}
-              <Box
-                sx={{
-                  ...META_PILL_SX,
-                  background: 'rgba(251,191,36,0.1)',
-                  borderColor: 'rgba(251,191,36,0.22)',
-                }}
-              >
-                <StarIcon sx={{ color: '#fbbf24', fontSize: 18 }} />
-                <Typography
-                  sx={{
-                    fontFamily: lora.style.fontFamily,
-                    fontWeight: 700,
-                    fontSize: '1rem',
-                    color: '#fbbf24',
-                  }}
-                >
-                  {book?.averageRating ? book.averageRating.toFixed(1) : '—'}
-                </Typography>
-              </Box>
-
-              {/* Page count */}
-              {/* Mostrar páginas de la edición seleccionada si existe, si no las del libro base */}
-              {(() => {
-                const editionPages = selectedEdition?.pages;
-                const showPages = editionPages || book?.pageCount || null;
-                if (!showPages) return null;
-                return (
-                  <Box sx={META_PILL_SX}>
-                    <MenuBookIcon
-                      sx={{ color: 'rgba(255,255,255,0.5)', fontSize: 16 }}
-                    />
-                    <Typography
-                      sx={{
-                        fontFamily: lora.style.fontFamily,
-                        color: 'rgba(255,255,255,0.7)',
-                        fontSize: '0.9rem',
-                      }}
-                    >
-                      {showPages} {t('book.detail.pages')}
-                    </Typography>
-                  </Box>
-                );
-              })()}
-
-              {/* Editions count + selector */}
-              {allEditions.length > 0 && (
-                <Box
-                  sx={{
-                    ...META_PILL_SX,
-                    background: 'rgba(147,51,234,0.12)',
-                    borderColor: 'rgba(168,85,247,0.4)',
-                  }}
-                >
-                  <AutoStoriesIcon sx={{ color: '#a855f7', fontSize: 16 }} />
-                  <Typography
-                    sx={{
-                      fontFamily: lora.style.fontFamily,
-                      color: '#c084fc',
-                      fontSize: '0.9rem',
-                    }}
-                  >
-                    {allEditions.length}{' '}
-                    {allEditions.length === 1
-                      ? t('book.detail.edition.singular')
-                      : t('book.detail.edition.plural')}
-                  </Typography>
-                  <EditionSelector
-                    editions={allEditions}
-                    selectedEdition={selectedEdition}
-                    onEditionChange={setSelectedEdition}
-                    disabled={isSaving}
-                  />
-                </Box>
-              )}
-            </Box>
-
-            {/* Divider */}
-            <Box
-              sx={{
-                height: '1px',
-                background: 'rgba(255,255,255,0.06)',
-                mb: 3,
-              }}
-            />
-
-            {/* Description */}
-            {book?.description && (
-              <Typography
-                sx={{
-                  fontFamily: lora.style.fontFamily,
-                  color: 'rgba(255,255,255,0.6)',
-                  fontSize: { xs: '0.95rem', md: '1rem' },
-                  lineHeight: 1.85,
-                  letterSpacing: '0.01em',
-                  textAlign: 'justify',
-                  mb: 4,
-                  // Readable line length however wide the page gets; on big
-                  // screens it flows into columns so it takes less height.
-                  maxWidth: '78ch',
-                  [bigMedia(1700)]: {
-                    maxWidth: 'none',
-                    columnWidth: '60ch',
-                    columnGap: '48px',
-                  },
+                  fontFamily: WW.serif,
+                  fontSize: 18,
+                  lineHeight: 1.7,
+                  color: WW.soft,
+                  maxWidth: 720,
+                  '& p': { m: '0 0 1em' },
+                  '& a': { color: WW.lilac },
+                  ...(fullSynopsis
+                    ? {}
+                    : {
+                        display: '-webkit-box',
+                        WebkitLineClamp: { xs: 7, md: 10 },
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }),
                 }}
                 dangerouslySetInnerHTML={{ __html: book.description }}
               />
-            )}
-
-            {/* ── AUTHOR CARD ── */}
-            {authorId && (
-              <MotionBox
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.25 }}
+              {book.description.length > 600 && (
+                <WwButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setFullSynopsis((v) => !v)}
+                  ariaPressed={fullSynopsis}
+                  sx={{ mt: 1.5, ml: -1.5 }}
+                >
+                  {fullSynopsis
+                    ? t('author.bio.less')
+                    : t('book.hero.readMore')}
+                </WwButton>
+              )}
+            </WwSection>
+          )}
+          {authorName && (
+            <WwSection
+              id="author"
+              title={t('book.detail.about.author')}
+              size="md"
+            >
+              <Box
+                component={authorId ? Link : 'div'}
+                href={authorId ? `/authors/${authorId}` : undefined}
+                sx={{
+                  ...hoverCardSx,
+                  display: 'flex',
+                  gap: 3,
+                  alignItems: 'flex-start',
+                  p: { xs: 2.5, md: 3.5 },
+                  textDecoration: 'none',
+                }}
               >
-                <Typography
-                  sx={{
-                    fontFamily: lora.style.fontFamily,
-                    fontWeight: 700,
-                    fontSize: '0.72rem',
-                    color: 'rgba(255,255,255,0.3)',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    mb: 1.5,
-                  }}
-                >
-                  {t('book.detail.about.author')}
-                </Typography>
-
-                <Box
-                  component={Link}
-                  href={`/authors/${authorId}`}
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    gap: 2,
-                    alignItems: 'flex-start',
-                    p: { xs: 2, md: 2.5 },
-                    background: 'rgba(255,255,255,0.025)',
-                    border: '1px solid rgba(255,255,255,0.06)',
-                    borderRadius: '16px',
-                    textDecoration: 'none',
-                    transition: 'border-color 0.2s, background 0.2s',
-                    '&:hover': {
-                      borderColor: 'rgba(147,51,234,0.3)',
-                      background: 'rgba(147,51,234,0.04)',
-                      '& .author-arrow': {
-                        opacity: 1,
-                        transform: 'translate(2px, -2px)',
-                      },
-                    },
-                    position: 'relative',
-                  }}
-                >
-                  {/* Avatar */}
-                  {authorImage ? (
-                    <Box
-                      sx={{
-                        width: { xs: 56, md: 64 },
-                        height: { xs: 56, md: 64 },
-                        borderRadius: '50%',
-                        overflow: 'hidden',
-                        flexShrink: 0,
-                        border: '2px solid rgba(147,51,234,0.25)',
-                        position: 'relative',
-                      }}
-                    >
-                      <Image
-                        src={authorImage}
-                        alt={authorName}
-                        fill
-                        style={{ objectFit: 'cover' }}
-                        sizes="64px"
-                      />
-                    </Box>
-                  ) : (
-                    <Avatar
-                      sx={{
-                        width: { xs: 56, md: 64 },
-                        height: { xs: 56, md: 64 },
-                        flexShrink: 0,
-                        border: '2px solid rgba(147,51,234,0.25)',
-                        background:
-                          'linear-gradient(135deg, rgba(147,51,234,0.2) 0%, rgba(129,140,248,0.15) 100%)',
-                        fontFamily: lora.style.fontFamily,
-                        fontSize: '1.5rem',
-                        fontWeight: 700,
-                        color: '#c084fc',
-                      }}
-                    >
-                      {authorName.charAt(0)}
-                    </Avatar>
-                  )}
-
-                  {/* Info */}
-                  <Box sx={{ flex: 1, minWidth: 0, pr: 3 }}>
-                    <Typography
-                      sx={{
-                        fontFamily: lora.style.fontFamily,
-                        fontWeight: 700,
-                        fontSize: { xs: '1rem', md: '1.1rem' },
-                        color: '#ffffff',
-                        mb: 0.6,
-                        lineHeight: 1.2,
-                      }}
-                    >
-                      {authorName}
-                    </Typography>
-
-                    {authorBio ? (
-                      <Typography
-                        sx={{
-                          fontFamily: lora.style.fontFamily,
-                          color: 'rgba(255,255,255,0.4)',
-                          fontSize: { xs: '0.82rem', md: '0.85rem' },
-                          lineHeight: 1.65,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 3,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {authorBio}
-                      </Typography>
-                    ) : (
-                      <Typography
-                        sx={{
-                          fontFamily: lora.style.fontFamily,
-                          color: 'rgba(255,255,255,0.22)',
-                          fontSize: '0.82rem',
-                          fontStyle: 'italic',
-                        }}
-                      >
-                        {t('book.detail.view.profile')}
-                      </Typography>
-                    )}
-                  </Box>
-
-                  {/* Arrow */}
-                  <NorthEastIcon
-                    className="author-arrow"
+                <WwAvatar name={authorName} src={authorImage} size={88} />
+                <Box sx={{ minWidth: 0 }}>
+                  <Box
+                    component="h3"
                     sx={{
-                      position: 'absolute',
-                      top: { xs: 14, md: 18 },
-                      right: { xs: 14, md: 18 },
-                      fontSize: 16,
-                      color: '#c084fc',
-                      opacity: 0.35,
-                      transition: 'opacity 0.2s, transform 0.2s',
+                      m: 0,
+                      fontFamily: WW.serif,
+                      fontWeight: 600,
+                      fontSize: 26,
+                      color: WW.ink,
                     }}
-                  />
+                  >
+                    {authorName}
+                  </Box>
+                  {authorBio && (
+                    <Box
+                      component="p"
+                      sx={{
+                        m: '8px 0 0',
+                        fontFamily: WW.serif,
+                        fontSize: 17,
+                        lineHeight: 1.6,
+                        color: WW.soft,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 4,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {authorBio}
+                    </Box>
+                  )}
+                  {authorId && (
+                    <Box
+                      component="span"
+                      sx={{
+                        display: 'inline-block',
+                        mt: 1.5,
+                        fontFamily: WW.serif,
+                        fontSize: 16,
+                        color: WW.lilac,
+                      }}
+                    >
+                      {t('book.detail.view.profile')}
+                    </Box>
+                  )}
                 </Box>
-              </MotionBox>
-            )}
-          </Box>
-        </MotionBox>
+              </Box>
+            </WwSection>
+          )}
+        </Box>
+
+        <Box
+          sx={{
+            ...cardSx,
+            p: { xs: 2.5, md: 3.5 },
+            position: { md: 'sticky' },
+            top: { md: 96 },
+            order: { xs: -1, md: 0 },
+          }}
+        >
+          <BookReadingPanel
+            apiBook={book as any}
+            bookId={book.id}
+            isRatingLoading={isMergedLoading}
+            mutate={mutate as any}
+            isLoggedIn={isLoggedIn}
+            selectedEdition={selectedEdition}
+            pageCount={pageCount || undefined}
+            hallOfFame={
+              user && (
+                <HallOfFameToggle
+                  isInHallOfFame={isOnHallOfFame}
+                  isFull={isHallOfFameFull}
+                  isLoading={
+                    isLoadingAddToHallOfFame || isLoadingDeleteToHallOfFame
+                  }
+                  onAdd={() => handleAddBookToHallOfFame(String(book.id))}
+                  onRemove={() => handleDeleteBookToHallOfFame(String(book.id))}
+                />
+              )
+            }
+          />
+          {!isLoggedIn && (
+            <WwButton href="/auth/login" sx={{ mt: 2, width: '100%' }}>
+              {t('nav.login')}
+            </WwButton>
+          )}
+        </Box>
       </Box>
 
       {/* Alerts */}

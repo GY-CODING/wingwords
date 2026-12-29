@@ -58,8 +58,8 @@ export const bigAutoGrid = (minColumn: number) => ({
 });
 
 /** Real height of the fixed site header on desktop (it is zoomed on 2K). */
-export const HEADER_HEIGHT_VAR = 'var(--ww-header, 80px)';
+export const HEADER_HEIGHT_VAR = 'var(--ww-header, 72px)';
 export const HEADER_HEIGHT_VARS = {
-  '--ww-header': '80px',
-  [ZOOM_MEDIA]: { '--ww-header': `${Math.round(80 * BIG_ZOOM_VALUE)}px` },
+  '--ww-header': '72px',
+  [ZOOM_MEDIA]: { '--ww-header': `${Math.round(72 * BIG_ZOOM_VALUE)}px` },
 };

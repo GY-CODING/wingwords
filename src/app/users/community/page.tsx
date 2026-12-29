@@ -2,72 +2,96 @@
 import React, { Suspense } from 'react';
 import { useFriends } from '@/hooks/useFriends';
 import { Box } from '@mui/material';
-import { motion } from 'framer-motion';
+import { Friend } from '@/domain/friend.model';
+import { WwAvatar } from '@/app/components/ww/WwAvatar';
+import { WwPills } from '@/app/components/ww/WwPills';
+import { displaySx, pageSx, WW } from '@/app/components/ww/tokens';
 
 import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { useUsersTab } from './hooks/useUsersTab';
 import { useUserSearch } from './hooks/useUserSearch';
-import { TabNavigation } from './components/TabNavigation/TabNavigation';
 import { FriendsTab } from './components/FriendsTab/FriendsTab';
 import { DiscoverTab } from './components/DiscoverTab/DiscoverTab';
-import { BIG_ZOOM, bigPage } from '@/utils/layout/bigScreen';
-import { PageHero } from '@/app/components/molecules/PageHero/PageHero';
-
-const MotionBox = motion(Box);
-
-const GLOW_SX = {
-  position: 'absolute' as const,
-  borderRadius: '50%',
-  filter: 'blur(80px)',
-  pointerEvents: 'none',
-};
 
 interface CommunityHeroProps {
   tab: number;
+  friends: Friend[];
   friendsCount: number;
   onTabChange: (t: number) => void;
 }
 
 function CommunityHero({
   tab,
+  friends,
   friendsCount,
   onTabChange,
-}: Readonly<CommunityHeroProps>) {
+}: CommunityHeroProps) {
   const { t } = useTranslation();
   return (
     <Box
-      sx={{
-        position: 'relative',
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        pt: { xs: 6, sm: 8, md: 10 },
-        pb: { xs: 3, sm: 4 },
-        gap: { xs: 2, sm: 3 },
-        ...BIG_ZOOM,
-      }}
+      component="section"
+      aria-labelledby="community-title"
+      sx={{ ...pageSx, pt: { xs: 5, md: 8 }, pb: { xs: 3, md: 4 } }}
     >
-      <PageHero
-        eyebrow={t('community.hero.eyebrow')}
-        title={t('community.hero.title')}
-        subtitle={t('community.hero.subtitle')}
-        titleSize={{ xs: '3.5rem', sm: '5rem', md: '6.5rem', lg: '7.5rem' }}
-      />
-
-      <MotionBox
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        sx={{ width: '100%', mt: { xs: 0.5, sm: 1 } }}
+      <Box
+        className="ww-in"
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          textAlign: 'center',
+        }}
       >
-        <TabNavigation
-          tab={tab}
-          friendsCount={friendsCount}
-          onTabChange={onTabChange}
+        {friends.length > 0 && (
+          <Box aria-hidden="true" sx={{ display: 'flex', mb: 3 }}>
+            {friends.slice(0, 7).map((f, i) => (
+              <WwAvatar
+                key={f.id}
+                name={f.username}
+                src={f.picture}
+                size={72}
+                sx={{
+                  ml: i ? '-18px' : 0,
+                  outline: `4px solid ${WW.bg}`,
+                }}
+              />
+            ))}
+          </Box>
+        )}
+        <Box
+          component="h1"
+          id="community-title"
+          sx={{
+            ...displaySx,
+            fontSize: { xs: 44, md: 'clamp(56px, 7vw, 96px)' },
+            textWrap: 'balance',
+          }}
+        >
+          {t('community.hero.title')}
+        </Box>
+        <Box
+          component="p"
+          sx={{
+            m: '18px 0 28px',
+            fontFamily: WW.serif,
+            fontSize: { xs: 18, md: 21 },
+            color: WW.soft,
+            maxWidth: 620,
+          }}
+        >
+          {t('community.hero.subtitle')}
+        </Box>
+        <WwPills
+          label={t('community.hero.title')}
+          value={tab}
+          onChange={onTabChange}
+          options={[
+            { id: 0, label: t('community.tab.discover') },
+            { id: 1, label: t('community.tab.friends'), count: friendsCount },
+          ]}
         />
-      </MotionBox>
+      </Box>
     </Box>
   );
 }
@@ -91,6 +115,7 @@ function FriendsPageContent() {
     search,
     setSearch,
     users,
+    isAddingFriend,
     successMessage,
     setSuccessMessage,
     errorMessage,
@@ -99,54 +124,24 @@ function FriendsPageContent() {
   } = useUserSearch(currentUser?.id, data ?? []);
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: 'transparent',
-        position: 'relative',
-        overflow: 'hidden',
-        pb: { xs: '80px', md: '120px' },
-      }}
-    >
-      <Box
-        sx={{
-          ...GLOW_SX,
-          top: '0%',
-          right: '10%',
-          width: 600,
-          height: 500,
-          background:
-            'radial-gradient(ellipse, rgba(147,51,234,0.1) 0%, transparent 70%)',
-        }}
+    <Box sx={{ width: '100%', pb: { xs: '100px', md: '120px' } }}>
+      <CommunityHero
+        tab={tab}
+        friends={data ?? []}
+        friendsCount={count}
+        onTabChange={setTab}
       />
-      <Box
-        sx={{
-          ...GLOW_SX,
-          top: '5%',
-          left: '5%',
-          width: 500,
-          height: 450,
-          background:
-            'radial-gradient(ellipse, rgba(99,102,241,0.07) 0%, transparent 70%)',
-        }}
-      />
-      <CommunityHero tab={tab} friendsCount={count} onTabChange={setTab} />
 
       <Box
         sx={{
-          width: '100%',
-          maxWidth: { xs: '100%', xl: '1400px' },
-          px: { xs: 2, sm: 4, md: 6, lg: 8 },
-          ...bigPage(),
+          ...pageSx,
         }}
       >
         {tab === 0 && (
           <DiscoverTab
             search={search}
             users={users}
+            isAddingFriend={isAddingFriend}
             successMessage={successMessage}
             errorMessage={errorMessage}
             onSearchChange={setSearch}

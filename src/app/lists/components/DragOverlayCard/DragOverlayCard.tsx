@@ -1,74 +1,25 @@
 'use client';
 
+import { WwCover } from '@/app/components/ww/WwCover';
+import { Box } from '@mui/material';
 import React from 'react';
-import { Box, Typography } from '@mui/material';
-import Image from 'next/image';
-import { lora } from '@/utils/fonts/fonts';
-import { useStatusConfig } from '../../hooks/useStatusConfig';
+import { ListBookInfo } from '../BookGridCard/ListBookInfo';
 import { EnrichedItem } from '../listDetail.types';
-import {
-  ListItemByline,
-  ListItemStatusChip,
-} from '../ListItemChips/ListItemChips';
 
 export const DragOverlayCard: React.FC<{
   item: EnrichedItem;
   width: number;
-}> = ({ item, width }) => {
-  const STATUS_CONFIG = useStatusConfig();
-  const statusInfo = item.status ? STATUS_CONFIG[item.status] : null;
-  return (
-    <Box
-      sx={{
-        width,
-        borderRadius: '16px',
-        overflow: 'hidden',
-        border: '1px solid rgba(168,85,247,0.5)',
-        background: 'rgba(168,85,247,0.06)',
-        boxShadow: '0 16px 48px rgba(0,0,0,0.7)',
-        pointerEvents: 'none',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <ListItemStatusChip statusInfo={statusInfo} />
-      <Box sx={{ position: 'relative', width: '100%', paddingTop: '150%' }}>
-        <Image
-          src={item.coverUrl}
-          alt={item.title}
-          fill
-          style={{ objectFit: 'cover' }}
-          sizes="20vw"
-          unoptimized
-        />
-      </Box>
-      <Box
-        sx={{
-          p: '14px 16px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '6px',
-        }}
-      >
-        <Typography
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontWeight: 800,
-            fontSize: '0.95rem',
-            color: '#fff',
-            lineHeight: 1.3,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {item.title || item.id}
-        </Typography>
-        <ListItemByline
-          authorName={item.authorName}
-          seriesName={item.seriesName}
-        />
-      </Box>
+}> = ({ item, width }) => (
+  <Box
+    sx={{
+      width,
+      pointerEvents: 'none',
+      transform: 'rotate(-2deg) scale(1.03)',
+    }}
+  >
+    <Box sx={{ boxShadow: '0 32px 64px rgba(0,0,0,.8)' }}>
+      <WwCover src={item.coverUrl} title={item.title} width="100%" />
     </Box>
-  );
-};
+    <ListBookInfo item={item} />
+  </Box>
+);

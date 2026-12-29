@@ -14,7 +14,7 @@ import {
   Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
+import { WW } from '@/app/components/ww/tokens';
 import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
@@ -74,7 +74,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
     },
     '& .MuiInputLabel-root': {
       fontFamily: lora.style.fontFamily,
-      color: 'rgba(255,255,255,0.4)',
+      color: WW.mute,
       '&.Mui-focused': { color: '#a855f7' },
     },
   };
@@ -85,15 +85,12 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
       onClose={handleClose}
       maxWidth="xs"
       fullWidth
-      slotProps={{
-        paper: {
-          sx: {
-            background: 'rgba(18,10,30,0.97)',
-            backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255,255,255,0.08)',
-            borderRadius: '20px',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
-          },
+      PaperProps={{
+        sx: {
+          background: WW.raised,
+          backgroundImage: 'none',
+          borderRadius: '24px',
+          boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
         },
       }}
     >
@@ -107,12 +104,11 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
           color: '#fff',
         }}
       >
-        <FormatListBulletedIcon sx={{ color: '#a855f7', fontSize: 22 }} />
         <Typography
           sx={{
             fontFamily: lora.style.fontFamily,
-            fontWeight: 700,
-            fontSize: 18,
+            fontWeight: 600,
+            fontSize: 24,
             flex: 1,
           }}
         >
@@ -121,7 +117,8 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
         <IconButton
           onClick={handleClose}
           size="small"
-          sx={{ color: 'rgba(255,255,255,0.4)' }}
+          aria-label={t('activity.likes.close')}
+          sx={{ color: WW.soft }}
         >
           <CloseIcon fontSize="small" />
         </IconButton>
@@ -139,7 +136,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
             onChange={(e) => setName(e.target.value)}
             fullWidth
             required
-            slotProps={{ htmlInput: { maxLength: 100 } }}
+            inputProps={{ maxLength: 100 }}
             sx={inputSx}
           />
           <TextField
@@ -149,7 +146,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
             fullWidth
             multiline
             rows={3}
-            slotProps={{ htmlInput: { maxLength: 500 } }}
+            inputProps={{ maxLength: 500 }}
             sx={inputSx}
           />
           <FormControlLabel
@@ -176,7 +173,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
                 <Typography
                   sx={{
                     fontFamily: lora.style.fontFamily,
-                    fontSize: 14,
+                    fontSize: 16,
                     color: '#fff',
                   }}
                 >
@@ -190,8 +187,8 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
                 <Typography
                   sx={{
                     fontFamily: lora.style.fontFamily,
-                    fontSize: 12,
-                    color: 'rgba(255,255,255,0.45)',
+                    fontSize: 14,
+                    color: WW.mute,
                   }}
                 >
                   {t(
@@ -211,12 +208,15 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
             sx={{
               fontFamily: lora.style.fontFamily,
               fontWeight: 700,
-              background: 'linear-gradient(135deg, #9333ea 0%, #7e22ce 100%)',
+              background: WW.purple,
+              boxShadow: 'none',
               textTransform: 'none',
-              borderRadius: '10px',
-              py: 1.2,
+              borderRadius: '14px',
+              fontSize: 17,
+              py: 1.4,
               '&:hover': {
-                background: 'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
+                background: WW.purpleHover,
+                boxShadow: 'none',
               },
               '&:disabled': { opacity: 0.5 },
             }}

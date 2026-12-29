@@ -1,0 +1,124 @@
+import HardcoverBook from '@/domain/HardcoverBook';
+import {
+  activityTitle,
+  finishedByDay,
+  finishedInYear,
+  goalPace,
+  greetingKey,
+  matchesFeedFilter,
+  recentlyFinished,
+  splitActivityText,
+} from './homeData';
+
+const book = (
+  id: string,
+  status: string,
+  endDate?: string,
+  extra: Partial<HardcoverBook> = {}
+) =>
+  ({
+    id,
+    title: `T${id}`,
+    series: [],
+    cover: { url: `https://assets.hardcover.app/${id}.jpg`, color: '#123456' },
+    pageCount: 300,
+    author: { id: 1, name: 'A', image: { url: '' }, biography: '' },
+    description: '',
+    averageRating: 4,
+    userData: { status, endDate, rating: 4 },
+    ...extra,
+  }) as unknown as HardcoverBook;
+
+const library = [
+  book('a', 'READ', '2026-12-03T10:00:00Z'),
+  book('b', 'READ', '2026-12-19T10:00:00Z'),
+  book('c', 'READ', '2026-11-02T10:00:00Z'),
+  book('d', 'READING', '2026-12-05T10:00:00Z'),
+  book('e', 'READ'),
+  book('f', 'READ', 'not a date'),
+  book('g', 'READ', '2025-06-01T10:00:00Z', {
+    cover: undefined as unknown as HardcoverBook['cover'],
+  }),
+];
+
+describe('homeData', () => {
+  it('maps the books finished in a month by day', () => {
+    const days = finishedByDay(library, 2026, 11);
+    expect(
+      Object.keys(days)
+        .map(Number)
+        .sort((x, y) => x - y)
+    ).toEqual([3, 19]);
+    expect(days[3]).toMatchObject({
+      id: 'a',
+      title: 'Ta',
+      color: '#123456',
+      rating: 4,
+    });
+  });
+
+  it('lists the latest finished books and counts a year', () => {
+    expect(recentlyFinished(library, 2).map((b) => b.id)).toEqual(['b', 'a']);
+    expect(recentlyFinished(library).length).toBe(3);
+    expect(finishedInYear(library, 2026)).toBe(3);
+    expect(finishedInYear([undefined as unknown as HardcoverBook], 2026)).toBe(
+      0
+    );
+    expect(
+      recentlyFinished([
+        book('g', 'READ', '2025-06-01T10:00:00Z', {
+          cover: undefined as unknown as HardcoverBook['cover'],
+        }),
+      ])[0].color
+    ).toBe('#2A2233');
+  });
+
+  it('measures the pace against an even year', () => {
+    expect(goalPace(15, 30, new Date(2026, 6, 2))).toBe(0);
+    expect(goalPace(20, 30, new Date(2026, 6, 2))).toBe(5);
+    expect(goalPace(0, 12, new Date(2026, 11, 31))).toBe(-12);
+  });
+
+  it('filters the feed by kind of activity', () => {
+    const done = 'Ana has finished reading "Circe" by M.';
+    expect(matchesFeedFilter(done, 'all')).toBe(true);
+    expect(matchesFeedFilter(done, 'done')).toBe(true);
+    expect(matchesFeedFilter(done, 'start')).toBe(false);
+    expect(
+      matchesFeedFilter(
+        'Ana has given a rating of 4 stars to "X" by Y.',
+        'review'
+      )
+    ).toBe(true);
+    expect(
+      matchesFeedFilter('Ana has started reading "X" by Y.', 'start')
+    ).toBe(true);
+  });
+
+  it('splits a sentence around the name and the title', () => {
+    expect(
+      splitActivityText('Ana ha terminado "Circe" de M.', 'Ana', 'Circe')
+    ).toEqual({
+      who: 'Ana',
+      before: ' ha terminado ',
+      title: 'Circe',
+      after: ' de M.',
+    });
+    expect(splitActivityText('Alguien leyó algo', 'Ana', null)).toEqual({
+      who: '',
+      before: 'Alguien leyó algo',
+      title: '',
+      after: '',
+    });
+    expect(splitActivityText('Ana leyó X', null, 'Circe').title).toBe('');
+  });
+
+  it('reads the title and picks a greeting', () => {
+    expect(activityTitle('x "Dune" y')).toBe('Dune');
+    expect(activityTitle('no title')).toBeNull();
+    expect(greetingKey(8)).toBe('morning');
+    expect(greetingKey(16)).toBe('afternoon');
+    expect(greetingKey(23)).toBe('evening');
+    expect(greetingKey(3)).toBe('evening');
+  });
+});

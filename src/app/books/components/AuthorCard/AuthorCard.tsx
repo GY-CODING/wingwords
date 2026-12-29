@@ -1,108 +1,53 @@
 'use client';
 
 import { AuthorSearchResult } from '@/app/actions/book/queryAuthors';
+import { WwAvatar } from '@/app/components/ww/WwAvatar';
+import { pressSx, WW } from '@/app/components/ww/tokens';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
-import { lora } from '@/utils/fonts/fonts';
-import { Avatar, Box, Typography } from '@mui/material';
-import { motion } from 'framer-motion';
+import { Box } from '@mui/material';
 import Link from 'next/link';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const MotionBox = motion(Box) as any;
 
 interface AuthorCardProps {
   author: AuthorSearchResult;
 }
 
-export function AuthorCard({ author }: Readonly<AuthorCardProps>) {
+export function AuthorCard({ author }: AuthorCardProps) {
   const { t } = useTranslation();
-  const booksKey =
-    author.booksCount === 1
-      ? 'library.author.books'
-      : 'library.author.books.plural';
-  const booksLabel =
-    author.booksCount > 0
-      ? `${author.booksCount} ${t(booksKey)}`
-      : t('library.author.label');
   return (
-    <MotionBox
+    <Box
       component={Link}
       href={`/authors/${author.id}`}
-      whileHover={{ y: -4, scale: 1.02 }}
-      transition={{ duration: 0.2 }}
       sx={{
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         gap: 2,
-        px: 2.5,
-        py: 2,
-        borderRadius: '14px',
-        background: 'rgba(255,255,255,0.03)',
-        border: '1px solid rgba(255,255,255,0.06)',
+        p: 3,
+        height: '100%',
+        boxSizing: 'border-box',
+        borderRadius: '24px',
+        textAlign: 'center',
         textDecoration: 'none',
-        cursor: 'pointer',
-        transition: 'border-color 0.2s, background 0.2s',
-        '&:hover': {
-          borderColor: 'rgba(147,51,234,0.35)',
-          background: 'rgba(147,51,234,0.06)',
-        },
+        fontFamily: WW.serif,
+        ...pressSx,
+        '&:hover': { background: WW.surface },
+        '&:focus-visible': { outline: `2px solid ${WW.lilac}` },
       }}
     >
-      <Avatar
-        src={author.image?.url}
-        alt={author.name}
-        sx={{
-          width: 52,
-          height: 52,
-          flexShrink: 0,
-          border: '2px solid rgba(147,51,234,0.25)',
-          background: 'rgba(147,51,234,0.15)',
-          fontFamily: lora.style.fontFamily,
-          fontSize: '1.2rem',
-          fontWeight: 700,
-          color: '#c084fc',
-        }}
-      >
-        {author.name.charAt(0)}
-      </Avatar>
-
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography
-          noWrap
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontWeight: 700,
-            fontSize: '0.95rem',
-            color: '#fff',
-            lineHeight: 1.3,
-          }}
+      <WwAvatar name={author.name} src={author.image?.url} size={128} />
+      <Box>
+        <Box
+          component="h3"
+          sx={{ m: 0, fontSize: 20, fontWeight: 600, color: WW.ink }}
         >
           {author.name}
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: '0.78rem',
-            color: 'rgba(255,255,255,0.4)',
-            mt: 0.25,
-          }}
-        >
-          {booksLabel}
-        </Typography>
+        </Box>
+        <Box sx={{ mt: 0.5, fontSize: 16, color: WW.mute }}>
+          {author.booksCount > 0
+            ? `${author.booksCount} ${author.booksCount !== 1 ? t('library.author.books.plural') : t('library.author.books')}`
+            : t('library.author.label')}
+        </Box>
       </Box>
-
-      {/* Arrow hint */}
-      <Typography
-        sx={{
-          fontSize: '1rem',
-          color: 'rgba(147,51,234,0.5)',
-          flexShrink: 0,
-          transition: 'color 0.2s',
-          '.MuiBox-root:hover &': { color: '#c084fc' },
-        }}
-      >
-        →
-      </Typography>
-    </MotionBox>
+    </Box>
   );
 }

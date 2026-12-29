@@ -1,20 +1,16 @@
 'use client';
 
-import React from 'react';
-import { Box, IconButton, Skeleton, Typography } from '@mui/material';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { WwCover } from '@/app/components/ww/WwCover';
+import { WW } from '@/app/components/ww/tokens';
+import { IconButton } from '@/app/profile/components/Library/IconButton';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import Image from 'next/image';
+import { Box, Skeleton } from '@mui/material';
 import Link from 'next/link';
-import { lora } from '@/utils/fonts/fonts';
-import { useTranslation } from '@/hooks/useTranslation';
-import { useStatusConfig } from '../../hooks/useStatusConfig';
+import React from 'react';
 import { EnrichedItem } from '../listDetail.types';
-import {
-  ListItemByline,
-  ListItemStatusChip,
-} from '../ListItemChips/ListItemChips';
+import { ListBookInfo } from './ListBookInfo';
 
 interface BookGridCardProps {
   item: EnrichedItem;
@@ -36,52 +32,6 @@ export const BookGridCard: React.FC<BookGridCardProps> = ({
     isDragging,
   } = useSortable({ id: item.id });
   const { t } = useTranslation();
-  const STATUS_CONFIG = useStatusConfig();
-  const statusInfo = item.status ? STATUS_CONFIG[item.status] : null;
-
-  // While Hardcover enrichment is pending, show a placeholder skeleton
-  if (item.isEnriching) {
-    return (
-      <Box
-        ref={setNodeRef}
-        style={{ transform: CSS.Transform.toString(transform), transition }}
-        {...(canEdit ? { ...attributes, ...listeners } : {})}
-        sx={{
-          borderRadius: '16px',
-          overflow: 'hidden',
-          border: '1px solid rgba(255,255,255,0.06)',
-          background: 'rgba(255,255,255,0.03)',
-        }}
-      >
-        <Skeleton
-          variant="rectangular"
-          sx={{ paddingTop: '150%', bgcolor: 'rgba(255,255,255,0.07)' }}
-        />
-        <Box
-          sx={{
-            p: '14px 16px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            background: 'rgba(255,255,255,0.02)',
-          }}
-        >
-          <Skeleton
-            variant="text"
-            width="75%"
-            height={16}
-            sx={{ bgcolor: 'rgba(255,255,255,0.06)' }}
-          />
-          <Skeleton
-            variant="text"
-            width="50%"
-            height={12}
-            sx={{ bgcolor: 'rgba(255,255,255,0.04)' }}
-          />
-        </Box>
-      </Box>
-    );
-  }
 
   return (
     <Box
@@ -94,118 +44,70 @@ export const BookGridCard: React.FC<BookGridCardProps> = ({
       {...(canEdit ? { ...attributes, ...listeners } : {})}
       sx={{
         position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        borderRadius: '16px',
-        overflow: 'hidden',
-        border: '1px solid rgba(255,255,255,0.06)',
-        background: 'rgba(255,255,255,0.03)',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+        minWidth: 0,
+        borderRadius: '6px',
         cursor: canEdit ? 'grab' : 'default',
-        transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-        '&:hover': {
-          borderColor: 'rgba(168,85,247,0.4)',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.35)',
-        },
-        '&:hover .card-remove': { opacity: 1 },
         '&:active': { cursor: canEdit ? 'grabbing' : 'default' },
+        '&:focus-visible': {
+          outline: `2px solid ${WW.lilac}`,
+          outlineOffset: '6px',
+        },
+        // Always there on touch, where nothing can be hovered.
+        '@media (hover:hover) and (pointer:fine)': {
+          '& .card-remove': { opacity: 0, transition: 'opacity .15s' },
+          '&:hover .card-remove, &:focus-within .card-remove': { opacity: 1 },
+        },
       }}
     >
-      <ListItemStatusChip statusInfo={statusInfo} />
-
-      {/* Remove button */}
-      {canEdit && (
-        <Box
-          className="card-remove"
-          onPointerDown={(e) => e.stopPropagation()}
+      {item.isEnriching ? (
+        <Skeleton
+          variant="rounded"
           sx={{
-            position: 'absolute',
-            top: 8,
-            left: 8,
-            zIndex: 3,
-            opacity: 0,
-            transition: 'opacity 0.12s ease',
+            height: 'auto',
+            aspectRatio: '2 / 3',
+            borderRadius: '6px',
+            bgcolor: WW.surface,
           }}
-        >
-          <IconButton
-            aria-label={t('lists.detail.remove')}
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemove(item.id);
-            }}
+        />
+      ) : (
+        <>
+          <Box
+            component={Link}
+            href={`/books/${item.id}`}
+            draggable={false}
+            onClick={(e: React.MouseEvent) => isDragging && e.preventDefault()}
             sx={{
-              background: 'rgba(0,0,0,0.6)',
-              backdropFilter: 'blur(4px)',
-              color: 'rgba(255,255,255,0.7)',
-              width: 26,
-              height: 26,
-              '&:hover': { background: 'rgba(239,68,68,0.9)', color: '#fff' },
+              display: 'block',
+              color: 'inherit',
+              textDecoration: 'none',
+              borderRadius: '6px',
+              '&:focus-visible': {
+                outline: `2px solid ${WW.lilac}`,
+                outlineOffset: '4px',
+              },
             }}
           >
-            <DeleteOutlineIcon sx={{ fontSize: 14 }} />
-          </IconButton>
-        </Box>
+            <Box sx={{ boxShadow: '0 18px 36px -8px rgba(0,0,0,.7)' }}>
+              <WwCover src={item.coverUrl} title={item.title} width="100%" />
+            </Box>
+            <ListBookInfo item={item} />
+          </Box>
+          {canEdit && (
+            <Box
+              className="card-remove"
+              onPointerDown={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+              sx={{ position: 'absolute', top: 8, right: 8 }}
+            >
+              <IconButton
+                icon="close"
+                label={`${t('lists.detail.remove')}: ${item.title}`}
+                onClick={() => onRemove(item.id)}
+              />
+            </Box>
+          )}
+        </>
       )}
-
-      {/* Cover */}
-      <Box
-        component={Link}
-        href={`/books/${item.id}`}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => isDragging && e.preventDefault()}
-        sx={{
-          display: 'block',
-          position: 'relative',
-          width: '100%',
-          paddingTop: '150%',
-          overflow: 'hidden',
-          flexShrink: 0,
-        }}
-      >
-        <Image
-          src={item.coverUrl}
-          alt={item.title}
-          fill
-          style={{ objectFit: 'cover' }}
-          sizes="(max-width:600px) 50vw, (max-width:900px) 33vw, 20vw"
-          unoptimized
-        />
-      </Box>
-
-      {/* Info */}
-      <Box
-        sx={{
-          p: '14px 16px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '6px',
-          flex: 1,
-          background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, transparent 100%)',
-        }}
-      >
-        <Typography
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontWeight: 800,
-            fontSize: '0.95rem',
-            color: '#fff',
-            lineHeight: 1.3,
-            letterSpacing: '.04rem',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {item.title || item.id}
-        </Typography>
-
-        <ListItemByline
-          authorName={item.authorName}
-          seriesName={item.seriesName}
-        />
-      </Box>
     </Box>
   );
 };

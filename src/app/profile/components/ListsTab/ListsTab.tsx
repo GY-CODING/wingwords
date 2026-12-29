@@ -1,16 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, Button, Typography } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import { lora } from '@/utils/fonts/fonts';
+import { Box, Skeleton, Typography } from '@mui/material';
+import { WwButton } from '@/app/components/ww/WwButton';
+import { WW } from '@/app/components/ww/tokens';
 import { useLists } from '@/hooks/useLists';
 import { useTranslation } from '@/hooks/useTranslation';
 import { BookList, CreateBookListPayload } from '@/domain/list.model';
 import { ListCard } from '../ListCard/ListCard';
 import { CreateListModal } from '../CreateListModal/CreateListModal';
-import { ListsEmptyState } from './ListsEmptyState';
-import { ListsGridSkeleton } from './ListsTabSkeleton';
+import { EmptyShelf } from '@/app/components/ww/EmptyShelf';
+import { LibraryIcon } from '../Library/icons';
 import { LIST_CARD_SX, SortableListsGrid } from './SortableListsGrid';
 
 interface ListsTabProps {
@@ -54,8 +54,22 @@ function OwnLists() {
 
   if (isLoading) {
     return (
-      <Box sx={{ pt: 3 }}>
-        <ListsGridSkeleton />
+      <Box
+        aria-busy="true"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          gap: 3,
+        }}
+      >
+        {[0, 1].map((i) => (
+          <Skeleton
+            key={i}
+            variant="rounded"
+            height={250}
+            sx={{ bgcolor: WW.surface, borderRadius: '24px' }}
+          />
+        ))}
       </Box>
     );
   }
@@ -63,7 +77,11 @@ function OwnLists() {
   return (
     <>
       {lists.length === 0 ? (
-        <ListsEmptyState onCreate={() => setModalOpen(true)} />
+        <EmptyShelf
+          title={t('lists.tab.empty')}
+          action={t('lists.tab.create')}
+          onAction={() => setModalOpen(true)}
+        />
       ) : (
         <>
           <Box
@@ -77,35 +95,22 @@ function OwnLists() {
           >
             <Typography
               sx={{
-                fontFamily: lora.style.fontFamily,
-                fontSize: 12,
-                color: 'rgba(255,255,255,0.3)',
+                fontFamily: WW.serif,
+                fontSize: 16,
+                color: WW.mute,
                 visibility: lists.length > 1 ? 'visible' : 'hidden',
               }}
             >
               {t('lists.tab.drag-to-reorder')}
             </Typography>
-            <Button
-              startIcon={<AddIcon />}
+            <WwButton
+              variant="outline"
+              size="sm"
+              startIcon={<LibraryIcon name="plus" size={18} />}
               onClick={() => setModalOpen(true)}
-              size="small"
-              sx={{
-                fontFamily: lora.style.fontFamily,
-                fontWeight: 600,
-                textTransform: 'none',
-                background: 'rgba(147,51,234,0.12)',
-                color: '#e9d5ff',
-                border: '1px solid rgba(147,51,234,0.35)',
-                borderRadius: '10px',
-                px: 2,
-                '&:hover': {
-                  background: 'rgba(147,51,234,0.2)',
-                  borderColor: 'rgba(147,51,234,0.6)',
-                },
-              }}
             >
               {t('lists.tab.new-list')}
-            </Button>
+            </WwButton>
           </Box>
           <SortableListsGrid
             lists={lists}
@@ -133,7 +138,7 @@ interface ListsGridProps {
 
 function ListsGrid({ lists, getHref }: Readonly<ListsGridProps>) {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
       {lists.map((list) => (
         <Box
           key={list.id}

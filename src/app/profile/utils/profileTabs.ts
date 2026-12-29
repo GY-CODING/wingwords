@@ -15,6 +15,19 @@ export function resolveProfileTab(tab: number, showListsTab: boolean): number {
   return !showListsTab && tab === PROFILE_TABS.LISTS ? LISTS_FALLBACK_TAB : tab;
 }
 
-export function profileTabHref(basePath: string, tab: number): string {
-  return tab === PROFILE_TABS.LIBRARY ? basePath : `${basePath}?tab=${tab}`;
+/** The tab in the address; the library when there is none or it is unknown. */
+export function parseProfileTab(value: string | null): number {
+  const tab = Number(value);
+  return (Object.values(PROFILE_TABS) as number[]).includes(tab)
+    ? tab
+    : PROFILE_TABS.LIBRARY;
+}
+
+/** The same address on another tab, with the library filters untouched. */
+export function profileTabSearch(search: string, tab: number): string {
+  const params = new URLSearchParams(search);
+  if (tab === PROFILE_TABS.LIBRARY) params.delete('tab');
+  else params.set('tab', String(tab));
+  const query = params.toString();
+  return query && `?${query}`;
 }

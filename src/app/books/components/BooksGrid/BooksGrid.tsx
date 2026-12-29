@@ -1,140 +1,159 @@
 'use client';
 
+import { WwCover } from '@/app/components/ww/WwCover';
+import { WwStars } from '@/app/components/ww/WwStars';
+import { WW } from '@/app/components/ww/tokens';
 import HardcoverBook from '@/domain/HardcoverBook';
+import { getBookDisplayData } from '@/hooks/useBookDisplay';
+import { useTranslation } from '@/hooks/useTranslation';
 import { Box, Skeleton } from '@mui/material';
-import { motion, AnimatePresence } from 'framer-motion';
-import { BookCard } from '@/app/components/atoms/BookCard/BookCard';
-import { bigAutoGrid } from '@/utils/layout/bigScreen';
-import { range } from '@/utils/functions/range';
+import Link from 'next/link';
+import React from 'react';
 
-const MotionBox = motion(Box);
-
-// Grid real: con flex-wrap y anchos calc(50% - 6px) el hueco de 14px hacía
-// que entre 900 y 1200px solo cupiera una tarjeta por fila.
 const GRID_SX = {
+  listStyle: 'none',
+  m: 0,
+  p: 0,
   width: '100%',
   display: 'grid',
   gridTemplateColumns: {
-    xs: '1fr',
-    sm: 'repeat(2, minmax(0, 1fr))',
-    lg: 'repeat(3, minmax(0, 1fr))',
+    xs: 'repeat(2, minmax(0, 1fr))',
+    sm: 'repeat(3, minmax(0, 1fr))',
+    md: 'repeat(4, minmax(0, 1fr))',
+    lg: 'repeat(5, minmax(0, 1fr))',
   },
-  gap: { xs: '8px', sm: '12px', md: '14px' },
-  alignItems: 'stretch',
-  ...bigAutoGrid(380),
-};
+  gap: { xs: '32px 18px', md: '48px 32px' },
+} as const;
 
 interface BooksGridProps {
   books: HardcoverBook[];
   isLoading: boolean;
 }
 
-function BookCardSkeleton() {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'row',
-        gap: { xs: '10px', md: '16px' },
-        p: { xs: '10px', sm: '12px', md: '16px' },
-        background: 'rgba(255,255,255,0.03)',
-        borderRadius: { xs: '16px', md: '20px' },
-        border: '1px solid rgba(255,255,255,0.06)',
-        height: '100%',
-      }}
-    >
-      <Skeleton
-        variant="rectangular"
-        sx={{
-          width: { xs: '64px', sm: '80px', md: '104px' },
-          flexShrink: 0,
-          // La portada real marca el alto de la tarjeta (proporción 2:3)
-          height: 'auto',
-          aspectRatio: '2 / 3',
-          alignSelf: 'flex-start',
-          borderRadius: { xs: '10px', md: '12px' },
-          bgcolor: 'rgba(255,255,255,0.06)',
-        }}
-      />
-      {/* Mismas filas que BookCard: título, autor, chip de saga y valoración */}
-      <Box
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          gap: { xs: '5px', md: '7px' },
-        }}
-      >
-        <Box>
-          <Skeleton
-            variant="text"
-            width="70%"
-            height={26}
-            sx={{ bgcolor: 'rgba(255,255,255,0.07)' }}
-          />
-          <Skeleton
-            variant="text"
-            width="45%"
-            height={22}
-            sx={{ bgcolor: 'rgba(255,255,255,0.05)', mt: 0.5 }}
-          />
-          <Skeleton
-            variant="rounded"
-            width="50%"
-            height={25}
-            sx={{
-              bgcolor: 'rgba(255,255,255,0.05)',
-              borderRadius: '8px',
-              mt: 0.75,
-            }}
-          />
-        </Box>
-        <Skeleton
-          variant="text"
-          width={44}
-          height={20}
-          sx={{ bgcolor: 'rgba(255,255,255,0.04)' }}
-        />
-      </Box>
-    </Box>
-  );
-}
-
 export const BooksGrid: React.FC<BooksGridProps> = ({ books, isLoading }) => {
+  const { t } = useTranslation();
   if (isLoading) {
     return (
-      <Box sx={GRID_SX}>
-        {range(6).map((i) => (
-          <Box key={i} sx={{ minWidth: 0 }}>
-            <BookCardSkeleton />
-          </Box>
+      <Box aria-busy="true" sx={GRID_SX}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <Skeleton
+            key={i}
+            variant="rounded"
+            sx={{
+              height: 'auto',
+              aspectRatio: '2 / 3',
+              borderRadius: '6px',
+              bgcolor: WW.surface,
+            }}
+          />
         ))}
       </Box>
     );
   }
 
   return (
-    <Box sx={GRID_SX}>
-      <AnimatePresence mode="popLayout">
-        {books.map((book, index) => (
-          <MotionBox
+    <Box component="ul" sx={GRID_SX}>
+      {books.map((book) => {
+        const shown = getBookDisplayData(book);
+        if (!shown) return null;
+        const series = book.series?.[0]?.name;
+        return (
+          <Box
+            component="li"
             key={book.id}
-            layout
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={{
-              duration: 0.2,
-              delay: Math.min(index * 0.02, 0.1),
-            }}
-            sx={{ minWidth: 0 }}
+            sx={{ minWidth: 0, fontFamily: WW.serif }}
           >
-            <BookCard book={book} />
-          </MotionBox>
-        ))}
-      </AnimatePresence>
+            <Box
+              component={Link}
+              href={`/books/${book.id}`}
+              prefetch={false}
+              sx={{
+                display: 'block',
+                perspective: '900px',
+                color: WW.ink,
+                textDecoration: 'none',
+                borderRadius: '6px',
+                '& .cover': {
+                  boxShadow: '0 18px 36px -8px rgba(0,0,0,.7)',
+                  transition: `transform .3s ${WW.ease}`,
+                },
+                '@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion: no-preference)':
+                  {
+                    '&:hover .cover': {
+                      transform: 'rotateY(-14deg) translateZ(18px)',
+                    },
+                  },
+                '&:focus-visible': {
+                  outline: `2px solid ${WW.lilac}`,
+                  outlineOffset: '6px',
+                },
+              }}
+            >
+              <Box className="cover">
+                <WwCover
+                  src={shown.coverUrl}
+                  title={shown.title}
+                  color={book.cover?.color}
+                  width="100%"
+                />
+              </Box>
+              <Box
+                component="h3"
+                sx={{
+                  m: '16px 0 0',
+                  fontSize: { xs: 17, md: 19 },
+                  fontWeight: 600,
+                  lineHeight: 1.25,
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                }}
+              >
+                {shown.title}
+              </Box>
+            </Box>
+            <Box sx={{ mt: 0.5, fontSize: 16, color: WW.soft }}>
+              {shown.author}
+            </Box>
+            {series && (
+              <Box
+                sx={{
+                  fontSize: 15,
+                  color: WW.lilac,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {series}
+              </Box>
+            )}
+            {(book.averageRating ?? 0) > 0 && (
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  mt: 0.75,
+                  fontSize: 15,
+                  color: WW.mute,
+                }}
+              >
+                <WwStars
+                  value={book.averageRating}
+                  tone="average"
+                  size={15}
+                  label={t('ww.rating.of5', {
+                    rating: book.averageRating.toFixed(1),
+                  })}
+                />
+                {book.averageRating.toFixed(1)}
+              </Box>
+            )}
+          </Box>
+        );
+      })}
     </Box>
   );
 };

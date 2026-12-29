@@ -6,6 +6,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
 import { EListVisibility } from '@/domain/list.model';
 import { useTranslation } from '@/hooks/useTranslation';
+import { WW } from '@/app/components/ww/tokens';
 import { lora } from '@/utils/fonts/fonts';
 
 interface ListVisibilityBadgeProps {
@@ -22,17 +23,15 @@ const VISIBILITY_UI = {
     Icon: PublicOutlinedIcon,
     labelKey: 'lists.visibility.public',
     hintKey: 'lists.visibility.public.hint',
-    color: '#c084fc',
-    background: 'rgba(168,85,247,0.12)',
-    border: 'rgba(168,85,247,0.35)',
+    color: WW.lavender,
+    background: WW.tint,
   },
   [EListVisibility.PRIVATE]: {
     Icon: LockOutlinedIcon,
     labelKey: 'lists.visibility.private',
     hintKey: 'lists.visibility.private.hint',
-    color: 'rgba(255,255,255,0.6)',
-    background: 'rgba(255,255,255,0.04)',
-    border: 'rgba(255,255,255,0.12)',
+    color: WW.soft,
+    background: 'rgba(255,255,255,.1)',
   },
 } as const;
 
@@ -73,26 +72,25 @@ export function ListVisibilityBadge({
         display: 'inline-flex',
         alignItems: 'center',
         gap: 0.5,
-        height: compact ? 20 : 24,
-        px: compact ? 0.5 : 1,
+        height: compact ? 20 : 32,
+        px: compact ? 0.5 : 1.5,
         borderRadius: '12px',
         color: ui.color,
         background: ui.background,
-        border: `1px solid ${ui.border}`,
         cursor: isInteractive ? 'pointer' : 'default',
-        transition: 'background-color 0.2s, border-color 0.2s',
+        transition: 'filter .2s',
         '&.Mui-disabled': { color: ui.color, opacity: disabled ? 0.6 : 1 },
-        '&:hover': isInteractive ? { borderColor: ui.color } : {},
+        '&:hover': isInteractive ? { filter: 'brightness(1.25)' } : {},
         '&:focus-visible': { outline: `2px solid ${ui.color}` },
       }}
     >
-      <ui.Icon sx={{ fontSize: compact ? 12 : 14 }} />
+      <ui.Icon sx={{ fontSize: compact ? 12 : 17 }} />
       {!compact && (
         <Typography
           component="span"
           sx={{
             fontFamily: lora.style.fontFamily,
-            fontSize: 11,
+            fontSize: 14,
             lineHeight: 1,
           }}
         >

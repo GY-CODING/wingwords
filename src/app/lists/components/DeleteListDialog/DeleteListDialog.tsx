@@ -9,6 +9,7 @@ import {
   DialogContentText,
   DialogTitle,
 } from '@mui/material';
+import { WW } from '@/app/components/ww/tokens';
 import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -26,21 +27,19 @@ export function DeleteListDialog({
   isDeleting,
   onCancel,
   onConfirm,
-}: Readonly<DeleteListDialogProps>) {
+}: DeleteListDialogProps) {
   const { t } = useTranslation();
 
   return (
     <Dialog
       open={open}
       onClose={() => !isDeleting && onCancel()}
-      slotProps={{
-        paper: {
-          sx: {
-            background: 'rgba(20,12,35,0.98)',
-            border: '1px solid rgba(239,68,68,0.2)',
-            borderRadius: '16px',
-            backdropFilter: 'blur(16px)',
-          },
+      PaperProps={{
+        sx: {
+          background: WW.raised,
+          backgroundImage: 'none',
+          borderRadius: '16px',
+          backdropFilter: 'blur(16px)',
         },
       }}
     >
@@ -57,7 +56,7 @@ export function DeleteListDialog({
         <DialogContentText
           sx={{
             fontFamily: lora.style.fontFamily,
-            color: 'rgba(255,255,255,0.55)',
+            color: WW.soft,
             fontSize: 14,
           }}
         >
@@ -71,7 +70,7 @@ export function DeleteListDialog({
           sx={{
             fontFamily: lora.style.fontFamily,
             textTransform: 'none',
-            color: 'rgba(255,255,255,0.5)',
+            color: WW.soft,
             '&:hover': { color: '#fff' },
           }}
         >
@@ -85,13 +84,11 @@ export function DeleteListDialog({
             textTransform: 'none',
             fontWeight: 600,
             background: 'rgba(239,68,68,0.15)',
-            color: '#ef4444',
-            border: '1px solid rgba(239,68,68,0.35)',
+            color: '#FCA5A5',
             borderRadius: '9px',
             px: 2.5,
             '&:hover': {
               background: 'rgba(239,68,68,0.25)',
-              borderColor: '#ef4444',
             },
             '&.Mui-disabled': { opacity: 0.5 },
           }}

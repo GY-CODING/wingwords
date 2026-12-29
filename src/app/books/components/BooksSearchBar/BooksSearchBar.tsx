@@ -1,10 +1,9 @@
 'use client';
 
-import React from 'react';
-import { lora } from '@/utils/fonts/fonts';
-import SearchIcon from '@mui/icons-material/Search';
+import { WW } from '@/app/components/ww/tokens';
 import ClearIcon from '@mui/icons-material/Clear';
-import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
+import React from 'react';
 
 interface BooksSearchBarProps {
   value: string;
@@ -18,101 +17,70 @@ export const BooksSearchBar: React.FC<BooksSearchBarProps> = ({
   placeholder = 'Search by title, author or series…',
 }) => (
   <Box
+    role="search"
     sx={{
-      width: '100%',
       display: 'flex',
-      justifyContent: 'center',
-      px: { xs: 2, sm: 4, md: 0 },
+      alignItems: 'center',
+      gap: 1.5,
+      width: '100%',
+      maxWidth: 760,
+      textAlign: 'left',
+      minHeight: { xs: 56, sm: 64 },
+      px: 2.5,
+      boxSizing: 'border-box',
+      borderRadius: '18px',
+      background: WW.field,
+      color: value ? WW.violet : WW.mute,
+      '&:focus-within': {
+        outline: `2px solid ${WW.lilac}`,
+        outlineOffset: '2px',
+      },
     }}
   >
-    <Box
-      sx={{
-        width: '100%',
-        maxWidth: { xs: '100%', sm: 680, md: 760 },
-        position: 'relative',
-        '&:focus-within::after': {
-          content: '""',
-          position: 'absolute',
-          inset: -1,
-          borderRadius: '20px',
-          background: 'rgba(147,51,234,0.2)',
-          filter: 'blur(18px)',
-          zIndex: 0,
-          pointerEvents: 'none',
-        },
-      }}
-    >
-      <TextField
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        variant="outlined"
-        autoComplete="off"
-        fullWidth
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon
-                  sx={{
-                    color: value ? '#a855f7' : 'rgba(255,255,255,0.3)',
-                    fontSize: 22,
-                    transition: 'color 0.2s',
-                  }}
-                />
-              </InputAdornment>
-            ),
-            endAdornment: value ? (
-              <InputAdornment position="end">
-                <IconButton
-                  onClick={() => onChange('')}
-                  size="small"
-                  sx={{
-                    color: 'rgba(255,255,255,0.3)',
-                    '&:hover': {
-                      color: 'rgba(255,255,255,0.7)',
-                      background: 'rgba(255,255,255,0.06)',
-                    },
-                    borderRadius: '8px',
-                  }}
-                >
-                  <ClearIcon fontSize="small" />
-                </IconButton>
-              </InputAdornment>
-            ) : null,
-            sx: {
-              color: 'white',
-              fontFamily: lora.style.fontFamily,
-              fontSize: { xs: '16px', sm: '18px' },
-              backgroundColor: 'rgba(255,255,255,0.04)',
-              backdropFilter: 'blur(16px)',
-              borderRadius: '18px',
-              minHeight: { xs: '56px', sm: '64px' },
-              position: 'relative',
-              zIndex: 1,
-            },
-          },
-        }}
-        sx={{
-          '& .MuiOutlinedInput-root': {
-            '& fieldset': {
-              borderColor: 'rgba(255,255,255,0.1)',
-              borderRadius: '18px',
-              borderWidth: '1px',
-              transition: 'border-color 0.25s',
-            },
-            '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.18)' },
-            '&.Mui-focused fieldset': {
-              borderColor: 'rgba(147,51,234,0.6)',
-              borderWidth: '1px',
-            },
-          },
-          '& input::placeholder': {
-            color: 'rgba(255,255,255,0.3)',
-            fontFamily: lora.style.fontFamily,
-          },
-        }}
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
       />
-    </Box>
+    </svg>
+    <Box
+      component="input"
+      type="search"
+      autoComplete="off"
+      value={value}
+      placeholder={placeholder}
+      aria-label={placeholder}
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+        onChange(e.target.value)
+      }
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        border: 0,
+        background: 'transparent',
+        color: WW.ink,
+        font: `18px ${WW.serif}`,
+        outline: 'none',
+        '&::placeholder': { color: WW.faint },
+        '&::-webkit-search-cancel-button': { display: 'none' },
+      }}
+    />
+    {value && (
+      <IconButton
+        onClick={() => onChange('')}
+        size="small"
+        aria-label="Clear"
+        sx={{
+          color: WW.mute,
+          borderRadius: '10px',
+          '&:hover': { color: WW.ink, background: WW.raised },
+        }}
+      >
+        <ClearIcon fontSize="small" />
+      </IconButton>
+    )}
   </Box>
 );

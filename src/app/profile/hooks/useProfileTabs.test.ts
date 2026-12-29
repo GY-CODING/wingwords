@@ -1,32 +1,34 @@
 import { act, renderHook } from '@testing-library/react';
 import { useSearchParams } from 'next/navigation';
+import { PROFILE_TABS } from '../utils/profileTabs';
 import { useProfileTabs } from './useProfileTabs';
 
 jest.mock('next/navigation', () => ({ useSearchParams: jest.fn() }));
 
-const withTab = (tab: string | null) =>
-  (useSearchParams as jest.Mock).mockReturnValue(
-    new URLSearchParams(tab === null ? '' : `tab=${tab}`)
-  );
-
 describe('useProfileTabs', () => {
-  it.each([
-    [null, 0],
-    ['3', 3],
-    ['5', 5],
-    ['6', 0],
-    ['-1', 0],
-    ['stats', 0],
-  ])('opens tab=%p on %p', (tab, expected) => {
-    withTab(tab);
+  it('reads the tab from the address and writes it back', () => {
+    window.history.replaceState(null, '', '/profile?view=list&tab=1');
+    (useSearchParams as jest.Mock).mockReturnValue(
+      new URLSearchParams(window.location.search)
+    );
     const { result } = renderHook(() => useProfileTabs());
-    expect(result.current.tab).toBe(expected);
+    expect(result.current.tab).toBe(PROFILE_TABS.LISTS);
+
+    act(() => result.current.setTab(PROFILE_TABS.STATS));
+    expect(window.location.pathname + window.location.search).toBe(
+      '/profile?view=list&tab=3'
+    );
   });
 
-  it('lets the view change tab', () => {
-    withTab(null);
-    const { result } = renderHook(() => useProfileTabs());
-    act(() => result.current.setTab(2));
-    expect(result.current.tab).toBe(2);
+  it.each([
+    ['', 0],
+    ['tab=6', 0],
+    ['tab=-1', 0],
+    ['tab=stats', 0],
+  ])('opens the library for %p', (query, expected) => {
+    (useSearchParams as jest.Mock).mockReturnValue(new URLSearchParams(query));
+    expect(renderHook(() => useProfileTabs()).result.current.tab).toBe(
+      expected
+    );
   });
 });

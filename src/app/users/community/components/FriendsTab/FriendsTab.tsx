@@ -1,15 +1,13 @@
 import AnimatedAlert from '@/app/components/atoms/Alert/Alert';
-import FriendCard from '@/app/components/atoms/FriendCard/FriendCard';
-import FriendCardSkeleton from '@/app/components/atoms/FriendCard/FriendCardSkeleton';
+import { BooksSearchBar } from '@/app/books/components/BooksSearchBar/BooksSearchBar';
+import { WwButton } from '@/app/components/ww/WwButton';
+import { WW } from '@/app/components/ww/tokens';
 import { Friend } from '@/domain/friend.model';
-import { ESeverity } from '@/utils/constants/ESeverity';
-import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
-import { Box, Typography } from '@mui/material';
+import { ESeverity } from '@/utils/constants/ESeverity';
+import { Box, Skeleton } from '@mui/material';
 import { useMemo, useState } from 'react';
-import { bigMedia } from '@/utils/layout/bigScreen';
-import { range } from '@/utils/functions/range';
-import { CommunityTabLayout } from '../CommunityTabLayout/CommunityTabLayout';
+import { PersonCard } from '../PersonCard/PersonCard';
 
 interface FriendsTabProps {
   data: Friend[] | undefined;
@@ -31,7 +29,7 @@ export function FriendsTab({
   handleDeleteFriend,
   setErrorDelete,
   setIsSuccessDelete,
-}: Readonly<FriendsTabProps>) {
+}: FriendsTabProps) {
   const [search, setSearch] = useState('');
   const { t } = useTranslation();
 
@@ -42,78 +40,70 @@ export function FriendsTab({
     );
   }, [data, search]);
 
-  const renderFriends = () => {
-    if (isLoading || !data) {
-      return (
-        <>
-          {range(4).map((i) => (
-            <FriendCardSkeleton key={i} />
-          ))}
-        </>
-      );
-    }
-    if (filteredFriends.length === 0) {
-      return (
-        <Box
-          sx={{
-            gridColumn: '1 / -1',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <Typography
+  return (
+    <Box
+      sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+    >
+      <BooksSearchBar
+        value={search}
+        onChange={setSearch}
+        placeholder={t('community.friends.search.placeholder')}
+      />
+
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: 'repeat(2, minmax(0, 1fr))',
+            lg: 'repeat(3, minmax(0, 1fr))',
+          },
+          gap: 2,
+          width: '100%',
+          mt: 3,
+        }}
+      >
+        {isLoading || !data ? (
+          Array.from({ length: 6 }, (_, i) => (
+            <Skeleton
+              key={i}
+              variant="rounded"
+              height={96}
+              sx={{ borderRadius: '24px', bgcolor: WW.surface }}
+            />
+          ))
+        ) : filteredFriends.length === 0 ? (
+          <Box
+            component="p"
             sx={{
-              fontFamily: lora.style.fontFamily,
-              color: 'white',
-              fontSize: '1.5rem',
-              mt: 2,
+              gridColumn: '1 / -1',
+              m: 0,
+              py: 4,
+              textAlign: 'center',
+              fontFamily: WW.serif,
+              fontSize: 20,
+              color: WW.soft,
             }}
           >
             {search
               ? t('community.friends.noResults')
               : t('community.friends.empty')}
-          </Typography>
-        </Box>
-      );
-    }
-    return (
-      <>
-        {filteredFriends.map((friend: Friend) => (
-          <FriendCard
-            key={friend.id}
-            friend={friend}
-            isDeleteLoading={isLoadingDelete}
-            handleDeleteFriend={handleDeleteFriend}
-          />
-        ))}
-      </>
-    );
-  };
-
-  return (
-    <CommunityTabLayout
-      placeholder={t('community.friends.search.placeholder')}
-      search={search}
-      onSearchChange={setSearch}
-    >
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: '1fr',
-            md: 'repeat(2, 1fr)',
-          },
-          gap: '0.75rem',
-          width: '100%',
-          maxWidth: '900px',
-          [bigMedia(1700)]: {
-            maxWidth: 'none',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-          },
-        }}
-      >
-        {renderFriends()}
+          </Box>
+        ) : (
+          filteredFriends.map((friend) => (
+            <PersonCard key={friend.id} person={friend}>
+              <WwButton
+                size="sm"
+                variant="ghost"
+                disabled={isLoadingDelete}
+                ariaLabel={`${t('profile.tooltip.removeFriend')}: ${friend.username}`}
+                onClick={() => handleDeleteFriend(friend.id)}
+              >
+                {t('profile.tooltip.removeFriend')}
+              </WwButton>
+            </PersonCard>
+          ))
+        )}
       </Box>
 
       <AnimatedAlert
@@ -128,6 +118,6 @@ export function FriendsTab({
         severity={ESeverity.ERROR}
         message={t('community.friends.deleteError')}
       />
-    </CommunityTabLayout>
+    </Box>
   );
 }

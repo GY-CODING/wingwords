@@ -41,9 +41,7 @@ const TimelineDot: React.FC<{ isLatest?: boolean }> = ({ isLatest }) => (
       width: 20,
       height: 20,
       borderRadius: '50%',
-      background: isLatest
-        ? 'linear-gradient(135deg, #9333ea 0%, #a855f7 100%)'
-        : 'rgba(147, 51, 234, 0.3)',
+      background: isLatest ? '#9333ea' : 'rgba(147, 51, 234, 0.3)',
       border: isLatest
         ? '2px solid rgba(168, 85, 247, 0.8)'
         : '2px solid rgba(147, 51, 234, 0.4)',
@@ -80,7 +78,7 @@ const VersionCard: React.FC<VersionCardProps> = ({ entry, index }) => {
       <Box
         sx={{
           background: 'rgba(255, 255, 255, 0.03)',
-          backdropFilter: 'blur(16px)',
+
           border: entry.isLatest
             ? '1px solid rgba(147, 51, 234, 0.35)'
             : '1px solid rgba(255, 255, 255, 0.06)',
@@ -111,10 +109,7 @@ const VersionCard: React.FC<VersionCardProps> = ({ entry, index }) => {
               fontFamily: lora.style.fontFamily,
               fontWeight: 700,
               fontSize: { xs: '1.4rem', sm: '1.7rem' },
-              background: 'linear-gradient(135deg, #ffffff 0%, #a855f7 100%)',
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
+              color: '#F4F1F8',
               lineHeight: 1.2,
             }}
           >
@@ -138,7 +133,7 @@ const VersionCard: React.FC<VersionCardProps> = ({ entry, index }) => {
               label={t('changelog.badge.latest')}
               size="small"
               sx={{
-                background: 'linear-gradient(135deg, #9333ea 0%, #7e22ce 100%)',
+                background: '#9333ea',
                 color: '#fff',
                 fontFamily: lora.style.fontFamily,
                 fontWeight: 700,
@@ -238,34 +233,6 @@ export default function ChangelogPage() {
       }}
     >
       {/* Ambient background gradients */}
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '-10%',
-          left: '5%',
-          width: '600px',
-          height: '600px',
-          background:
-            'radial-gradient(circle, rgba(147, 51, 234, 0.1) 0%, transparent 70%)',
-          borderRadius: '50%',
-          filter: 'blur(80px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: '20%',
-          right: '0%',
-          width: '400px',
-          height: '400px',
-          background:
-            'radial-gradient(circle, rgba(168, 85, 247, 0.07) 0%, transparent 70%)',
-          borderRadius: '50%',
-          filter: 'blur(80px)',
-          pointerEvents: 'none',
-        }}
-      />
 
       <Container
         maxWidth="md"
@@ -314,10 +281,7 @@ export default function ChangelogPage() {
           <Typography
             variant="h1"
             sx={{
-              background: 'linear-gradient(135deg, #ffffff 0%, #a855f7 100%)',
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
+              color: '#F4F1F8',
               fontFamily: lora.style.fontFamily,
               fontSize: { xs: '2.8rem', sm: '3.8rem', md: '5rem' },
               fontWeight: 800,

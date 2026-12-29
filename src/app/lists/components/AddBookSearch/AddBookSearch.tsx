@@ -15,6 +15,7 @@ import AddIcon from '@mui/icons-material/Add';
 import CheckIcon from '@mui/icons-material/Check';
 import SearchIcon from '@mui/icons-material/Search';
 import Image from 'next/image';
+import { WW } from '@/app/components/ww/tokens';
 import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -99,10 +100,10 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
           '& .MuiOutlinedInput-root': {
             fontFamily: lora.style.fontFamily,
             fontSize: 13,
-            background: 'rgba(255,255,255,0.04)',
+            background: WW.field,
             borderRadius: '10px',
             color: '#fff',
-            '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
+            '& fieldset': { borderColor: 'transparent' },
             '&:hover fieldset': { borderColor: 'rgba(168,85,247,0.4)' },
             '&.Mui-focused fieldset': { borderColor: 'rgba(168,85,247,0.6)' },
           },
@@ -118,8 +119,7 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
           sx={{
             mt: 1,
             borderRadius: '10px',
-            border: '1px solid rgba(255,255,255,0.08)',
-            background: 'rgba(15,10,25,0.95)',
+            background: WW.raised,
             backdropFilter: 'blur(12px)',
             overflow: 'hidden',
           }}
@@ -167,7 +167,6 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
                     gap: 1.5,
                     px: 1.5,
                     py: 1,
-                    borderBottom: '1px solid rgba(255,255,255,0.05)',
                     '&:last-child': { borderBottom: 'none' },
                     opacity: already ? 0.4 : 1,
                   }}
@@ -196,7 +195,7 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
                     sx={{
                       fontFamily: lora.style.fontFamily,
                       fontSize: 12,
-                      color: 'rgba(255,255,255,0.8)',
+                      color: WW.ink,
                       flex: 1,
                       minWidth: 0,
                       overflow: 'hidden',
@@ -215,9 +214,8 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
                         fontSize: 9,
                         fontFamily: lora.style.fontFamily,
                         fontWeight: 600,
-                        background: 'rgba(168,85,247,0.12)',
+                        background: WW.tint,
                         color: '#c084fc',
-                        border: '1px solid rgba(168,85,247,0.3)',
                         flexShrink: 0,
                         '& .MuiChip-label': { px: 1 },
                       }}

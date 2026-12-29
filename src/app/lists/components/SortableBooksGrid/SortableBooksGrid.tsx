@@ -22,7 +22,6 @@ import {
 import { BookGridCard } from '../BookGridCard/BookGridCard';
 import { DragOverlayCard } from '../DragOverlayCard/DragOverlayCard';
 import { EnrichedItem } from '../listDetail.types';
-import { bigAutoGrid } from '@/utils/layout/bigScreen';
 
 interface SortableBooksGridProps {
   items: EnrichedItem[];
@@ -79,13 +78,12 @@ export function SortableBooksGrid({
           sx={{
             display: 'grid',
             gridTemplateColumns: {
-              xs: 'repeat(2,1fr)',
-              sm: 'repeat(3,1fr)',
-              md: 'repeat(4,1fr)',
-              lg: 'repeat(5,1fr)',
+              xs: 'repeat(2, minmax(0,1fr))',
+              sm: 'repeat(3, minmax(0,1fr))',
+              md: 'repeat(4, minmax(0,1fr))',
+              lg: 'repeat(5, minmax(0,1fr))',
             },
-            ...bigAutoGrid(180),
-            gap: 1.5,
+            gap: { xs: '32px 18px', md: '48px 32px' },
           }}
         >
           {items.map((item) => (
