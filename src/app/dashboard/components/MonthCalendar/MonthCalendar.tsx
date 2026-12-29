@@ -9,6 +9,7 @@ import React, { useMemo } from 'react';
 import { buildMonthWeeks, CalendarBook } from './monthDays';
 import { MonthCalendarSkeleton } from './MonthCalendarSkeleton';
 import { FINISHED, READING, Week } from './MonthCalendarWeek';
+import { range } from '@/utils/functions/range';
 
 interface MonthCalendarProps {
   books: HardcoverBook[];
@@ -94,21 +95,21 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
             aria-hidden
             sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}
           >
-            {weekdays.map((name, i) => (
+            {range(weekdays.length).map((i) => (
               <Typography
-                key={`weekday-${i}`}
+                key={i}
                 sx={{
                   fontSize: 10,
                   textAlign: 'center',
                   color: 'rgba(255,255,255,0.35)',
                 }}
               >
-                {name}
+                {weekdays[i]}
               </Typography>
             ))}
           </Box>
-          {weeks.map((week, i) => (
-            <Week key={i} week={week} />
+          {range(weeks.length).map((i) => (
+            <Week key={i} week={weeks[i]} />
           ))}
         </Box>
       )}

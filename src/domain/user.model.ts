@@ -1,4 +1,4 @@
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 import type HardcoverBook from './HardcoverBook';
 
 /** Session user (built from the own GY Books profile). */

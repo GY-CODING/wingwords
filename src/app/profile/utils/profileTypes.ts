@@ -1,10 +1,9 @@
 import { EBookStatus } from '@gycoding/nebula';
-import { UUID } from 'crypto';
 
 export type ViewType = 'grid' | 'list' | 'timeline' | 'calendar';
 
 export interface ProfileUser {
-  id: UUID | string;
+  id: string;
   username: string;
   picture: string;
   biography?: string | null;

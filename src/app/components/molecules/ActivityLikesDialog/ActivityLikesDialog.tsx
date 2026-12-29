@@ -34,7 +34,7 @@ export function ActivityLikesDialog({
   open,
   likes,
   onClose,
-}: ActivityLikesDialogProps) {
+}: Readonly<ActivityLikesDialogProps>) {
   const { t } = useTranslation();
   const isMobile = useMediaQuery((theme: Theme) =>
     theme.breakpoints.down('sm')
@@ -99,16 +99,18 @@ export function ActivityLikesDialog({
         onClose={onClose}
         onOpen={() => {}}
         disableSwipeToOpen
-        PaperProps={{
-          role: 'dialog',
-          'aria-modal': true,
-          'aria-labelledby': TITLE_ID,
-          sx: {
-            ...SURFACE,
-            borderBottom: 0,
-            borderRadius: '24px 24px 0 0',
-            minHeight: '40dvh',
-            maxHeight: '80dvh',
+        slotProps={{
+          paper: {
+            role: 'dialog',
+            'aria-modal': true,
+            'aria-labelledby': TITLE_ID,
+            sx: {
+              ...SURFACE,
+              borderBottom: 0,
+              borderRadius: '24px 24px 0 0',
+              minHeight: '40dvh',
+              maxHeight: '80dvh',
+            },
           },
         }}
       >
@@ -136,8 +138,14 @@ export function ActivityLikesDialog({
       aria-labelledby={TITLE_ID}
       fullWidth
       maxWidth="xs"
-      PaperProps={{
-        sx: { ...SURFACE, borderRadius: '24px', maxHeight: 'min(560px, 80vh)' },
+      slotProps={{
+        paper: {
+          sx: {
+            ...SURFACE,
+            borderRadius: '24px',
+            maxHeight: 'min(560px, 80vh)',
+          },
+        },
       }}
     >
       {content}

@@ -20,7 +20,7 @@ export function ListMetaEditor({
   initialDescription = '',
   onSave,
   onCancel,
-}: ListMetaEditorProps) {
+}: Readonly<ListMetaEditorProps>) {
   const { t } = useTranslation();
   const [name, setName] = useState(initialName);
   const [description, setDescription] = useState(initialDescription);

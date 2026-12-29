@@ -42,7 +42,7 @@ export function SortableListsGrid({
   getHref,
   onReorder,
   onVisibilityChange,
-}: SortableListsGridProps) {
+}: Readonly<SortableListsGridProps>) {
   const ids = lists.map((list) => list.id as string);
   // The click that ends a drag must not open the list.
   const isDraggingRef = useRef(false);
@@ -105,7 +105,7 @@ function SortableListCard({
   href,
   isDraggingRef,
   onVisibilityChange,
-}: SortableListCardProps) {
+}: Readonly<SortableListCardProps>) {
   const {
     attributes,
     listeners,

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useFriendRequests } from '@/hooks/useFriendRequests';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 
 /**
  * Hook para manejar el panel de solicitudes de amistad.

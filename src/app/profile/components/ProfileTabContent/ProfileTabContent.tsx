@@ -4,7 +4,7 @@ import React, { Suspense } from 'react';
 import { HallOfFameSkeleton } from '../../../components/molecules/HallOfFameSkeleton';
 import StatsSkeleton from '../../../components/molecules/StatsSkeleton';
 import { UserProfileBook } from '@/domain/user.model';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 import { BookList } from '@/domain/list.model';
 import { PROFILE_TABS } from '../../utils/profileTabs';
 
@@ -39,7 +39,7 @@ export function ProfileTabContent({
   isOwnProfile = false,
   visitorLists,
   children,
-}: ProfileTabContentProps) {
+}: Readonly<ProfileTabContentProps>) {
   if (tab === PROFILE_TABS.LIBRARY && children) {
     return <>{children}</>;
   }

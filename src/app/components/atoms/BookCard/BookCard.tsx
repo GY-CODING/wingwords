@@ -10,7 +10,7 @@ interface BookCardProps {
   compact?: boolean;
 }
 
-export function BookCard({ book, compact = false }: BookCardProps) {
+export function BookCard({ book, compact = false }: Readonly<BookCardProps>) {
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const { title, coverUrl } = useBookDisplay(book)!;
   return (

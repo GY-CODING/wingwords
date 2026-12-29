@@ -40,8 +40,12 @@ export function useBooksFilters(books: HardcoverBook[]): UseBooksFiltersResult {
 
   const filterOptions = useMemo<BooksFilterOptions>(() => {
     const authors = Array.from(
-      new Set(books.map((b) => b.author?.name).filter(Boolean))
-    ).sort() as string[];
+      new Set(
+        books
+          .map((b) => b.author?.name)
+          .filter((name): name is string => Boolean(name))
+      )
+    ).sort((a, b) => a.localeCompare(b));
 
     return { authorOptions: authors };
   }, [books]);

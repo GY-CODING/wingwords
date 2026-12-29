@@ -80,7 +80,7 @@ export function parseHardcoverCSV(csvContent: string): GoodreadsBook[] {
     const hardcoverEditionId =
       cleanField(cols[idx.hardcoverEditionId] ?? '') || undefined;
     const ratingRaw = cleanField(cols[idx.rating] ?? '');
-    const rating = ratingRaw ? parseFloat(ratingRaw) : 0;
+    const rating = ratingRaw ? Number.parseFloat(ratingRaw) : 0;
     const isbn =
       cleanField(cols[idx.isbn13] ?? '') || cleanField(cols[idx.isbn10] ?? '');
 

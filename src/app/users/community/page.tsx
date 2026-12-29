@@ -1,9 +1,8 @@
 'use client';
 import React, { Suspense } from 'react';
 import { useFriends } from '@/hooks/useFriends';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import { motion } from 'framer-motion';
-import { lora } from '@/utils/fonts/fonts';
 
 import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
@@ -13,6 +12,7 @@ import { TabNavigation } from './components/TabNavigation/TabNavigation';
 import { FriendsTab } from './components/FriendsTab/FriendsTab';
 import { DiscoverTab } from './components/DiscoverTab/DiscoverTab';
 import { BIG_ZOOM, bigPage } from '@/utils/layout/bigScreen';
+import { PageHero } from '@/app/components/molecules/PageHero/PageHero';
 
 const MotionBox = motion(Box);
 
@@ -29,7 +29,11 @@ interface CommunityHeroProps {
   onTabChange: (t: number) => void;
 }
 
-function CommunityHero({ tab, friendsCount, onTabChange }: CommunityHeroProps) {
+function CommunityHero({
+  tab,
+  friendsCount,
+  onTabChange,
+}: Readonly<CommunityHeroProps>) {
   const { t } = useTranslation();
   return (
     <Box
@@ -45,68 +49,12 @@ function CommunityHero({ tab, friendsCount, onTabChange }: CommunityHeroProps) {
         ...BIG_ZOOM,
       }}
     >
-      <MotionBox
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        sx={{
-          px: 2,
-          py: 0.5,
-          borderRadius: '100px',
-          border: '1px solid rgba(147,51,234,0.3)',
-          background: 'rgba(147,51,234,0.08)',
-          backdropFilter: 'blur(8px)',
-        }}
-      >
-        <Typography
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: { xs: '0.7rem', sm: '0.75rem' },
-            color: '#c084fc',
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {t('community.hero.eyebrow')}
-        </Typography>
-      </MotionBox>
-
-      <MotionBox
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        sx={{ textAlign: 'center', px: 2 }}
-      >
-        <Typography
-          component="h1"
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: { xs: '3.5rem', sm: '5rem', md: '6.5rem', lg: '7.5rem' },
-            lineHeight: 1,
-            fontWeight: 700,
-            background:
-              'linear-gradient(135deg, #ffffff 20%, #c084fc 60%, #818cf8 100%)',
-            backgroundClip: 'text',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            letterSpacing: '-0.02em',
-            paddingBottom: 2,
-          }}
-        >
-          {t('community.hero.title')}
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: { xs: '0.9rem', sm: '1rem', md: '1.1rem' },
-            color: 'rgba(255,255,255,0.4)',
-            mt: { xs: 0.5, md: 1 },
-            letterSpacing: '0.02em',
-          }}
-        >
-          {t('community.hero.subtitle')}
-        </Typography>
-      </MotionBox>
+      <PageHero
+        eyebrow={t('community.hero.eyebrow')}
+        title={t('community.hero.title')}
+        subtitle={t('community.hero.subtitle')}
+        titleSize={{ xs: '3.5rem', sm: '5rem', md: '6.5rem', lg: '7.5rem' }}
+      />
 
       <MotionBox
         initial={{ opacity: 0, y: 12 }}
@@ -143,7 +91,6 @@ function FriendsPageContent() {
     search,
     setSearch,
     users,
-    isAddingFriend,
     successMessage,
     setSuccessMessage,
     errorMessage,
@@ -200,7 +147,6 @@ function FriendsPageContent() {
           <DiscoverTab
             search={search}
             users={users}
-            isAddingFriend={isAddingFriend}
             successMessage={successMessage}
             errorMessage={errorMessage}
             onSearchChange={setSearch}

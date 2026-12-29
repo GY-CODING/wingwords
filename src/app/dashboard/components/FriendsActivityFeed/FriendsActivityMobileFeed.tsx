@@ -146,7 +146,7 @@ export const FriendsActivityMobileFeed =
           <AnimatePresence>
             {activities.map((activity, index) => (
               <FriendActivityMobileItem
-                key={`${activity.userId}-${activity.date}-${index}`}
+                key={activity.activityId}
                 activity={activity}
                 animateIn={
                   initialCount.current !== null && index >= initialCount.current

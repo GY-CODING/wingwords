@@ -82,7 +82,7 @@ describe('useBookRatingState', () => {
       tempStartDate: '',
       tempEndDate: '',
       tempReview: '',
-      tempProgress: '0',
+      tempProgress: 0,
       isProgressPercent: false,
     });
   });
@@ -163,7 +163,7 @@ describe('useBookRatingState', () => {
     expect(result.current.state).toMatchObject({
       tempRating: 0,
       tempStatus: EBookStatus.WANT_TO_READ,
-      tempProgress: '0',
+      tempProgress: 0,
     });
   });
 

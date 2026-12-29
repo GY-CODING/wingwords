@@ -43,6 +43,148 @@ export interface ProfileHeaderProps {
   onRemoveFriend?: () => void;
 }
 
+interface ProfileHeaderMiniProps {
+  user: ProfileUser;
+  friendsCount: number;
+  isLoadingFriends: boolean;
+  canEdit: boolean;
+  books: UserProfileBook[];
+  isLoadingBooks: boolean;
+  onExpand: () => void;
+}
+
+/** Collapsed header: avatar, name, friends and a few stats in one row. */
+function ProfileHeaderMini({
+  user,
+  friendsCount,
+  isLoadingFriends,
+  canEdit,
+  books,
+  isLoadingBooks,
+  onExpand,
+}: Readonly<ProfileHeaderMiniProps>) {
+  const { t } = useTranslation();
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 2,
+        py: 1.5,
+        px: 2,
+        background: 'rgba(255, 255, 255, 0.03)',
+        backdropFilter: 'blur(12px)',
+        border: '1px solid rgba(255, 255, 255, 0.06)',
+        borderRadius: '16px',
+        cursor: 'pointer',
+        transition: 'all 0.3s ease',
+        '&:hover': {
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          background: 'rgba(255, 255, 255, 0.05)',
+        },
+      }}
+      onClick={onExpand}
+    >
+      {/* Avatar pequeño 50px */}
+      <Box
+        sx={{
+          width: 50,
+          height: 50,
+          flexShrink: 0,
+          borderRadius: '50%',
+          overflow: 'hidden',
+          border: '2px solid rgba(255, 255, 255, 0.1)',
+          '& img': {
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          },
+        }}
+      >
+        <UserImage user={user} compact />
+      </Box>
+
+      {/* Username + Friends inline */}
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Typography
+          sx={{
+            color: '#fff',
+            fontSize: 20,
+            fontWeight: 700,
+            fontFamily: lora.style.fontFamily,
+          }}
+        >
+          {user.username}
+        </Typography>
+
+        {/* Friends Chip con skeleton */}
+        {canEdit &&
+          (isLoadingFriends ? (
+            <Skeleton
+              variant="rounded"
+              width={120}
+              height={32}
+              sx={{
+                bgcolor: 'rgba(147, 51, 234, 0.15)',
+                borderRadius: '16px',
+              }}
+            />
+          ) : (
+            <Chip
+              icon={<PeopleIcon />}
+              label={t('profile.header.friends', { count: friendsCount })}
+              size="small"
+              sx={{
+                background: 'rgba(147, 51, 234, 0.12)',
+                color: '#e9d5ff',
+                border: '1px solid rgba(147, 51, 234, 0.4)',
+                fontFamily: lora.style.fontFamily,
+                '& .MuiChip-icon': { color: '#a855f7' },
+              }}
+            />
+          ))}
+
+        {/* Stats inline compactos con skeleton */}
+        {isLoadingBooks ? (
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Skeleton
+              variant="rounded"
+              width={80}
+              height={28}
+              sx={{
+                bgcolor: 'rgba(147, 51, 234, 0.15)',
+                borderRadius: '12px',
+              }}
+            />
+            <Skeleton
+              variant="rounded"
+              width={80}
+              height={28}
+              sx={{
+                bgcolor: 'rgba(147, 51, 234, 0.15)',
+                borderRadius: '12px',
+              }}
+            />
+          </Box>
+        ) : (
+          <BooksStatsDisplay books={books} compact />
+        )}
+      </Box>
+
+      {/* Icono expandir */}
+      <ExpandMoreIcon sx={{ color: '#a855f7', fontSize: 24 }} />
+    </Box>
+  );
+}
+
 export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   user,
   friendsCount,
@@ -78,125 +220,16 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 
   return (
     <>
-      {/* Versión Mini (Colapsada) */}
       {!isExpanded && (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            py: 1.5,
-            px: 2,
-            background: 'rgba(255, 255, 255, 0.03)',
-            backdropFilter: 'blur(12px)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
-            borderRadius: '16px',
-            cursor: 'pointer',
-            transition: 'all 0.3s ease',
-            '&:hover': {
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              background: 'rgba(255, 255, 255, 0.05)',
-            },
-          }}
-          onClick={() => setIsExpanded(true)}
-        >
-          {/* Avatar pequeño 50px */}
-          <Box
-            sx={{
-              width: 50,
-              height: 50,
-              flexShrink: 0,
-              borderRadius: '50%',
-              overflow: 'hidden',
-              border: '2px solid rgba(255, 255, 255, 0.1)',
-              '& img': {
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              },
-            }}
-          >
-            <UserImage user={user} compact />
-          </Box>
-
-          {/* Username + Friends inline */}
-          <Box
-            sx={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.5,
-              flexWrap: 'wrap',
-            }}
-          >
-            <Typography
-              sx={{
-                color: '#fff',
-                fontSize: 20,
-                fontWeight: 700,
-                fontFamily: lora.style.fontFamily,
-              }}
-            >
-              {user.username}
-            </Typography>
-
-            {/* Friends Chip con skeleton */}
-            {canEdit &&
-              (isLoadingFriends ? (
-                <Skeleton
-                  variant="rounded"
-                  width={120}
-                  height={32}
-                  sx={{
-                    bgcolor: 'rgba(147, 51, 234, 0.15)',
-                    borderRadius: '16px',
-                  }}
-                />
-              ) : (
-                <Chip
-                  icon={<PeopleIcon />}
-                  label={t('profile.header.friends', { count: friendsCount })}
-                  size="small"
-                  sx={{
-                    background: 'rgba(147, 51, 234, 0.12)',
-                    color: '#e9d5ff',
-                    border: '1px solid rgba(147, 51, 234, 0.4)',
-                    fontFamily: lora.style.fontFamily,
-                    '& .MuiChip-icon': { color: '#a855f7' },
-                  }}
-                />
-              ))}
-
-            {/* Stats inline compactos con skeleton */}
-            {isLoadingBooks ? (
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                <Skeleton
-                  variant="rounded"
-                  width={80}
-                  height={28}
-                  sx={{
-                    bgcolor: 'rgba(147, 51, 234, 0.15)',
-                    borderRadius: '12px',
-                  }}
-                />
-                <Skeleton
-                  variant="rounded"
-                  width={80}
-                  height={28}
-                  sx={{
-                    bgcolor: 'rgba(147, 51, 234, 0.15)',
-                    borderRadius: '12px',
-                  }}
-                />
-              </Box>
-            ) : (
-              <BooksStatsDisplay books={books} compact />
-            )}
-          </Box>
-
-          {/* Icono expandir */}
-          <ExpandMoreIcon sx={{ color: '#a855f7', fontSize: 24 }} />
-        </Box>
+        <ProfileHeaderMini
+          user={user}
+          friendsCount={friendsCount}
+          isLoadingFriends={isLoadingFriends}
+          canEdit={canEdit}
+          books={books}
+          isLoadingBooks={isLoadingBooks}
+          onExpand={() => setIsExpanded(true)}
+        />
       )}
 
       {/* Versión Expandida */}

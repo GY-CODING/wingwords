@@ -409,12 +409,7 @@ export default function BookDetails() {
               {/* Mostrar páginas de la edición seleccionada si existe, si no las del libro base */}
               {(() => {
                 const editionPages = selectedEdition?.pages;
-                const showPages =
-                  editionPages && editionPages > 0
-                    ? editionPages
-                    : book?.pageCount && book.pageCount > 0
-                      ? book.pageCount
-                      : null;
+                const showPages = editionPages || book?.pageCount || null;
                 if (!showPages) return null;
                 return (
                   <Box sx={META_PILL_SX}>
@@ -452,9 +447,9 @@ export default function BookDetails() {
                     }}
                   >
                     {allEditions.length}{' '}
-                    {allEditions.length !== 1
-                      ? t('book.detail.edition.plural')
-                      : t('book.detail.edition.singular')}
+                    {allEditions.length === 1
+                      ? t('book.detail.edition.singular')
+                      : t('book.detail.edition.plural')}
                   </Typography>
                   <EditionSelector
                     editions={allEditions}

@@ -22,7 +22,7 @@ export default function FriendCard({
   friend,
   isDeleteLoading,
   handleDeleteFriend,
-}: FriendCardProps) {
+}: Readonly<FriendCardProps>) {
   const { t } = useTranslation();
   return (
     <MotionBox

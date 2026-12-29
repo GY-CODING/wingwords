@@ -26,9 +26,9 @@ export const TabsSkeleton: React.FC = () => (
       '&::-webkit-scrollbar': { display: 'none' },
     }}
   >
-    {TAB_CONFIGS.map(({ width, color }, i) => (
+    {TAB_CONFIGS.map(({ width, color }) => (
       <Skeleton
-        key={i}
+        key={color}
         variant="rounded"
         width={width}
         height={42}

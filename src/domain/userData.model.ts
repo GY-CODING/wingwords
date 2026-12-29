@@ -13,7 +13,7 @@ export interface UserData {
 
 export function formatProgress(progress: number) {
   if (progress <= 0) {
-    return '0';
+    return 0;
   }
   if (progress <= 1) {
     return progress * 100;
@@ -22,5 +22,5 @@ export function formatProgress(progress: number) {
 }
 
 export function formatPercent(progress: number) {
-  return (progress / 100) as unknown as number;
+  return progress / 100;
 }

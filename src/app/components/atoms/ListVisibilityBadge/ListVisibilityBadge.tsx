@@ -46,7 +46,7 @@ export function ListVisibilityBadge({
   onToggle,
   disabled = false,
   compact = false,
-}: ListVisibilityBadgeProps) {
+}: Readonly<ListVisibilityBadgeProps>) {
   const { t } = useTranslation();
   const ui = VISIBILITY_UI[visibility];
   const isInteractive = !!onToggle;

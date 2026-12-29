@@ -32,7 +32,7 @@ export default async function queryBooks(formData: FormData): Promise<Book[]> {
     const data: HardcoverBook[] = await response.json();
 
     // Filtrar y ordenar libros: primero los que tienen series
-    const sortedBooks = data.sort((a, b) => {
+    const sortedBooks = [...data].sort((a, b) => {
       const aHasSeries = a.series && a.series.length > 0;
       const bHasSeries = b.series && b.series.length > 0;
 

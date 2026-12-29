@@ -9,6 +9,16 @@ const SKEL_PURPLE = { bgcolor: 'rgba(147,51,234,0.16)' } as const;
 // Status buttons at rest, the same purple as the reading panel.
 const SKEL_PURPLE_SOFT = { bgcolor: 'rgba(147,51,234,0.1)' } as const;
 
+/** Description lines: [key, width]; widths repeat, so they cannot be the key. */
+const LINE_WIDTHS = [
+  ['l1', '100%'],
+  ['l2', '97%'],
+  ['l3', '100%'],
+  ['l4', '93%'],
+  ['l5', '99%'],
+  ['l6', '70%'],
+] as const;
+
 const Block = ({
   w,
   h,
@@ -134,8 +144,8 @@ const BookDetailsSkeleton: React.FC = () => (
             mb: 3,
           }}
         />
-        {['100%', '97%', '100%', '93%', '99%', '70%'].map((w, i) => (
-          <Block key={`line-${i}`} w={w} h={14} r="6px" mb={1.25} />
+        {LINE_WIDTHS.map(([id, w]) => (
+          <Block key={id} w={w} h={14} r="6px" mb={1.25} />
         ))}
         <Box
           sx={{

@@ -63,15 +63,15 @@ export function parseGoodreadsCSV(csvContent: string): GoodreadsBook[] {
       title,
       author,
       isbn: cleanISBN(cols[idx.isbn] ?? ''),
-      myRating: parseInt(cols[idx.myRating] ?? '0', 10) || 0,
-      averageRating: parseFloat(cols[idx.averageRating] ?? '0') || 0,
+      myRating: Number.parseInt(cols[idx.myRating] ?? '0', 10) || 0,
+      averageRating: Number.parseFloat(cols[idx.averageRating] ?? '0') || 0,
       shelf,
       dateRead: cleanField(cols[idx.dateRead] ?? '') || null,
       dateAdded: cleanField(cols[idx.dateAdded] ?? ''),
       publisher: cleanField(cols[idx.publisher] ?? ''),
       yearPublished: cleanField(cols[idx.yearPublished] ?? ''),
       review:
-        idx.review !== -1 ? cleanField(cols[idx.review] ?? '') || null : null,
+        idx.review === -1 ? null : cleanField(cols[idx.review] ?? '') || null,
     });
   }
 
@@ -84,8 +84,7 @@ export function splitCSVLines(csv: string): string[] {
   let current = '';
   let insideQuotes = false;
 
-  for (let i = 0; i < csv.length; i++) {
-    const ch = csv[i];
+  for (const ch of csv) {
     if (ch === '"') {
       insideQuotes = !insideQuotes;
       current += ch;
@@ -128,12 +127,16 @@ export function parseCSVRow(row: string): string[] {
 
 /** Strips surrounding quotes and whitespace from a field value. */
 export function cleanField(value: string): string {
-  return value.replace(/^"+|"+$/g, '').trim();
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === '"') start++;
+  while (end > start && value[end - 1] === '"') end--;
+  return value.slice(start, end).trim();
 }
 
 /** Goodreads exports ISBNs as ="0000000000" — strip that wrapper. */
 function cleanISBN(value: string): string {
   return cleanField(value)
-    .replace(/^=?"?|"?$/g, '')
-    .replace(/=/g, '');
+    .replaceAll(/^=?"?|"?$/g, '')
+    .replaceAll('=', '');
 }

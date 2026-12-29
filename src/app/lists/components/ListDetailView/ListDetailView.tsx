@@ -58,13 +58,19 @@ export function ListDetailView({
   backHref,
   owner,
   ownerProfileId,
-}: ListDetailViewProps) {
+}: Readonly<ListDetailViewProps>) {
   const router = useRouter();
   const { t } = useTranslation();
   const canEdit = !!owner;
   const [isCopied, setIsCopied] = useState(false);
   const isPublic = list?.visibility === EListVisibility.PUBLIC;
   const canShare = isPublic && !!ownerProfileId;
+  let shareTooltipId = 'lists.detail.share.private';
+  if (isPublic) {
+    shareTooltipId = isCopied
+      ? 'lists.detail.share.copied'
+      : 'lists.detail.share';
+  }
 
   const share = () => {
     if (!list || !ownerProfileId) return;
@@ -121,6 +127,244 @@ export function ListDetailView({
     router.push(backHref);
   };
 
+  const renderContent = () => {
+    if (isLoading) {
+      return <ListDetailSkeleton />;
+    }
+    if (!list) {
+      return (
+        <Box sx={{ textAlign: 'center', py: 10 }}>
+          <FormatListBulletedIcon
+            sx={{ fontSize: 48, color: 'rgba(255,255,255,0.12)', mb: 2 }}
+          />
+          <Typography
+            sx={{
+              fontFamily: lora.style.fontFamily,
+              color: 'rgba(255,255,255,0.35)',
+            }}
+          >
+            {t('lists.detail.not-found')}
+          </Typography>
+        </Box>
+      );
+    }
+    return (
+      <>
+        {/* Header */}
+        <Box sx={{ mb: 3 }}>
+          {isEditing ? (
+            <ListMetaEditor
+              initialName={list.name}
+              initialDescription={list.description}
+              onSave={handleSaveMeta}
+              onCancel={() => setIsEditing(false)}
+            />
+          ) : (
+            /* View mode */
+            <Box>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 1,
+                  mb: 0.5,
+                }}
+              >
+                <FormatListBulletedIcon
+                  sx={{ color: '#a855f7', fontSize: 22, flexShrink: 0 }}
+                />
+                <Typography
+                  variant="h4"
+                  sx={{
+                    fontFamily: lora.style.fontFamily,
+                    fontWeight: 800,
+                    color: '#fff',
+                    fontSize: { xs: 22, md: 28 },
+                  }}
+                >
+                  {list.name}
+                </Typography>
+                {canEdit && (
+                  <IconButton
+                    aria-label={t('lists.detail.edit-meta')}
+                    onClick={() => setIsEditing(true)}
+                    size="small"
+                    sx={{
+                      ml: 0.5,
+                      color: 'rgba(255,255,255,0.2)',
+                      '&:hover': {
+                        color: '#c084fc',
+                        background: 'rgba(168,85,247,0.1)',
+                      },
+                    }}
+                  >
+                    <EditIcon sx={{ fontSize: 15 }} />
+                  </IconButton>
+                )}
+                {owner && (
+                  <ListVisibilityBadge
+                    visibility={list.visibility}
+                    onToggle={owner.setVisibility}
+                  />
+                )}
+              </Box>
+
+              {list.description && (
+                <Typography
+                  sx={{
+                    fontFamily: lora.style.fontFamily,
+                    color: 'rgba(255,255,255,0.4)',
+                    fontSize: 13,
+                    lineHeight: 1.6,
+                    maxWidth: 560,
+                    mb: 0.5,
+                  }}
+                >
+                  {list.description}
+                </Typography>
+              )}
+
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontFamily: lora.style.fontFamily,
+                    fontSize: 12,
+                    color: 'rgba(255,255,255,0.22)',
+                  }}
+                >
+                  {sortedItems.length === 1
+                    ? t('lists.card.books', { count: sortedItems.length })
+                    : t('lists.card.books.plural', {
+                        count: sortedItems.length,
+                      })}
+                  {canEdit && sortedItems.length > 1 && (
+                    <Typography
+                      component="span"
+                      sx={{
+                        ml: 1.5,
+                        color: 'rgba(255,255,255,0.15)',
+                        fontSize: 11,
+                      }}
+                    >
+                      · {t('lists.detail.drag-to-reorder')}
+                    </Typography>
+                  )}
+                </Typography>
+
+                {list.books.length > 0 && (
+                  <Box
+                    sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
+                  >
+                    <DonutChart percent={readPercent} size={28} />
+                    <Typography
+                      sx={{
+                        fontFamily: lora.style.fontFamily,
+                        fontSize: 12,
+                        color: 'rgba(255,255,255,0.22)',
+                      }}
+                    >
+                      {t('lists.card.read', {
+                        done: readCount,
+                        total: list.books.length,
+                      })}
+                    </Typography>
+                  </Box>
+                )}
+
+                {canEdit && (
+                  <Box
+                    onClick={() => {
+                      setShowSearch((s) => !s);
+                      setTimeout(
+                        () =>
+                          searchRef.current?.querySelector('input')?.focus(),
+                        50
+                      );
+                    }}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.5,
+                      cursor: 'pointer',
+                      borderRadius: '8px',
+                      px: 1,
+                      py: 0.5,
+                      border: showSearch
+                        ? '1px solid rgba(168,85,247,0.4)'
+                        : '1px solid rgba(255,255,255,0.1)',
+                      background: showSearch
+                        ? 'rgba(168,85,247,0.1)'
+                        : 'rgba(255,255,255,0.03)',
+                      color: showSearch ? '#c084fc' : 'rgba(255,255,255,0.35)',
+                      transition: 'all 0.15s ease',
+                      '&:hover': {
+                        borderColor: 'rgba(168,85,247,0.4)',
+                        color: '#c084fc',
+                        background: 'rgba(168,85,247,0.08)',
+                      },
+                    }}
+                  >
+                    <AddIcon sx={{ fontSize: 14 }} />
+                    <Typography
+                      sx={{
+                        fontFamily: lora.style.fontFamily,
+                        fontSize: 12,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {t('lists.detail.add-books')}
+                    </Typography>
+                  </Box>
+                )}
+              </Box>
+            </Box>
+          )}
+
+          {/* Search panel */}
+          {canEdit && showSearch && (
+            <Box ref={searchRef} sx={{ maxWidth: 520 }}>
+              <AddBookSearch
+                existingIds={existingIds}
+                libraryBookIds={libraryBookIds}
+                onAdd={handleAddBook}
+              />
+            </Box>
+          )}
+        </Box>
+
+        {/* Grid */}
+        {sortedItems.length === 0 ? (
+          <Box sx={{ textAlign: 'center', py: 8 }}>
+            <Typography
+              sx={{
+                fontFamily: lora.style.fontFamily,
+                color: 'rgba(255,255,255,0.28)',
+                fontSize: 14,
+              }}
+            >
+              {t('lists.detail.empty')}
+            </Typography>
+          </Box>
+        ) : (
+          <SortableBooksGrid
+            items={sortedItems}
+            canEdit={canEdit}
+            onReorder={handleReorder}
+            onRemove={handleRemoveBook}
+          />
+        )}
+      </>
+    );
+  };
+
   return (
     <Container
       maxWidth="lg"
@@ -160,15 +404,7 @@ export function ListDetailView({
 
         <Box sx={{ display: 'flex', gap: 1 }}>
           {list && ownerProfileId && (
-            <Tooltip
-              title={
-                !isPublic
-                  ? t('lists.detail.share.private')
-                  : isCopied
-                    ? t('lists.detail.share.copied')
-                    : t('lists.detail.share')
-              }
-            >
+            <Tooltip title={t(shareTooltipId)}>
               {/* The span keeps the tooltip working while the button is disabled. */}
               <span>
                 <IconButton
@@ -230,239 +466,7 @@ export function ListDetailView({
         />
       )}
 
-      {isLoading ? (
-        <ListDetailSkeleton />
-      ) : !list ? (
-        <Box sx={{ textAlign: 'center', py: 10 }}>
-          <FormatListBulletedIcon
-            sx={{ fontSize: 48, color: 'rgba(255,255,255,0.12)', mb: 2 }}
-          />
-          <Typography
-            sx={{
-              fontFamily: lora.style.fontFamily,
-              color: 'rgba(255,255,255,0.35)',
-            }}
-          >
-            {t('lists.detail.not-found')}
-          </Typography>
-        </Box>
-      ) : (
-        <>
-          {/* Header */}
-          <Box sx={{ mb: 3 }}>
-            {isEditing ? (
-              <ListMetaEditor
-                initialName={list.name}
-                initialDescription={list.description}
-                onSave={handleSaveMeta}
-                onCancel={() => setIsEditing(false)}
-              />
-            ) : (
-              /* View mode */
-              <Box>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 1,
-                    mb: 0.5,
-                  }}
-                >
-                  <FormatListBulletedIcon
-                    sx={{ color: '#a855f7', fontSize: 22, flexShrink: 0 }}
-                  />
-                  <Typography
-                    variant="h4"
-                    sx={{
-                      fontFamily: lora.style.fontFamily,
-                      fontWeight: 800,
-                      color: '#fff',
-                      fontSize: { xs: 22, md: 28 },
-                    }}
-                  >
-                    {list.name}
-                  </Typography>
-                  {canEdit && (
-                    <IconButton
-                      aria-label={t('lists.detail.edit-meta')}
-                      onClick={() => setIsEditing(true)}
-                      size="small"
-                      sx={{
-                        ml: 0.5,
-                        color: 'rgba(255,255,255,0.2)',
-                        '&:hover': {
-                          color: '#c084fc',
-                          background: 'rgba(168,85,247,0.1)',
-                        },
-                      }}
-                    >
-                      <EditIcon sx={{ fontSize: 15 }} />
-                    </IconButton>
-                  )}
-                  {owner && (
-                    <ListVisibilityBadge
-                      visibility={list.visibility}
-                      onToggle={owner.setVisibility}
-                    />
-                  )}
-                </Box>
-
-                {list.description && (
-                  <Typography
-                    sx={{
-                      fontFamily: lora.style.fontFamily,
-                      color: 'rgba(255,255,255,0.4)',
-                      fontSize: 13,
-                      lineHeight: 1.6,
-                      maxWidth: 560,
-                      mb: 0.5,
-                    }}
-                  >
-                    {list.description}
-                  </Typography>
-                )}
-
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 2,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      fontFamily: lora.style.fontFamily,
-                      fontSize: 12,
-                      color: 'rgba(255,255,255,0.22)',
-                    }}
-                  >
-                    {sortedItems.length === 1
-                      ? t('lists.card.books', { count: sortedItems.length })
-                      : t('lists.card.books.plural', {
-                          count: sortedItems.length,
-                        })}
-                    {canEdit && sortedItems.length > 1 && (
-                      <Typography
-                        component="span"
-                        sx={{
-                          ml: 1.5,
-                          color: 'rgba(255,255,255,0.15)',
-                          fontSize: 11,
-                        }}
-                      >
-                        · {t('lists.detail.drag-to-reorder')}
-                      </Typography>
-                    )}
-                  </Typography>
-
-                  {list.books.length > 0 && (
-                    <Box
-                      sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
-                    >
-                      <DonutChart percent={readPercent} size={28} />
-                      <Typography
-                        sx={{
-                          fontFamily: lora.style.fontFamily,
-                          fontSize: 12,
-                          color: 'rgba(255,255,255,0.22)',
-                        }}
-                      >
-                        {t('lists.card.read', {
-                          done: readCount,
-                          total: list.books.length,
-                        })}
-                      </Typography>
-                    </Box>
-                  )}
-
-                  {canEdit && (
-                    <Box
-                      onClick={() => {
-                        setShowSearch((s) => !s);
-                        setTimeout(
-                          () =>
-                            searchRef.current?.querySelector('input')?.focus(),
-                          50
-                        );
-                      }}
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        cursor: 'pointer',
-                        borderRadius: '8px',
-                        px: 1,
-                        py: 0.5,
-                        border: showSearch
-                          ? '1px solid rgba(168,85,247,0.4)'
-                          : '1px solid rgba(255,255,255,0.1)',
-                        background: showSearch
-                          ? 'rgba(168,85,247,0.1)'
-                          : 'rgba(255,255,255,0.03)',
-                        color: showSearch
-                          ? '#c084fc'
-                          : 'rgba(255,255,255,0.35)',
-                        transition: 'all 0.15s ease',
-                        '&:hover': {
-                          borderColor: 'rgba(168,85,247,0.4)',
-                          color: '#c084fc',
-                          background: 'rgba(168,85,247,0.08)',
-                        },
-                      }}
-                    >
-                      <AddIcon sx={{ fontSize: 14 }} />
-                      <Typography
-                        sx={{
-                          fontFamily: lora.style.fontFamily,
-                          fontSize: 12,
-                          fontWeight: 600,
-                        }}
-                      >
-                        {t('lists.detail.add-books')}
-                      </Typography>
-                    </Box>
-                  )}
-                </Box>
-              </Box>
-            )}
-
-            {/* Search panel */}
-            {canEdit && showSearch && (
-              <Box ref={searchRef} sx={{ maxWidth: 520 }}>
-                <AddBookSearch
-                  existingIds={existingIds}
-                  libraryBookIds={libraryBookIds}
-                  onAdd={handleAddBook}
-                />
-              </Box>
-            )}
-          </Box>
-
-          {/* Grid */}
-          {sortedItems.length === 0 ? (
-            <Box sx={{ textAlign: 'center', py: 8 }}>
-              <Typography
-                sx={{
-                  fontFamily: lora.style.fontFamily,
-                  color: 'rgba(255,255,255,0.28)',
-                  fontSize: 14,
-                }}
-              >
-                {t('lists.detail.empty')}
-              </Typography>
-            </Box>
-          ) : (
-            <SortableBooksGrid
-              items={sortedItems}
-              canEdit={canEdit}
-              onReorder={handleReorder}
-              onRemove={handleRemoveBook}
-            />
-          )}
-        </>
-      )}
+      {renderContent()}
     </Container>
   );
 }

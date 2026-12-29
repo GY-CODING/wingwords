@@ -24,7 +24,7 @@ export function ListsTab({
   isOwnProfile,
   userId,
   visitorLists,
-}: ListsTabProps) {
+}: Readonly<ListsTabProps>) {
   if (isOwnProfile) return <OwnLists />;
 
   return (
@@ -131,7 +131,7 @@ interface ListsGridProps {
   getHref: (list: BookList) => string;
 }
 
-function ListsGrid({ lists, getHref }: ListsGridProps) {
+function ListsGrid({ lists, getHref }: Readonly<ListsGridProps>) {
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
       {lists.map((list) => (

@@ -86,7 +86,9 @@ async function fetchHardcoverTitles(
   const apiKey = process.env.HARDCOVER_API_TOKEN;
   if (!apiUrl || !apiKey) return titleMap;
 
-  const numericIds = ids.map((id) => parseInt(id, 10)).filter((n) => !isNaN(n));
+  const numericIds = ids
+    .map((id) => Number.parseInt(id, 10))
+    .filter((n) => !Number.isNaN(n));
   if (numericIds.length === 0) return titleMap;
 
   const CHUNK = 150;
@@ -147,6 +149,31 @@ function mergeBookContext(
   });
 }
 
+/** Streams the model's text; a failure mid-way ends it with the `[ERROR]` sentinel the client looks for. */
+function streamResponse(stream: AsyncIterable<string>): Response {
+  const readable = new ReadableStream({
+    async start(controller) {
+      const encoder = new TextEncoder();
+      try {
+        for await (const chunk of stream) {
+          controller.enqueue(encoder.encode(chunk));
+        }
+      } catch {
+        controller.enqueue(encoder.encode('\n\n[ERROR]'));
+      } finally {
+        controller.close();
+      }
+    },
+  });
+  return new Response(readable, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
 export async function POST(req: NextRequest) {
   try {
     const session = await auth0.getSession();
@@ -173,7 +200,7 @@ export async function POST(req: NextRequest) {
       language?: string;
     };
 
-    const baseUrl = process.env.GY_API?.replace(/['"]/g, '');
+    const baseUrl = process.env.GY_API?.replaceAll(/['"]/g, '');
     if (!baseUrl) {
       logger.error('GY_API missing', {
         route: req.nextUrl.pathname,
@@ -230,28 +257,7 @@ export async function POST(req: NextRequest) {
         language,
       });
 
-      const readable = new ReadableStream({
-        async start(controller) {
-          const encoder = new TextEncoder();
-          try {
-            for await (const chunk of stream) {
-              controller.enqueue(encoder.encode(chunk));
-            }
-          } catch {
-            controller.enqueue(encoder.encode('\n\n[ERROR]'));
-          } finally {
-            controller.close();
-          }
-        },
-      });
-
-      return new Response(readable, {
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'no-cache',
-          'X-Content-Type-Options': 'nosniff',
-        },
-      });
+      return streamResponse(stream);
     }
 
     // Default recommend mode
@@ -276,29 +282,9 @@ export async function POST(req: NextRequest) {
       language,
     });
 
-    const readable = new ReadableStream({
-      async start(controller) {
-        const encoder = new TextEncoder();
-        try {
-          for await (const chunk of stream) {
-            controller.enqueue(encoder.encode(chunk));
-          }
-        } catch {
-          controller.enqueue(encoder.encode('\n\n[ERROR]'));
-        } finally {
-          controller.close();
-        }
-      },
-    });
-
-    return new Response(readable, {
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'no-cache',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
+    return streamResponse(stream);
   } catch (error) {
+    logger.error('AI recommendations failed', { error: String(error) });
     return NextResponse.json(
       { error: 'Failed to generate recommendations' },
       { status: 500 }

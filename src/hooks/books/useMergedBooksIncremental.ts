@@ -139,7 +139,7 @@ export default function useMergedBooksIncremental(
 
   const { data, isLoading, error } = useSWR(
     profileId ? mergedBooksKey(profileId, pageSize) : null,
-    ([, size]) => fetchAllMergedBooks(profileId!, size as number),
+    ([, size]: [string, number]) => fetchAllMergedBooks(profileId!, size),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,

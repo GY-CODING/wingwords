@@ -23,7 +23,7 @@ import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useState } from 'react';
-import { BooksViewToggle, ViewType } from '../BooksViewToggle/BooksViewToggle';
+import { BooksViewToggle } from '../BooksViewToggle/BooksViewToggle';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CircleOutlinedIcon from '@mui/icons-material/CircleOutlined';
@@ -34,6 +34,7 @@ import { ActiveFiltersChips } from './ActiveFiltersChips';
 import { BooksFilterMobileDrawer } from './BooksFilterMobileDrawer';
 import { LibrarySearchField } from './LibrarySearchField';
 import { PROFILE_TWO_COLUMNS } from '../../utils/profileLayout';
+import { BooksFilterControlsProps } from './booksFilter.types';
 
 const MotionIconButton = motion(IconButton);
 
@@ -112,29 +113,9 @@ const MENU_PROPS = {
   },
 };
 
-interface CompactBooksFilterProps {
-  statusOptions: { label: string; value: EBookStatus }[];
-  statusFilter: EBookStatus | null;
-  authorOptions: string[];
-  seriesOptions: string[];
-  authorFilter: string;
-  seriesFilter: string;
-  ratingFilter: number;
-  search: string;
-  onStatusChange: (status: EBookStatus | null) => void;
-  onAuthorChange: (author: string) => void;
-  onSeriesChange: (series: string) => void;
-  onRatingChange: (rating: number) => void;
-  onSearchChange: (search: string) => void;
+interface CompactBooksFilterProps extends BooksFilterControlsProps {
   /** Books shown, for the count beside the views in two columns. */
   resultsCount?: number;
-  orderBy: string;
-  orderDirection: 'asc' | 'desc';
-  onOrderByChange: (orderBy: string) => void;
-  onOrderDirectionChange: (direction: 'asc' | 'desc') => void;
-  view?: ViewType;
-  onViewChange?: (view: ViewType) => void;
-  isOwnProfile?: boolean;
 }
 
 export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
@@ -158,7 +139,6 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
   onOrderDirectionChange,
   view,
   onViewChange,
-  isOwnProfile = true,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -211,6 +191,9 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
   ].filter(Boolean);
 
   const activeFiltersCount = activeFilters.length;
+  const secondaryFilters = activeFilters.filter(
+    (f: any) => f.type !== 'status'
+  );
 
   const handleOrderMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setOrderMenuAnchor(event.currentTarget);
@@ -371,7 +354,7 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
           </MotionIconButton>
         </Badge>
 
-        {/* Mobile Drawer con todo (view toggle + filtros + orden) */}
+        {/* Mobile Drawer: view toggle, filtros y orden */}
         <BooksFilterMobileDrawer
           open={mobileDrawerOpen}
           onClose={() => setMobileDrawerOpen(false)}
@@ -394,7 +377,6 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
           onOrderDirectionChange={onOrderDirectionChange}
           view={view}
           onViewChange={onViewChange}
-          isOwnProfile={isOwnProfile}
         />
       </>
     );
@@ -441,11 +423,7 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
         {/* View Toggle */}
         {onViewChange && view !== undefined && (
           <Box sx={{ [PROFILE_TWO_COLUMNS]: { gridArea: 'view' } }}>
-            <BooksViewToggle
-              view={view}
-              onViewChange={onViewChange}
-              isOwnProfile={isOwnProfile}
-            />
+            <BooksViewToggle view={view} onViewChange={onViewChange} />
           </Box>
         )}
 
@@ -691,12 +669,9 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
               </Box>
 
               {/* Active non-status filters */}
-              {activeFilters.filter((f: any) => f.type !== 'status').length >
-                0 && (
+              {secondaryFilters.length > 0 && (
                 <ActiveFiltersChips
-                  activeFilters={
-                    activeFilters.filter((f: any) => f.type !== 'status') as any
-                  }
+                  activeFilters={secondaryFilters as any}
                   onRemove={handleRemoveFilter}
                   onClearAll={handleClearAll}
                 />
@@ -786,14 +761,16 @@ export const CompactBooksFilter: React.FC<CompactBooksFilterProps> = ({
         anchorEl={orderMenuAnchor}
         open={Boolean(orderMenuAnchor)}
         onClose={handleOrderMenuClose}
-        PaperProps={{
-          sx: {
-            background: 'rgba(8, 4, 18, 0.95)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(168, 85, 247, 0.2)',
-            borderRadius: '12px',
-            mt: 1,
+        slotProps={{
+          paper: {
+            sx: {
+              background: 'rgba(8, 4, 18, 0.95)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1px solid rgba(168, 85, 247, 0.2)',
+              borderRadius: '12px',
+              mt: 1,
+            },
           },
         }}
       >

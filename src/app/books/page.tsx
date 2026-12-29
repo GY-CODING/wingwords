@@ -13,6 +13,8 @@ import { AuthorCard } from './components/AuthorCard/AuthorCard';
 import { useBooksFilters } from './hooks/useBooksFilters';
 import { SearchMode, useBooksSearch } from './hooks/useBooksSearch';
 import { BIG_ZOOM, bigPage } from '@/utils/layout/bigScreen';
+import { range } from '@/utils/functions/range';
+import { PageHero } from '@/app/components/molecules/PageHero/PageHero';
 
 const MotionBox = motion(Box);
 
@@ -28,12 +30,12 @@ function BooksHero({
   onQueryChange,
   searchMode,
   onSearchModeChange,
-}: {
+}: Readonly<{
   query: string;
   onQueryChange: (v: string) => void;
   searchMode: SearchMode;
   onSearchModeChange: (mode: SearchMode) => void;
-}) {
+}>) {
   const { t } = useTranslation();
   return (
     <Box
@@ -49,70 +51,12 @@ function BooksHero({
         ...BIG_ZOOM,
       }}
     >
-      {/* Eyebrow label */}
-      <MotionBox
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        sx={{
-          px: 2,
-          py: 0.5,
-          borderRadius: '100px',
-          border: '1px solid rgba(147,51,234,0.3)',
-          background: 'rgba(147,51,234,0.08)',
-          backdropFilter: 'blur(8px)',
-        }}
-      >
-        <Typography
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: { xs: '0.7rem', sm: '0.75rem' },
-            color: '#c084fc',
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {t('library.hero.eyebrow')}
-        </Typography>
-      </MotionBox>
-
-      {/* Main title */}
-      <MotionBox
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        sx={{ textAlign: 'center', px: 2 }}
-      >
-        <Typography
-          component="h1"
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: { xs: '2.8rem', sm: '4.5rem', md: '6rem', lg: '7.5rem' },
-            lineHeight: 1,
-            fontWeight: 700,
-            background:
-              'linear-gradient(135deg, #ffffff 20%, #c084fc 60%, #818cf8 100%)',
-            backgroundClip: 'text',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            letterSpacing: '-0.02em',
-            paddingBottom: 2,
-          }}
-        >
-          {t('library.hero.title')}
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: lora.style.fontFamily,
-            fontSize: { xs: '0.9rem', sm: '1rem', md: '1.1rem' },
-            color: 'rgba(255,255,255,0.4)',
-            mt: { xs: 0.5, md: 1 },
-            letterSpacing: '0.02em',
-          }}
-        >
-          {t('library.hero.subtitle')}
-        </Typography>
-      </MotionBox>
+      <PageHero
+        eyebrow={t('library.hero.eyebrow')}
+        title={t('library.hero.title')}
+        subtitle={t('library.hero.subtitle')}
+        titleSize={{ xs: '2.8rem', sm: '4.5rem', md: '6rem', lg: '7.5rem' }}
+      />
 
       {/* Search bar */}
       <MotionBox
@@ -311,7 +255,7 @@ function BooksContent() {
 
         {searchMode === 'authors' && isLoading && (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-            {Array.from({ length: 6 }).map((_, i) => (
+            {range(6).map((i) => (
               <Box
                 key={i}
                 sx={{

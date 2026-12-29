@@ -1,4 +1,5 @@
 import { Box, Skeleton } from '@mui/material';
+import { range } from '@/utils/functions/range';
 
 const FILL = { bgcolor: 'rgba(255,255,255,0.08)' } as const;
 // Where the fake reading line of each week starts and ends (out of 7 columns).
@@ -14,9 +15,9 @@ const LINES: [number, number][] = [
 export const MonthCalendarSkeleton = () => (
   <Box aria-hidden sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
-      {Array.from({ length: 7 }, (_, i) => (
+      {range(7).map((i) => (
         <Skeleton
-          key={`wd-${i}`}
+          key={i}
           variant="rounded"
           width={14}
           height={8}
@@ -24,15 +25,15 @@ export const MonthCalendarSkeleton = () => (
         />
       ))}
     </Box>
-    {LINES.map(([start, end], week) => (
+    {range(LINES.length).map((week) => (
       <Box
-        key={`week-${week}`}
+        key={week}
         sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}
       >
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
-          {Array.from({ length: 7 }, (_, d) => (
+          {range(7).map((d) => (
             <Skeleton
-              key={`d-${week}-${d}`}
+              key={d}
               variant="rounded"
               width={12}
               height={10}
@@ -45,7 +46,7 @@ export const MonthCalendarSkeleton = () => (
             variant="rounded"
             height={13}
             sx={{
-              gridColumn: `${start} / ${end}`,
+              gridColumn: `${LINES[week][0]} / ${LINES[week][1]}`,
               borderRadius: '7px',
               bgcolor: 'rgba(147,51,234,0.16)',
             }}

@@ -89,6 +89,14 @@ describe('useHardcoverBatch', () => {
     await waitFor(() => expect(result.current.data).toEqual([{ id: '1' }]));
   });
 
+  it('keys the cache by the ids in any order', async () => {
+    fetchMock.mockResolvedValue(json([{ id: '5' }, { id: '4' }]));
+    const { result } = renderHook(() => useHardcoverBatch(['5', '4']), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.data).toHaveLength(2));
+  });
+
   it('keeps an empty answer as an empty list', async () => {
     fetchMock.mockResolvedValue(json(null));
     const { result } = renderHook(() => useHardcoverBatch(['2']), { wrapper });

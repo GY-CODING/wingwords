@@ -85,13 +85,15 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
       onClose={handleClose}
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: {
-          background: 'rgba(18,10,30,0.97)',
-          backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255,255,255,0.08)',
-          borderRadius: '20px',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
+      slotProps={{
+        paper: {
+          sx: {
+            background: 'rgba(18,10,30,0.97)',
+            backdropFilter: 'blur(20px)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: '20px',
+            boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
+          },
         },
       }}
     >
@@ -137,7 +139,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
             onChange={(e) => setName(e.target.value)}
             fullWidth
             required
-            inputProps={{ maxLength: 100 }}
+            slotProps={{ htmlInput: { maxLength: 100 } }}
             sx={inputSx}
           />
           <TextField
@@ -147,7 +149,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
             fullWidth
             multiline
             rows={3}
-            inputProps={{ maxLength: 500 }}
+            slotProps={{ htmlInput: { maxLength: 500 } }}
             sx={inputSx}
           />
           <FormControlLabel

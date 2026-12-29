@@ -19,8 +19,8 @@ interface RatingStatsProps {
 // All levels 0, 0.5, 1, 1.5 ... 5
 const RATING_LEVELS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 // Only whole numbers shown as x-axis labels
-const WHOLE_LABELS = RATING_LEVELS.map((l) =>
-  Number.isInteger(l) ? String(l) : ''
+const WHOLE_LABELS = RATING_LEVELS.map(
+  (l) => [l, Number.isInteger(l) ? String(l) : ''] as const
 );
 
 const RatingStats: React.FC<RatingStatsProps> = ({ ratings, fontFamily }) => {
@@ -110,7 +110,7 @@ const RatingStats: React.FC<RatingStatsProps> = ({ ratings, fontFamily }) => {
           showHighlight
           area
           color="#9333ea"
-          valueFormatter={(v) => `${v} book${v !== 1 ? 's' : ''}`}
+          valueFormatter={(v) => `${v} book${v === 1 ? '' : 's'}`}
           xAxis={{
             scaleType: 'band',
             data: RATING_LEVELS,
@@ -128,9 +128,9 @@ const RatingStats: React.FC<RatingStatsProps> = ({ ratings, fontFamily }) => {
           mt: -1.5,
         }}
       >
-        {WHOLE_LABELS.map((label, i) => (
+        {WHOLE_LABELS.map(([level, label]) => (
           <Typography
-            key={i}
+            key={level}
             sx={{
               color: label ? 'rgba(255,255,255,0.5)' : 'transparent',
               fontFamily,

@@ -68,10 +68,12 @@ function readingSpans(books: CalendarBook[], today: Date): Span[] {
 
 function weekBars(days: (MonthDay | null)[], spans: Span[]): WeekBar[] {
   const real = days.filter((d): d is MonthDay => d !== null);
-  const first = real[0].date;
-  const last = real[real.length - 1].date;
-  const firstCol = days.indexOf(real[0]);
-  const lastCol = days.indexOf(real[real.length - 1]);
+  const [firstDay] = real;
+  const [lastDay] = real.slice(-1);
+  const first = firstDay.date;
+  const last = lastDay.date;
+  const firstCol = days.indexOf(firstDay);
+  const lastCol = days.indexOf(lastDay);
   const colOf = (date: Date) =>
     days.findIndex((d) => d !== null && isSameDay(d.date, date));
 

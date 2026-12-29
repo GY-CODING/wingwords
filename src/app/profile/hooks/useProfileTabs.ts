@@ -8,8 +8,8 @@ export function useProfileTabs() {
   useEffect(() => {
     const tabParam = searchParams.get('tab');
     if (tabParam !== null) {
-      const tabIndex = parseInt(tabParam, 10);
-      if (!isNaN(tabIndex) && tabIndex >= 0 && tabIndex <= 5) {
+      const tabIndex = Number.parseInt(tabParam, 10);
+      if (!Number.isNaN(tabIndex) && tabIndex >= 0 && tabIndex <= 5) {
         setTab(tabIndex);
       }
     }

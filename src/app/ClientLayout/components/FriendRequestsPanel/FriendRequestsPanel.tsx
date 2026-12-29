@@ -40,6 +40,65 @@ export const FriendRequestsPanel = ({
   const { t } = useTranslation();
   if (!isOpen) return null;
 
+  const renderRequests = () => {
+    if (isLoading || isLoadingUsers) {
+      return (
+        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+          <CircularProgress size={28} sx={{ color: 'rgba(147,51,234,0.7)' }} />
+        </Box>
+      );
+    }
+    if (friendRequestsWithUsers?.length) {
+      return (
+        <>
+          {friendRequestsWithUsers.map((requestWithUser, index) => (
+            <MotionBox
+              key={requestWithUser.id}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: index * 0.07, duration: 0.25 }}
+              sx={{ mb: 1.25 }}
+            >
+              <FriendRequest
+                user={requestWithUser.user || null}
+                handleManageRequest={onManageRequest}
+                isLoadingManageRequest={isLoadingManageRequest}
+                requestId={requestWithUser.id}
+              />
+            </MotionBox>
+          ))}
+        </>
+      );
+    }
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 1.5,
+          py: 5,
+          px: 2,
+        }}
+      >
+        <PersonAddIcon
+          sx={{ fontSize: '36px', color: 'rgba(147,51,234,0.25)' }}
+        />
+        <Typography
+          sx={{
+            color: 'rgba(255,255,255,0.35)',
+            fontFamily: lora.style.fontFamily,
+            fontSize: '14px',
+            textAlign: 'center',
+          }}
+        >
+          {t('friends.requests.empty')}
+        </Typography>
+      </Box>
+    );
+  };
+
   return (
     <>
       {/* Overlay para cerrar la pestaña flotante */}
@@ -173,58 +232,7 @@ export const FriendRequestsPanel = ({
               },
             }}
           >
-            {isLoading || isLoadingUsers ? (
-              <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-                <CircularProgress
-                  size={28}
-                  sx={{ color: 'rgba(147,51,234,0.7)' }}
-                />
-              </Box>
-            ) : friendRequestsWithUsers &&
-              friendRequestsWithUsers.length > 0 ? (
-              friendRequestsWithUsers.map((requestWithUser, index) => (
-                <MotionBox
-                  key={requestWithUser.id}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.07, duration: 0.25 }}
-                  sx={{ mb: 1.25 }}
-                >
-                  <FriendRequest
-                    user={requestWithUser.user || null}
-                    handleManageRequest={onManageRequest}
-                    isLoadingManageRequest={isLoadingManageRequest}
-                    requestId={requestWithUser.id}
-                  />
-                </MotionBox>
-              ))
-            ) : (
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 1.5,
-                  py: 5,
-                  px: 2,
-                }}
-              >
-                <PersonAddIcon
-                  sx={{ fontSize: '36px', color: 'rgba(147,51,234,0.25)' }}
-                />
-                <Typography
-                  sx={{
-                    color: 'rgba(255,255,255,0.35)',
-                    fontFamily: lora.style.fontFamily,
-                    fontSize: '14px',
-                    textAlign: 'center',
-                  }}
-                >
-                  {t('friends.requests.empty')}
-                </Typography>
-              </Box>
-            )}
+            {renderRequests()}
           </Box>
         </MotionBox>
       </AnimatePresence>

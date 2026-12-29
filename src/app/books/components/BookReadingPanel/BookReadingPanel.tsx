@@ -50,7 +50,7 @@ export function BookReadingPanel({
   pageCount,
   hallOfFame,
   ...ratingProps
-}: BookReadingPanelProps) {
+}: Readonly<BookReadingPanelProps>) {
   const { t, locale } = useTranslation();
   const { state, handlers } = useBookRatingState(ratingProps);
   const { handleDeleteBook } = useRemoveBook();
@@ -169,7 +169,7 @@ export function BookReadingPanel({
             label={t('book.rating.startDate')}
             value={state.tempStartDate}
             onChange={(e) => handlers.setTempStartDate(e.target.value)}
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
             sx={DATE_FIELD_SX}
           />
           <TextField
@@ -178,7 +178,7 @@ export function BookReadingPanel({
             label={t('book.rating.endDate')}
             value={state.tempEndDate}
             onChange={(e) => handlers.setTempEndDate(e.target.value)}
-            InputLabelProps={{ shrink: true }}
+            slotProps={{ inputLabel: { shrink: true } }}
             sx={DATE_FIELD_SX}
           />
         </Box>

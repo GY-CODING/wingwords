@@ -6,7 +6,10 @@ const EMPTY: Record<string, string> = {};
 /** Cover URL of each book, from the light `covers` mode of `/api/hardcover`. */
 export function useBookCovers(ids: string[]): Record<string, string> {
   const key = useMemo(
-    () => (ids.length ? `hardcover-covers|${[...ids].sort().join(',')}` : null),
+    () =>
+      ids.length
+        ? `hardcover-covers|${[...ids].sort((a, b) => a.localeCompare(b)).join(',')}`
+        : null,
     [ids]
   );
   const { data } = useSWR<Record<string, string>>(

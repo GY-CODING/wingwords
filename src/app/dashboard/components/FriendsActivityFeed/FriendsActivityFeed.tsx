@@ -3,12 +3,7 @@
 
 import { ActivityBadges } from '@/app/components/atoms/ActivityCard/components/ActivityBadges';
 import { ActivityIcon } from '@/app/components/atoms/ActivityCard/components/ActivityIcon';
-import { UserAvatar } from '@/app/components/atoms/UserAvatar';
-import {
-  ActivityType,
-  getActivityColor,
-  getActivityType,
-} from '@/domain/activity.model';
+import { getActivityColor, getActivityType } from '@/domain/activity.model';
 import { useActivityLike } from '@/hooks/activities/useActivityLike';
 import { FriendActivity } from '@/hooks/activities/useFriendsActivityFeed';
 import {
@@ -24,13 +19,10 @@ import { AutoStories } from '@mui/icons-material';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useActivityLikes } from '@/hooks/activities/useActivityLikes';
+import { ActivityAuthorRow } from './ActivityAuthorRow';
+import { activityLabel } from '@/hooks/activities/utils/activityLabel';
 
 const MotionBox = motion(Box);
 
@@ -63,63 +55,12 @@ const FriendActivityItem = React.memo<{
     const { t, locale } = useTranslation();
     const activityType = getActivityType(activity.message);
     const activityColor = getActivityColor(activityType);
-    const activityLabelMap: Record<ActivityType, string> = {
-      [ActivityType.STARTED]: t('dashboard.activity.started'),
-      [ActivityType.FINISHED]: t('dashboard.activity.finished'),
-      [ActivityType.RATED]: t('dashboard.activity.rated'),
-      [ActivityType.PROGRESS]: t('dashboard.activity.progress'),
-      [ActivityType.WANT_TO_READ]: t('dashboard.activity.wantToRead'),
-      [ActivityType.REVIEWED]: t('dashboard.activity.reviewed'),
-      [ActivityType.OTHER]: t('dashboard.activity.other'),
-    };
-    const activityLabel = activityLabelMap[activityType];
+    const label = activityLabel(t, activityType);
 
-    // Optimistic likes state — initialized from real server data
-    const [likes, setLikes] = useState<string[]>(activity.likes ?? []);
-    const [isLiking, setIsLiking] = useState(false);
-
-    const isLiked = useMemo(
-      () => (currentUserId ? likes.includes(currentUserId) : false),
-      [likes, currentUserId]
-    );
-
-    const handleLike = useCallback(
-      async (e: React.MouseEvent) => {
-        e.stopPropagation();
-        if (!currentUserId || !activity.activityId || isLiking) return;
-
-        setIsLiking(true);
-        const previousLikes = [...likes];
-
-        // Optimistic update
-        if (isLiked) {
-          setLikes((prev) => prev.filter((id) => id !== currentUserId));
-        } else {
-          setLikes((prev) => [...prev, currentUserId]);
-        }
-
-        const result = await onLikeToggle(
-          activity.activityId,
-          activity.profileId
-        );
-
-        if (result === null) {
-          setLikes(previousLikes);
-        } else {
-          setLikes(result);
-        }
-
-        setIsLiking(false);
-      },
-      [
-        currentUserId,
-        activity.activityId,
-        activity.profileId,
-        isLiking,
-        likes,
-        isLiked,
-        onLikeToggle,
-      ]
+    const { likes, isLiked, isLiking, handleLike } = useActivityLikes(
+      activity,
+      currentUserId,
+      onLikeToggle
     );
 
     return (
@@ -147,65 +88,16 @@ const FriendActivityItem = React.memo<{
           />
         )}
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          {/* Header: Friend Info + Activity Type */}
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.5,
-              mb: 1.5,
-              cursor:
-                activity.userId || activity.profileId ? 'pointer' : 'default',
-              borderRadius: 2,
-              p: 0.5,
-              mx: -0.5,
-              transition: 'background 0.15s ease',
-              '&:hover':
-                activity.userId || activity.profileId
-                  ? { background: 'rgba(255, 255, 255, 0.04)' }
-                  : {},
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              const id = activity.userId || activity.profileId;
-              if (id) onUserClick(id);
-            }}
+          <ActivityAuthorRow
+            authorId={activity.userId || activity.profileId}
+            username={activity.username}
+            picture={activity.userPicture}
+            spacing={1.5}
+            onUserClick={onUserClick}
           >
-            {activity.username === null ? (
-              <Skeleton
-                variant="circular"
-                width={32}
-                height={32}
-                animation="wave"
-                sx={{
-                  bgcolor: 'rgba(255, 255, 255, 0.04)',
-                }}
-              />
-            ) : (
-              <UserAvatar
-                src={activity.userPicture}
-                alt={activity.username}
-                size={32}
-                sx={{
-                  border: '1.5px solid rgba(255, 255, 255, 0.1)',
-                }}
-              />
-            )}
-
             <Box sx={{ flex: 1, minWidth: 0 }}>
               {/* Username con skeleton si está cargando */}
-              {!activity.username ? (
-                <Skeleton
-                  variant="text"
-                  width="60%"
-                  height={20}
-                  animation="wave"
-                  sx={{
-                    bgcolor: 'rgba(255, 255, 255, 0.04)',
-                    mb: 0.3,
-                  }}
-                />
-              ) : (
+              {activity.username ? (
                 <Typography
                   sx={{
                     fontFamily: lora.style.fontFamily,
@@ -217,6 +109,17 @@ const FriendActivityItem = React.memo<{
                 >
                   {activity.username}
                 </Typography>
+              ) : (
+                <Skeleton
+                  variant="text"
+                  width="60%"
+                  height={20}
+                  animation="wave"
+                  sx={{
+                    bgcolor: 'rgba(255, 255, 255, 0.04)',
+                    mb: 0.3,
+                  }}
+                />
               )}
 
               <Typography
@@ -232,7 +135,7 @@ const FriendActivityItem = React.memo<{
 
             {/* Activity Type Icon */}
             <ActivityIcon type={activityType} size={20} />
-          </Box>
+          </ActivityAuthorRow>
 
           {/* Activity Type Label */}
           <Box
@@ -259,7 +162,7 @@ const FriendActivityItem = React.memo<{
                 letterSpacing: '0.5px',
               }}
             >
-              {activityLabel}
+              {label}
             </Typography>
           </Box>
 
@@ -558,7 +461,7 @@ export const FriendsActivityFeed = React.memo<FriendsActivityFeedProps>(
         <AnimatePresence>
           {activities.map((activity, index) => (
             <FriendActivityItem
-              key={`${activity.userId}-${activity.date}-${index}`}
+              key={activity.activityId}
               activity={activity}
               bookCoverUrl={
                 activity.bookId ? covers?.[activity.bookId] : undefined

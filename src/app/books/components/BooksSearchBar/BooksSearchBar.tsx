@@ -49,46 +49,48 @@ export const BooksSearchBar: React.FC<BooksSearchBarProps> = ({
         variant="outlined"
         autoComplete="off"
         fullWidth
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon
-                sx={{
-                  color: value ? '#a855f7' : 'rgba(255,255,255,0.3)',
-                  fontSize: 22,
-                  transition: 'color 0.2s',
-                }}
-              />
-            </InputAdornment>
-          ),
-          endAdornment: value ? (
-            <InputAdornment position="end">
-              <IconButton
-                onClick={() => onChange('')}
-                size="small"
-                sx={{
-                  color: 'rgba(255,255,255,0.3)',
-                  '&:hover': {
-                    color: 'rgba(255,255,255,0.7)',
-                    background: 'rgba(255,255,255,0.06)',
-                  },
-                  borderRadius: '8px',
-                }}
-              >
-                <ClearIcon fontSize="small" />
-              </IconButton>
-            </InputAdornment>
-          ) : null,
-          sx: {
-            color: 'white',
-            fontFamily: lora.style.fontFamily,
-            fontSize: { xs: '16px', sm: '18px' },
-            backgroundColor: 'rgba(255,255,255,0.04)',
-            backdropFilter: 'blur(16px)',
-            borderRadius: '18px',
-            minHeight: { xs: '56px', sm: '64px' },
-            position: 'relative',
-            zIndex: 1,
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon
+                  sx={{
+                    color: value ? '#a855f7' : 'rgba(255,255,255,0.3)',
+                    fontSize: 22,
+                    transition: 'color 0.2s',
+                  }}
+                />
+              </InputAdornment>
+            ),
+            endAdornment: value ? (
+              <InputAdornment position="end">
+                <IconButton
+                  onClick={() => onChange('')}
+                  size="small"
+                  sx={{
+                    color: 'rgba(255,255,255,0.3)',
+                    '&:hover': {
+                      color: 'rgba(255,255,255,0.7)',
+                      background: 'rgba(255,255,255,0.06)',
+                    },
+                    borderRadius: '8px',
+                  }}
+                >
+                  <ClearIcon fontSize="small" />
+                </IconButton>
+              </InputAdornment>
+            ) : null,
+            sx: {
+              color: 'white',
+              fontFamily: lora.style.fontFamily,
+              fontSize: { xs: '16px', sm: '18px' },
+              backgroundColor: 'rgba(255,255,255,0.04)',
+              backdropFilter: 'blur(16px)',
+              borderRadius: '18px',
+              minHeight: { xs: '56px', sm: '64px' },
+              position: 'relative',
+              zIndex: 1,
+            },
           },
         }}
         sx={{

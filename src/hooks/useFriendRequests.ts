@@ -3,7 +3,7 @@ import {
   FriendRequest,
   Profile,
 } from '@gycoding/nebula';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 import { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { answerFriendRequest } from '@/app/actions/gy-books/friends';
@@ -85,7 +85,7 @@ export function useFriendRequests(profileId: UUID): UseFriendRequestsReturn {
   const friendRequestsWithUsers = useMemo<
     FriendRequestWithUser[] | undefined
   >(() => {
-    if (!data || !users || data.length !== users.length) return undefined;
+    if (!data || data.length !== users?.length) return undefined;
     return data.map((request, index) => ({ ...request, user: users[index] }));
   }, [data, users]);
 

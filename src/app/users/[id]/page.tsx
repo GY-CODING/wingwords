@@ -100,7 +100,7 @@ function UserProfileContent() {
         <AIRecommendationsPanel
           mode="recommend"
           currentUserId={currentUser.id}
-          currentUser={currentUser as User}
+          currentUser={currentUser}
           targetUserId={userId}
           targetUser={user as unknown as User}
         />

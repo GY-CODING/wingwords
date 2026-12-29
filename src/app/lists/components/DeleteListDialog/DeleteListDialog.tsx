@@ -26,19 +26,21 @@ export function DeleteListDialog({
   isDeleting,
   onCancel,
   onConfirm,
-}: DeleteListDialogProps) {
+}: Readonly<DeleteListDialogProps>) {
   const { t } = useTranslation();
 
   return (
     <Dialog
       open={open}
       onClose={() => !isDeleting && onCancel()}
-      PaperProps={{
-        sx: {
-          background: 'rgba(20,12,35,0.98)',
-          border: '1px solid rgba(239,68,68,0.2)',
-          borderRadius: '16px',
-          backdropFilter: 'blur(16px)',
+      slotProps={{
+        paper: {
+          sx: {
+            background: 'rgba(20,12,35,0.98)',
+            border: '1px solid rgba(239,68,68,0.2)',
+            borderRadius: '16px',
+            backdropFilter: 'blur(16px)',
+          },
         },
       }}
     >

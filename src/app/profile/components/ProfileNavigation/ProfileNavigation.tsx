@@ -17,7 +17,7 @@ const MotionBox = motion(Box);
 
 /** Header height as drawn now (it grows on big screens). */
 const headerOffset = (el: Element) =>
-  parseFloat(getComputedStyle(el).getPropertyValue('--ww-header')) || 80;
+  Number.parseFloat(getComputedStyle(el).getPropertyValue('--ww-header')) || 80;
 
 interface ProfileNavigationProps {
   activeTab: number;
@@ -172,12 +172,12 @@ export const ProfileNavigation: React.FC<ProfileNavigationProps> = ({
                       'background-color 0.25s, border-color 0.25s, box-shadow 0.25s',
                     whiteSpace: 'nowrap',
                     outline: 'none',
-                    '&:hover': !isActive
-                      ? {
+                    '&:hover': isActive
+                      ? {}
+                      : {
                           background: `${item.color}12`,
                           borderColor: `${item.color}66`,
-                        }
-                      : {},
+                        },
                     '&:focus-visible': {
                       boxShadow: `0 0 0 2px ${item.color}99`,
                     },

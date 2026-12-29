@@ -5,9 +5,7 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { DURATION, EASE_OUT } from './tokens';
 
 const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-
-const plain = (value: number) => String(value);
+  typeof globalThis.window === 'undefined' ? useEffect : useLayoutEffect;
 
 interface CountUpProps {
   value: number;
@@ -35,7 +33,7 @@ export const CountUp: React.FC<CountUpProps> = ({
   delay = 0,
   duration = DURATION.focal,
   suffix = '',
-  format = plain,
+  format = String,
   animateOnMount = false,
 }) => {
   const ref = useRef<HTMLSpanElement>(null);

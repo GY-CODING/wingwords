@@ -1,4 +1,4 @@
-import { BIG_ZOOM, BIG_ZOOM_VALUE, ZOOM_MEDIA } from '@/utils/layout/bigScreen';
+import { BIG_ZOOM_VALUE, ZOOM_MEDIA } from '@/utils/layout/bigScreen';
 
 /**
  * Two columns (header and tabs on the left, the tab on the right), as on iPad
@@ -20,7 +20,7 @@ export const PROFILE_COVER_MIN = 'clamp(140px, 7.5vw, 170px)';
 
 /** Fixed-size pieces (Hall of Fame carousel) grow on big and ultrawide screens. */
 /** Shared big-screen steps (see `@/utils/layout/bigScreen`). */
-export const PROFILE_BIG_ZOOM = BIG_ZOOM;
+export { BIG_ZOOM as PROFILE_BIG_ZOOM } from '@/utils/layout/bigScreen';
 
 /** The two-column grid with the side column widened by the same zoom. */
 export const PROFILE_BIG_COLUMNS = {

@@ -112,7 +112,7 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
     onTabChange(activeTab);
   }, [activeTab, tab, basePath, router, onTabChange]);
   // Hall of Fame lives in the profile, not in each book.
-  const { profile } = useProfile(user.id as string);
+  const { profile } = useProfile(user.id);
   const hallOfFameCount = profile?.hallOfFame?.books.length ?? 0;
 
   const headerProps: ProfileHeaderProps = {
@@ -259,7 +259,6 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
                 onOrderDirectionChange={filters.handleOrderDirectionChange}
                 view={view}
                 onViewChange={onViewChange}
-                isOwnProfile={isOwnProfile}
               />
             )}
           </ProfileNavigation>
@@ -275,7 +274,7 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
           >
             <ProfileTabContent
               tab={activeTab}
-              userId={user.id as string}
+              userId={user.id}
               books={books}
               booksLoading={booksLoading}
               isOwnProfile={isOwnProfile}

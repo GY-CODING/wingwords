@@ -1,5 +1,6 @@
 import useSWR, { useSWRConfig } from 'swr';
 import {
+  ApiBookList,
   BookList,
   EListVisibility,
   UpdateBookListMetaPayload,
@@ -10,7 +11,6 @@ import {
   deleteList as deleteListAction,
   updateList as updateListAction,
 } from '@/app/actions/gy-books/lists';
-import { ApiBookList } from '@/domain/list.model';
 import { API_ROUTES } from '@/lib/apiRoutes';
 import { useCacheSync } from '@/hooks/cache/useCacheSync';
 import { fetchJson } from '@/lib/http/fetchJson';

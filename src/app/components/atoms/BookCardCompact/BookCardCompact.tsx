@@ -190,14 +190,103 @@ export const BookCardCompact = ({ book, onClick }: BookCardCompactProps) => {
     (book.pageCount > 0 ? book.pageCount : null);
 
   const rawProgress = book.userData?.progress;
-  const progress =
-    currentStatus === EBookStatus.READING && rawProgress
-      ? rawProgress <= 1
-        ? ratioToPercent(rawProgress)
-        : editionPages && editionPages > 0
-          ? Math.min(100, truncatePercent((rawProgress / editionPages) * 100))
-          : null
-      : null;
+  let progress: number | null = null;
+  if (currentStatus === EBookStatus.READING && rawProgress) {
+    if (rawProgress <= 1) progress = ratioToPercent(rawProgress);
+    else if (editionPages && editionPages > 0)
+      progress = Math.min(
+        100,
+        truncatePercent((rawProgress / editionPages) * 100)
+      );
+  }
+
+  const renderFooter = () => {
+    if (progress !== null) {
+      return (
+        <>
+          <Typography
+            sx={{
+              color: '#a78bfa',
+              fontFamily: lora.style.fontFamily,
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
+              mb: 0.6,
+            }}
+          >
+            {t('book.rating.status.reading')} · {progress}%
+          </Typography>
+          <LinearProgress
+            variant="determinate"
+            value={progress}
+            aria-label={`${t('book.rating.status.reading')} ${progress}%`}
+            sx={{
+              height: 4,
+              borderRadius: 999,
+              backgroundColor: 'rgba(147, 51, 234, 0.18)',
+              '& .MuiLinearProgress-bar': {
+                background: 'linear-gradient(90deg, #9333ea 0%, #c084fc 100%)',
+                borderRadius: 999,
+              },
+            }}
+          />
+        </>
+      );
+    }
+    if (book.userData?.review) {
+      return (
+        <Box
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setReviewModalOpen(true);
+          }}
+          sx={{
+            pl: 1,
+            borderLeft: '2px solid rgba(168, 85, 247, 0.4)',
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            '&:hover': {
+              borderLeftColor: 'rgba(168, 85, 247, 0.7)',
+              background: 'rgba(147, 51, 234, 0.05)',
+            },
+          }}
+        >
+          <Typography
+            sx={{
+              color: 'rgba(255,255,255,0.38)',
+              fontFamily: lora.style.fontFamily,
+              fontStyle: 'italic',
+              fontSize: '0.7rem',
+              lineHeight: 1.4,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            &ldquo;{book.userData.review}&rdquo;
+          </Typography>
+        </Box>
+      );
+    }
+    if (editionPages !== null) {
+      return (
+        <Typography
+          sx={{
+            color: 'rgba(255, 255, 255, 0.39)',
+            fontFamily: lora.style.fontFamily,
+            fontSize: '0.65rem',
+            lineHeight: '22px',
+            letterSpacing: '0.04em',
+            userSelect: 'none',
+          }}
+        >
+          {t('book.card.pages', { count: editionPages })}
+        </Typography>
+      );
+    }
+    return null;
+  };
 
   return (
     <MotionBox
@@ -350,7 +439,9 @@ export const BookCardCompact = ({ book, onClick }: BookCardCompactProps) => {
           </Typography>
           {/* Rating + info row — siempre presentes para igualar altura */}
           <Box sx={{ mt: 0.5 }}>
-            {book.userData?.rating !== undefined ? (
+            {book.userData?.rating === undefined ? (
+              <Box sx={{ height: 20 }} />
+            ) : (
               <Rating
                 value={book.userData.rating}
                 precision={0.5}
@@ -368,88 +459,8 @@ export const BookCardCompact = ({ book, onClick }: BookCardCompactProps) => {
                   },
                 }}
               />
-            ) : (
-              <Box sx={{ height: 20 }} />
             )}
-            <Box sx={{ mt: 0.5, minHeight: 22 }}>
-              {progress !== null ? (
-                <>
-                  <Typography
-                    sx={{
-                      color: '#a78bfa',
-                      fontFamily: lora.style.fontFamily,
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      fontVariantNumeric: 'tabular-nums',
-                      mb: 0.6,
-                    }}
-                  >
-                    {t('book.rating.status.reading')} · {progress}%
-                  </Typography>
-                  <LinearProgress
-                    variant="determinate"
-                    value={progress}
-                    aria-label={`${t('book.rating.status.reading')} ${progress}%`}
-                    sx={{
-                      height: 4,
-                      borderRadius: 999,
-                      backgroundColor: 'rgba(147, 51, 234, 0.18)',
-                      '& .MuiLinearProgress-bar': {
-                        background:
-                          'linear-gradient(90deg, #9333ea 0%, #c084fc 100%)',
-                        borderRadius: 999,
-                      },
-                    }}
-                  />
-                </>
-              ) : book.userData?.review ? (
-                <Box
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setReviewModalOpen(true);
-                  }}
-                  sx={{
-                    pl: 1,
-                    borderLeft: '2px solid rgba(168, 85, 247, 0.4)',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      borderLeftColor: 'rgba(168, 85, 247, 0.7)',
-                      background: 'rgba(147, 51, 234, 0.05)',
-                    },
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      color: 'rgba(255,255,255,0.38)',
-                      fontFamily: lora.style.fontFamily,
-                      fontStyle: 'italic',
-                      fontSize: '0.7rem',
-                      lineHeight: 1.4,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    &ldquo;{book.userData.review}&rdquo;
-                  </Typography>
-                </Box>
-              ) : editionPages !== null ? (
-                <Typography
-                  sx={{
-                    color: 'rgba(255, 255, 255, 0.39)',
-                    fontFamily: lora.style.fontFamily,
-                    fontSize: '0.65rem',
-                    lineHeight: '22px',
-                    letterSpacing: '0.04em',
-                    userSelect: 'none',
-                  }}
-                >
-                  {t('book.card.pages', { count: editionPages })}
-                </Typography>
-              ) : null}
-            </Box>
+            <Box sx={{ mt: 0.5, minHeight: 22 }}>{renderFooter()}</Box>
           </Box>
         </Box>
 
@@ -493,20 +504,22 @@ export const BookCardCompact = ({ book, onClick }: BookCardCompactProps) => {
             alignItems: { xs: 'flex-end', sm: 'center' },
           },
         }}
-        PaperProps={{
-          sx: {
-            background: 'rgba(8, 4, 18, 0.27)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(168, 85, 247, 0.2)',
-            borderBottom: {
-              xs: 'none',
-              sm: '1px solid rgba(168, 85, 247, 0.2)',
+        slotProps={{
+          paper: {
+            sx: {
+              background: 'rgba(8, 4, 18, 0.27)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1px solid rgba(168, 85, 247, 0.2)',
+              borderBottom: {
+                xs: 'none',
+                sm: '1px solid rgba(168, 85, 247, 0.2)',
+              },
+              borderRadius: { xs: '20px 20px 0 0', sm: '20px' },
+              m: { xs: 0, sm: 2 },
+              maxWidth: { xs: '100%', sm: 400 },
+              width: '100%',
             },
-            borderRadius: { xs: '20px 20px 0 0', sm: '20px' },
-            m: { xs: 0, sm: 2 },
-            maxWidth: { xs: '100%', sm: 400 },
-            width: '100%',
           },
         }}
       >

@@ -4,6 +4,7 @@ import { Box } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LandingBook } from '../landingBooks';
 import { LandingCover } from './LandingCover';
+import { range } from '@/utils/functions/range';
 
 // Each column holds its books twice and moves by exactly one copy (-50%), so the
 // loop lands where it began. The gap lives in each cover's margin, not in `gap`,
@@ -67,7 +68,7 @@ export const LandingShelf = ({ books, covers }: LandingShelfProps) => {
           transform: 'translate(-50%, -50%) rotate(-8deg)',
         }}
       >
-        {columns.map((col, c) => (
+        {range(columns.length).map((c) => (
           <Box
             key={c}
             sx={{
@@ -87,15 +88,19 @@ export const LandingShelf = ({ books, covers }: LandingShelfProps) => {
                 },
               }}
             >
-              {[...col, ...col].map((book, k) => (
-                <Box key={k} sx={{ mb: 'var(--gap)' }}>
-                  <LandingCover
-                    book={book}
-                    url={covers[book.id]}
-                    width="var(--w)"
-                  />
-                </Box>
-              ))}
+              {range(PER_COLUMN * 2).map((k) => {
+                // The column twice, so the loop has no visible seam.
+                const book = columns[c][k % PER_COLUMN];
+                return (
+                  <Box key={k} sx={{ mb: 'var(--gap)' }}>
+                    <LandingCover
+                      book={book}
+                      url={covers[book.id]}
+                      width="var(--w)"
+                    />
+                  </Box>
+                );
+              })}
             </Box>
           </Box>
         ))}

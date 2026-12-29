@@ -11,7 +11,7 @@ import { toFriend } from '@/mapper/profile.mapper';
 const fetchFriends = async (url: string): Promise<Friend[]> =>
   (await fetchJson<Profile[]>(url)).map(toFriend);
 
-interface useFriendsProps {
+interface UseFriendsResult {
   data: Friend[] | undefined;
   isLoading: boolean;
   error: Error | null;
@@ -31,7 +31,7 @@ interface useFriendsProps {
   setIsLoadingDelete: (isLoading: boolean) => void;
 }
 
-export function useFriends(): useFriendsProps {
+export function useFriends(): UseFriendsResult {
   const { data, isLoading, error } = useSWR(API_ROUTES.friends, fetchFriends, {
     shouldRetryOnError: false,
     revalidateOnFocus: false,

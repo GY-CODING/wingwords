@@ -20,7 +20,7 @@ export default function FriendRequest({
   handleManageRequest,
   isLoadingManageRequest,
   requestId,
-}: FriendRequestProps) {
+}: Readonly<FriendRequestProps>) {
   const isThisRequestLoading = isLoadingManageRequest(requestId);
 
   return (

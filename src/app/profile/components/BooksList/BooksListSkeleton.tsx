@@ -5,6 +5,7 @@ import {
   PROFILE_COVER_MIN,
   PROFILE_TWO_COLUMNS,
 } from '../../utils/profileLayout';
+import { range } from '@/utils/functions/range';
 
 const BG = { bgcolor: 'rgba(255, 255, 255, 0.06)' };
 
@@ -34,7 +35,7 @@ export const BooksListSkeleton: React.FC<{ view?: ViewType }> = ({
           px: { xs: 0.5, md: 1 },
         }}
       >
-        {Array.from({ length: 9 }).map((_, i) => (
+        {range(9).map((i) => (
           <Box
             key={i}
             sx={{
@@ -94,7 +95,7 @@ export const BooksListSkeleton: React.FC<{ view?: ViewType }> = ({
         },
       }}
     >
-      {Array.from({ length: 12 }).map((_, i) => (
+      {range(12).map((i) => (
         <Box key={i} sx={{ display: 'flex', flexDirection: 'column' }}>
           <Skeleton
             variant="rectangular"

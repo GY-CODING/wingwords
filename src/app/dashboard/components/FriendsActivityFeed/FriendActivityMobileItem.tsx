@@ -1,12 +1,7 @@
 'use client';
 
 import { ActivityIcon } from '@/app/components/atoms/ActivityCard/components/ActivityIcon';
-import { UserAvatar } from '@/app/components/atoms/UserAvatar';
-import {
-  ActivityType,
-  getActivityColor,
-  getActivityType,
-} from '@/domain/activity.model';
+import { getActivityColor, getActivityType } from '@/domain/activity.model';
 import { FriendActivity } from '@/hooks/activities/useFriendsActivityFeed';
 import {
   formatRelativeDateI18n,
@@ -18,7 +13,10 @@ import { LikeButton } from '../../motion/LikeButton';
 import { lateFadeIn } from '../../motion/tokens';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
-import React, { useCallback, useMemo, useState } from 'react';
+import React from 'react';
+import { useActivityLikes } from '@/hooks/activities/useActivityLikes';
+import { ActivityAuthorRow } from './ActivityAuthorRow';
+import { activityLabel } from '@/hooks/activities/utils/activityLabel';
 
 const MotionBox = motion(Box);
 
@@ -105,66 +103,12 @@ export const FriendActivityMobileItem =
       const { t, locale } = useTranslation();
       const activityType = getActivityType(activity.message);
       const activityColor = getActivityColor(activityType);
-      const activityLabelMap: Record<ActivityType, string> = {
-        [ActivityType.STARTED]: t('dashboard.activity.startedShort'),
-        [ActivityType.FINISHED]: t('dashboard.activity.finished'),
-        [ActivityType.RATED]: t('dashboard.activity.rated'),
-        [ActivityType.PROGRESS]: t('dashboard.activity.progressShort'),
-        [ActivityType.WANT_TO_READ]: t('dashboard.activity.wantToRead'),
-        [ActivityType.REVIEWED]: t('dashboard.activity.reviewed'),
-        [ActivityType.OTHER]: t('dashboard.activity.other'),
-      };
-      const activityLabel =
-        activityLabelMap[activityType] || t('dashboard.activity.other');
+      const label = activityLabel(t, activityType, true);
 
-      // Optimistic likes state — initialized from real server data
-      const [likes, setLikes] = useState<string[]>(activity.likes ?? []);
-      const [isLiking, setIsLiking] = useState(false);
-
-      const isLiked = useMemo(
-        () => (currentUserId ? likes.includes(currentUserId) : false),
-        [likes, currentUserId]
-      );
-
-      const handleLike = useCallback(
-        async (e: React.MouseEvent) => {
-          e.stopPropagation();
-          if (!currentUserId || !activity.activityId || isLiking) return;
-
-          setIsLiking(true);
-          const previousLikes = [...likes];
-
-          // Optimistic update
-          if (isLiked) {
-            setLikes((prev) => prev.filter((id) => id !== currentUserId));
-          } else {
-            setLikes((prev) => [...prev, currentUserId]);
-          }
-
-          const result = await onLikeToggle(
-            activity.activityId,
-            activity.profileId
-          );
-
-          if (result === null) {
-            // Revert on error
-            setLikes(previousLikes);
-          } else {
-            // Reconcile with server state
-            setLikes(result);
-          }
-
-          setIsLiking(false);
-        },
-        [
-          currentUserId,
-          activity.activityId,
-          activity.profileId,
-          isLiking,
-          isLiked,
-          likes,
-          onLikeToggle,
-        ]
+      const { likes, isLiked, isLiking, handleLike } = useActivityLikes(
+        activity,
+        currentUserId,
+        onLikeToggle
       );
 
       return (
@@ -177,59 +121,15 @@ export const FriendActivityMobileItem =
             border: '1px solid rgba(255, 255, 255, 0.05)',
           }}
         >
-          {/* Header: Avatar + Username + Time + Activity Icon */}
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.25,
-              mb: 1.25,
-              cursor:
-                activity.userId || activity.profileId ? 'pointer' : 'default',
-              WebkitTapHighlightColor: 'transparent',
-              borderRadius: 2,
-              p: 0.5,
-              mx: -0.5,
-              transition: 'background 0.15s ease',
-              '&:hover':
-                activity.userId || activity.profileId
-                  ? { background: 'rgba(255, 255, 255, 0.04)' }
-                  : {},
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              const id = activity.userId || activity.profileId;
-              if (id) onUserClick(id);
-            }}
+          <ActivityAuthorRow
+            authorId={activity.userId || activity.profileId}
+            username={activity.username}
+            picture={activity.userPicture}
+            spacing={1.25}
+            onUserClick={onUserClick}
           >
-            {activity.username === null ? (
-              <Skeleton
-                variant="circular"
-                width={32}
-                height={32}
-                animation="wave"
-                sx={{ bgcolor: 'rgba(255, 255, 255, 0.04)' }}
-              />
-            ) : (
-              <UserAvatar
-                src={activity.userPicture}
-                alt={activity.username}
-                size={32}
-                sx={{
-                  border: '1.5px solid rgba(255, 255, 255, 0.1)',
-                }}
-              />
-            )}
-
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              {!activity.username ? (
-                <Skeleton
-                  variant="text"
-                  width="50%"
-                  height={16}
-                  sx={{ bgcolor: 'rgba(255, 255, 255, 0.04)' }}
-                />
-              ) : (
+              {activity.username ? (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                   <Typography
                     sx={{
@@ -251,12 +151,19 @@ export const FriendActivityMobileItem =
                     · {formatRelativeDateI18n(activity.date, locale)}
                   </Typography>
                 </Box>
+              ) : (
+                <Skeleton
+                  variant="text"
+                  width="50%"
+                  height={16}
+                  sx={{ bgcolor: 'rgba(255, 255, 255, 0.04)' }}
+                />
               )}
             </Box>
 
             {/* Activity type mini icon */}
             <ActivityIcon type={activityType} size={16} />
-          </Box>
+          </ActivityAuthorRow>
 
           {/* Activity Type Badge */}
           <Box
@@ -281,7 +188,7 @@ export const FriendActivityMobileItem =
                 textTransform: 'uppercase',
               }}
             >
-              {activityLabel}
+              {label}
             </Typography>
           </Box>
 

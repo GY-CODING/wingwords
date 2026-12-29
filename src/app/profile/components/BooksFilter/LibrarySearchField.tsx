@@ -40,14 +40,16 @@ export const LibrarySearchField: React.FC<LibrarySearchFieldProps> = ({
           '& input': { fontFamily: lora.style.fontFamily, fontSize: 14 },
         },
       }}
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <SearchIcon
-              sx={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: 16 }}
-            />
-          </InputAdornment>
-        ),
+      slotProps={{
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <SearchIcon
+                sx={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: 16 }}
+              />
+            </InputAdornment>
+          ),
+        },
       }}
     />
   );

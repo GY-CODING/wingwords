@@ -26,6 +26,7 @@ import {
 import { User } from '@/domain/user.model';
 import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
+import { range } from '@/utils/functions/range';
 
 interface Props {
   currentUserId: string;
@@ -136,8 +137,61 @@ const mdComponents = {
   hr: () => <Divider sx={{ borderColor: 'rgba(147,51,234,0.25)', my: 1 }} />,
 };
 
-function MessageBubble({ message }: { message: AIMessage }) {
+function MessageBubble({ message }: Readonly<{ message: AIMessage }>) {
   const isAssistant = message.role === 'assistant';
+  const renderBody = () => {
+    if (isAssistant && !message.content) {
+      return (
+        <Stack
+          direction="row"
+          spacing={0.5}
+          alignItems="center"
+          sx={{ py: 0.5 }}
+        >
+          {[0, 1, 2].map((i) => (
+            <Box
+              key={i}
+              sx={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                bgcolor: 'rgba(168,85,247,0.8)',
+                animation: 'pulse 1.2s infinite',
+                animationDelay: `${i * 0.2}s`,
+                '@keyframes pulse': {
+                  '0%, 80%, 100%': {
+                    opacity: 0.3,
+                    transform: 'scale(0.8)',
+                  },
+                  '40%': { opacity: 1, transform: 'scale(1)' },
+                },
+              }}
+            />
+          ))}
+        </Stack>
+      );
+    }
+    if (isAssistant) {
+      return (
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+          {message.content}
+        </ReactMarkdown>
+      );
+    }
+    return (
+      <Typography
+        sx={{
+          fontSize: '0.85rem',
+          lineHeight: 1.65,
+          color: 'rgba(255,255,255,0.92)',
+          fontFamily: lora.style.fontFamily,
+        }}
+      >
+        {message.content}
+      </Typography>
+    );
+  };
+
   return (
     <Box
       sx={{
@@ -164,55 +218,7 @@ function MessageBubble({ message }: { message: AIMessage }) {
           backdropFilter: 'blur(8px)',
         }}
       >
-        <Box sx={{ minWidth: 0 }}>
-          {isAssistant && !message.content ? (
-            <Stack
-              direction="row"
-              spacing={0.5}
-              alignItems="center"
-              sx={{ py: 0.5 }}
-            >
-              {[0, 1, 2].map((i) => (
-                <Box
-                  key={i}
-                  sx={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    bgcolor: 'rgba(168,85,247,0.8)',
-                    animation: 'pulse 1.2s infinite',
-                    animationDelay: `${i * 0.2}s`,
-                    '@keyframes pulse': {
-                      '0%, 80%, 100%': {
-                        opacity: 0.3,
-                        transform: 'scale(0.8)',
-                      },
-                      '40%': { opacity: 1, transform: 'scale(1)' },
-                    },
-                  }}
-                />
-              ))}
-            </Stack>
-          ) : isAssistant ? (
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={mdComponents}
-            >
-              {message.content}
-            </ReactMarkdown>
-          ) : (
-            <Typography
-              sx={{
-                fontSize: '0.85rem',
-                lineHeight: 1.65,
-                color: 'rgba(255,255,255,0.92)',
-                fontFamily: lora.style.fontFamily,
-              }}
-            >
-              {message.content}
-            </Typography>
-          )}
-        </Box>
+        <Box sx={{ minWidth: 0 }}>{renderBody()}</Box>
       </Box>
     </Box>
   );
@@ -224,7 +230,7 @@ export default function AIRecommendationsPanel({
   mode = 'recommend',
   targetUserId,
   targetUser,
-}: Props) {
+}: Readonly<Props>) {
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -331,16 +337,18 @@ export default function AIRecommendationsPanel({
         anchor="right"
         open={open}
         onClose={handleClose}
-        PaperProps={{
-          className: lora.className,
-          sx: {
-            width: { xs: '100vw', sm: PANEL_WIDTH },
-            background: 'rgba(10, 10, 10, 0.85)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
-            borderLeft: '1px solid rgba(147,51,234,0.18)',
-            display: 'flex',
-            flexDirection: 'column',
+        slotProps={{
+          paper: {
+            className: lora.className,
+            sx: {
+              width: { xs: '100vw', sm: PANEL_WIDTH },
+              background: 'rgba(10, 10, 10, 0.85)',
+              backdropFilter: 'blur(24px)',
+              WebkitBackdropFilter: 'blur(24px)',
+              borderLeft: '1px solid rgba(147,51,234,0.18)',
+              display: 'flex',
+              flexDirection: 'column',
+            },
           },
         }}
       >
@@ -497,8 +505,9 @@ export default function AIRecommendationsPanel({
               </Box>
             </Box>
           )}
-          {messages.map((msg, idx) => (
-            <MessageBubble key={idx} message={msg} />
+          {/* Append-only chat: the position is each message's identity. */}
+          {range(messages.length).map((idx) => (
+            <MessageBubble key={idx} message={messages[idx]} />
           ))}
           <div ref={messagesEndRef} />
         </Box>

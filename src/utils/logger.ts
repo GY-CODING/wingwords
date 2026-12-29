@@ -34,7 +34,7 @@ function resolveEnvironment(): LogEnvironment {
 }
 
 function getSessionProfileId(): string | undefined {
-  if (typeof window === 'undefined') return undefined;
+  if (typeof globalThis.window === 'undefined') return undefined;
   try {
     return store.getState().user.profile?.id;
   } catch {

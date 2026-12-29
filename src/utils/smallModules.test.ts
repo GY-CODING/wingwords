@@ -24,8 +24,8 @@ import { listShareUrl } from '@/utils/shareLinks';
 
 describe('userData.model', () => {
   it.each([
-    [-1, '0'],
-    [0, '0'],
+    [-1, 0],
+    [0, 0],
     [0.5, 50],
     [1, 100],
     [120, 120],

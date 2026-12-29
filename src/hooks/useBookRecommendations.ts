@@ -152,7 +152,7 @@ export function useBookRecommendations(): UseBookRecommendationsReturn {
         setError(message);
         setMessagesSync((prev) => {
           const updated = [...prev];
-          const last = updated[updated.length - 1];
+          const [last] = updated.slice(-1);
           if (last.role === 'assistant' && !last.content.trim()) {
             // Remove the empty assistant placeholder
             return updated.slice(0, -1);

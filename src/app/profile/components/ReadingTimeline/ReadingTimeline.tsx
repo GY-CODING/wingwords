@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import { useTranslation } from '@/hooks/useTranslation';
-import type HardcoverBook from '@/domain/HardcoverBook';
 import type { UserProfileBook } from '@/domain/user.model';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
 import { SummaryPills, SUMMARY_COLORS } from '../SummaryPills/SummaryPills';
@@ -12,6 +11,8 @@ import { Box, Chip, Paper, Typography } from '@mui/material';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import React, { useMemo, useState } from 'react';
+import { ReadingEmptyState } from '../ReadingEmptyState/ReadingEmptyState';
+import { readingEndDate, readingStartDate } from '../../utils/readingDates';
 
 interface ReadingTimelineProps {
   books: UserProfileBook[];
@@ -48,15 +49,8 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
 
     return readAndReading
       .map((book): TimelineBook | null => {
-        const startDate = book.userData?.startDate
-          ? new Date(book.userData.startDate)
-          : null;
-        const endDate =
-          book.userData?.status === EBookStatus.READING
-            ? new Date()
-            : book.userData?.endDate
-              ? new Date(book.userData.endDate)
-              : null;
+        const startDate = readingStartDate(book.userData);
+        const endDate = readingEndDate(book.userData);
 
         if (!startDate) return null;
 
@@ -72,7 +66,7 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
           : 0;
 
         // Obtener datos del hook useBookDisplay con el pageCount correcto de la edición
-        const bookAsHardcover = book as HardcoverBook;
+        const bookAsHardcover = book;
         const displayData = {
           title: bookAsHardcover.title || 'Unknown Title',
           author:
@@ -167,56 +161,11 @@ export const ReadingTimeline: React.FC<ReadingTimelineProps> = ({ books }) => {
 
   if (timelineBooks.length === 0) {
     return (
-      <MotionBox
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          py: 8,
-          gap: 2,
-        }}
-      >
-        <Box
-          sx={{
-            width: 120,
-            height: 120,
-            borderRadius: '50%',
-            background:
-              'linear-gradient(135deg, rgba(147, 51, 234, 0.15) 0%, rgba(168, 85, 247, 0.1) 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            mb: 2,
-          }}
-        >
-          <CalendarTodayIcon sx={{ fontSize: 60, color: '#a855f7' }} />
-        </Box>
-        <Typography
-          sx={{
-            color: '#fff',
-            fontFamily: lora.style.fontFamily,
-            fontSize: 24,
-            fontWeight: 'bold',
-            textAlign: 'center',
-          }}
-        >
-          {t('profile.timeline.empty.title')}
-        </Typography>
-        <Typography
-          sx={{
-            color: 'rgba(255, 255, 255, 0.6)',
-            fontFamily: lora.style.fontFamily,
-            fontSize: 16,
-            textAlign: 'center',
-            maxWidth: 400,
-          }}
-        >
-          {t('profile.timeline.empty.subtitle')}
-        </Typography>
-      </MotionBox>
+      <ReadingEmptyState
+        icon={<CalendarTodayIcon sx={{ fontSize: 60, color: '#a855f7' }} />}
+        title={t('profile.timeline.empty.title')}
+        subtitle={t('profile.timeline.empty.subtitle')}
+      />
     );
   }
 

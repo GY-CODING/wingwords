@@ -7,7 +7,6 @@ import React, { useEffect, useState } from 'react';
 interface PageCountKPIProps {
   totalPages: number;
   wantToReadPages: number;
-  bookStatus: Record<string, number>;
   fontFamily: string;
 }
 

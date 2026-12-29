@@ -1,4 +1,4 @@
-import { parseGoodreadsCSV } from './goodreadsParser';
+import { cleanField, parseGoodreadsCSV } from './goodreadsParser';
 
 const CSV_HEADER =
   'Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13,My Rating,Average Rating,Publisher,Binding,Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Bookshelves,Bookshelves with positions,Exclusive Shelf,My Review,Spoiler,Private Notes,Read Count,Owned Copies';
@@ -255,5 +255,13 @@ describe('parseGoodreadsCSV with incomplete rows', () => {
     expect(parseGoodreadsCSV(csv)).toEqual([
       expect.objectContaining({ goodreadsId: '', title: 'Dune', review: null }),
     ]);
+  });
+});
+
+describe('cleanField', () => {
+  it('strips the quotes around a value and then the spaces', () => {
+    expect(cleanField('""  Dune ""')).toBe('Dune');
+    expect(cleanField('" a "b" "')).toBe('a "b"');
+    expect(cleanField('""""')).toBe('');
   });
 });

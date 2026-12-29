@@ -4,9 +4,9 @@ import {
   EListVisibility,
   UpdateBookListRequest,
 } from '@gycoding/nebula';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 
-export { EListVisibility };
+export { EListVisibility } from '@gycoding/nebula';
 export type ApiBookListItem = BookListEntry;
 export type UpdateBookListPayload = UpdateBookListRequest;
 

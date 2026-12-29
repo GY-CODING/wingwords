@@ -33,7 +33,7 @@ export function ReadingProgress({
   isPercent,
   onModeChange,
   pageCount,
-}: ReadingProgressProps) {
+}: Readonly<ReadingProgressProps>) {
   const { t } = useTranslation();
 
   // Switching keeps the same point of the book when the page count is known.
@@ -96,7 +96,7 @@ export function ReadingProgress({
           min={0}
           max={max}
           step={1}
-          onChange={(_, v) => onChange(v as number)}
+          onChange={(_, v) => onChange(v)}
           aria-label={t('book.rating.progress')}
           sx={{
             color: '#9333ea',
@@ -121,7 +121,9 @@ export function ReadingProgress({
           size="small"
           value={Math.round(value)}
           onChange={(e) => onChange(Math.max(0, Number(e.target.value)))}
-          inputProps={{ min: 0, 'aria-label': t('book.rating.progress') }}
+          slotProps={{
+            htmlInput: { min: 0, 'aria-label': t('book.rating.progress') },
+          }}
           sx={{ '& input': { color: '#fff' } }}
         />
       )}

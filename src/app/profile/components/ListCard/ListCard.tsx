@@ -13,9 +13,9 @@ import { DonutChart } from '@/app/components/atoms/DonutChart';
 import { useHardcoverBatch } from '@/hooks/books/useHardcoverBatch';
 import { useAppSelector } from '@/store/hooks';
 import HardcoverBook, { BookHelpers } from '@/domain/HardcoverBook';
-import { EBookStatus } from '@gycoding/nebula';
 import { useTranslation } from '@/hooks/useTranslation';
 import { ListCoverFan } from './ListCoverFan';
+import { listReadStats } from '@/utils/lists/listReadStats';
 
 const MotionBox = motion(Box);
 
@@ -81,21 +81,14 @@ export const ListCard: React.FC<ListCardProps> = ({
       DEFAULT_COVER_IMAGE
   );
 
-  const { readCount, readPercent } = useMemo(() => {
-    if (!userMergedBooks || list.books.length === 0)
-      return { readCount: 0, readPercent: 0 };
-    const listIds = new Set(list.books.map((b) => b.id));
-    const inList = userMergedBooks.filter((b) => listIds.has(String(b.id)));
-    const read = inList.filter(
-      (b) =>
-        b.userData?.status === EBookStatus.READ ||
-        b.userData?.status === EBookStatus.RATE
-    ).length;
-    return {
-      readCount: read,
-      readPercent: Math.round((read / list.books.length) * 100),
-    };
-  }, [userMergedBooks, list.books]);
+  const { readCount, readPercent } = useMemo(
+    () =>
+      listReadStats(
+        userMergedBooks,
+        list.books.map((b) => b.id)
+      ),
+    [userMergedBooks, list.books]
+  );
 
   const visibilityBadge = onVisibilityChange && (
     <ListVisibilityBadge

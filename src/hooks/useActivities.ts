@@ -1,5 +1,5 @@
 import { Activity as ApiActivity } from '@gycoding/nebula';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 import { useMemo } from 'react';
 import { Activity } from '@/domain/activity.model';
 import { useProfile } from './useProfile';
@@ -20,12 +20,21 @@ interface UseActivitiesReturn {
   uniqueBookIds: string[];
 }
 
-const BOOK_ID_TAG = /\[(.*?)\]\s*/;
+const BOOK_ID_TAG = /\[([^\]]*)\]/;
+
+/** Splits the back's `[bookId] message` into the id and the message without the tag. */
+function splitBookTag(message: string): { bookId: string; text: string } {
+  const tag = BOOK_ID_TAG.exec(message);
+  if (!tag) return { bookId: '', text: message };
+  const before = message.slice(0, tag.index);
+  const after = message.slice(tag.index + tag[0].length).trimStart();
+  return { bookId: tag[1], text: before + after };
+}
 
 const toProfileActivity = (activity: ApiActivity): ProfileActivity => ({
   activityId: activity.id,
-  bookId: activity.message.match(BOOK_ID_TAG)?.[1] ?? '',
-  message: activity.message.replace(BOOK_ID_TAG, ''),
+  bookId: splitBookTag(activity.message).bookId,
+  message: splitBookTag(activity.message).text,
   date: activity.date,
   formattedDate: new Date(activity.date).toLocaleDateString('es-ES', {
     day: '2-digit',

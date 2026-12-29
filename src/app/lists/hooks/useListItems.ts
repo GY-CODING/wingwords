@@ -7,6 +7,7 @@ import HardcoverBook, { BookHelpers } from '@/domain/HardcoverBook';
 import { BookList } from '@/domain/list.model';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
 import { EnrichedItem } from '../components/listDetail.types';
+import { listReadStats } from '@/utils/lists/listReadStats';
 
 interface Enriched {
   title: string;
@@ -31,7 +32,7 @@ const toEnriched = (book: HardcoverBook): Enriched => ({
  */
 export function useListItems(list: BookList | null) {
   const { user } = useGyCodingUser();
-  const { data: userMergedBooks } = useLibrary(user?.id as string | undefined);
+  const { data: userMergedBooks } = useLibrary(user?.id);
 
   // Build a lookup map from the user's library (has userData: status, editionId, etc.)
   const userBooksMap = useMemo(() => {
@@ -88,21 +89,10 @@ export function useListItems(list: BookList | null) {
     return map;
   }, [list?.books, enrichMap]);
 
-  const { readCount, readPercent } = useMemo(() => {
-    if (!userMergedBooks || !list || list.books.length === 0)
-      return { readCount: 0, readPercent: 0 };
-    const listIds = new Set(list.books.map((b) => b.id));
-    const inList = userMergedBooks.filter((b) => listIds.has(String(b.id)));
-    const read = inList.filter(
-      (b) =>
-        b.userData?.status === EBookStatus.READ ||
-        b.userData?.status === EBookStatus.RATE
-    ).length;
-    return {
-      readCount: read,
-      readPercent: Math.round((read / list.books.length) * 100),
-    };
-  }, [userMergedBooks, list]);
+  const { readCount, readPercent } = useMemo(
+    () => listReadStats(userMergedBooks, list?.books.map((b) => b.id) ?? []),
+    [userMergedBooks, list]
+  );
 
   return { itemMap, libraryBookIds, readCount, readPercent };
 }

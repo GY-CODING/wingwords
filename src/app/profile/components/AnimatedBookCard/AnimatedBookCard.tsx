@@ -5,8 +5,6 @@ import HardcoverBook from '@/domain/HardcoverBook';
 
 interface AnimatedBookCardProps {
   book: HardcoverBook;
-  /** Ya no se usa (antes escalonaba la entrada); se mantiene por compatibilidad. */
-  index?: number;
 }
 
 export const AnimatedBookCard: React.FC<AnimatedBookCardProps> = ({ book }) => {

@@ -1,6 +1,7 @@
 import useSWR, { useSWRConfig } from 'swr';
 import { useState } from 'react';
 import {
+  ApiBookList,
   BookList,
   CreateBookListPayload,
   EListVisibility,
@@ -20,7 +21,6 @@ import {
   mapApiLists,
   reorderLists,
 } from '@/mapper/list.mapper';
-import { ApiBookList } from '@/domain/list.model';
 import { logger } from '@/utils/logger';
 
 const fetchLists = async (url: string): Promise<BookList[]> =>

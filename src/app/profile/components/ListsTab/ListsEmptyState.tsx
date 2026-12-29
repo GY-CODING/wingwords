@@ -11,7 +11,7 @@ interface ListsEmptyStateProps {
   onCreate: () => void;
 }
 
-export function ListsEmptyState({ onCreate }: ListsEmptyStateProps) {
+export function ListsEmptyState({ onCreate }: Readonly<ListsEmptyStateProps>) {
   const { t } = useTranslation();
 
   return (

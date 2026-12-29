@@ -1,6 +1,7 @@
 import { Box } from '@mui/material';
 import Image from 'next/image';
 import React from 'react';
+import { range } from '@/utils/functions/range';
 
 interface ListCoverFanProps {
   /** Up to three covers, in list order. */
@@ -20,7 +21,10 @@ const spreadFor = (index: number, count: number): number => {
  * apps. The side covers, tilted 9° from the bottom, reach 1.18 covers from the
  * middle (0.84 with two at 4.5°): the box is that wide so none is cut or leaves the card.
  */
-export function ListCoverFan({ coverUrls, coverWidth }: ListCoverFanProps) {
+export function ListCoverFan({
+  coverUrls,
+  coverWidth,
+}: Readonly<ListCoverFanProps>) {
   const shown = coverUrls.slice(0, 3);
   const coverHeight = coverWidth * 1.5;
   const widthFactor = { 3: 2.4, 2: 1.72 }[shown.length] ?? 1.1;
@@ -35,11 +39,12 @@ export function ListCoverFan({ coverUrls, coverWidth }: ListCoverFanProps) {
         height: coverHeight + 24,
       }}
     >
-      {shown.map((url, index) => {
+      {range(shown.length).map((index) => {
+        const url = shown[index];
         const spread = spreadFor(index, shown.length);
         return (
           <Box
-            key={`${index}-${url}`}
+            key={index}
             sx={{
               position: 'absolute',
               left: '50%',

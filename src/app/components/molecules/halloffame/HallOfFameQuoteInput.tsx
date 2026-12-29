@@ -30,6 +30,7 @@ export const HallOfFameQuoteInput: React.FC<HallOfFameQuoteInputProps> = ({
   disabled = false,
 }) => {
   const hasQuote = editedQuote.trim().length > 0;
+  const emptyQuote = disabled ? 'No motto yet.' : 'Add your motto...';
 
   const handleCancel = () => {
     setEditedQuote(quote || '');
@@ -77,7 +78,7 @@ export const HallOfFameQuoteInput: React.FC<HallOfFameQuoteInputProps> = ({
                 }
               }}
               fullWidth
-              inputProps={{ maxLength: 200 }}
+              slotProps={{ htmlInput: { maxLength: 200 } }}
               sx={{
                 '& .MuiOutlinedInput-root': {
                   background: 'rgba(245,158,11,0.05)',
@@ -171,7 +172,7 @@ export const HallOfFameQuoteInput: React.FC<HallOfFameQuoteInputProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
-            onClick={!disabled ? () => setIsEditing(true) : undefined}
+            onClick={disabled ? undefined : () => setIsEditing(true)}
             sx={{
               display: 'flex',
               flexDirection: 'column',
@@ -183,13 +184,13 @@ export const HallOfFameQuoteInput: React.FC<HallOfFameQuoteInputProps> = ({
               border: '1px solid transparent',
               transition: 'all 0.25s ease',
               position: 'relative',
-              '&:hover': !disabled
-                ? {
+              '&:hover': disabled
+                ? {}
+                : {
                     borderColor: 'rgba(245,158,11,0.18)',
                     background: 'rgba(245,158,11,0.04)',
                     '& .edit-hint': { opacity: 1 },
-                  }
-                : {},
+                  },
             }}
           >
             <FormatQuoteIcon
@@ -215,11 +216,7 @@ export const HallOfFameQuoteInput: React.FC<HallOfFameQuoteInputProps> = ({
                 px: 1,
               }}
             >
-              {hasQuote
-                ? editedQuote
-                : disabled
-                  ? 'No motto yet.'
-                  : 'Add your motto...'}
+              {hasQuote ? editedQuote : emptyQuote}
             </Typography>
             <FormatQuoteIcon
               sx={{

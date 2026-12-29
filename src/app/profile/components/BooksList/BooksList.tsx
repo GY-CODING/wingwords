@@ -1,7 +1,6 @@
 'use client';
 import { BookCardList } from '@/app/components/atoms/BookCardList/BookCardList';
 import HardcoverBook from '@/domain/HardcoverBook';
-import type { UserProfileBook } from '@/domain/user.model';
 import { lora } from '@/utils/fonts/fonts';
 import { Box, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
@@ -31,12 +30,12 @@ export const BooksList: React.FC<BooksListProps> = ({
 }) => {
   // Timeline view
   if (view === 'timeline') {
-    return <ReadingTimeline books={books as UserProfileBook[]} />;
+    return <ReadingTimeline books={books} />;
   }
 
   // Calendar view
   if (view === 'calendar') {
-    return <ReadingCalendar books={books as UserProfileBook[]} />;
+    return <ReadingCalendar books={books} />;
   }
   // Grid configuration based on view type
   const gridConfig = {
@@ -155,8 +154,8 @@ export const BooksList: React.FC<BooksListProps> = ({
         ...PROFILE_BIG_ZOOM,
       }}
     >
-      {books.map((book, index) => (
-        <AnimatedBookCard key={book.id} book={book} index={index} />
+      {books.map((book) => (
+        <AnimatedBookCard key={book.id} book={book} />
       ))}
       {hasMore && books.length > 0 && (
         <Box

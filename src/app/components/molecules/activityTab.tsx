@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/display-name */
 import {
-  Activity,
   ActivityType,
   extractProgress,
   extractRating,
@@ -27,7 +26,7 @@ import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
 import StarIcon from '@mui/icons-material/Star';
 import { Box, IconButton, Skeleton, Typography } from '@mui/material';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -36,6 +35,7 @@ import { useActivityLike } from '@/hooks/activities/useActivityLike';
 import { ActivityLikesDialog } from './ActivityLikesDialog';
 import { BackToTopButton } from '@/app/components/atoms/BackToTopButton';
 import { PROFILE_BIG_ZOOM } from '@/app/profile/utils/profileLayout';
+import { range } from '@/utils/functions/range';
 
 const MotionBox = motion(Box);
 
@@ -138,14 +138,8 @@ const RatingBadge: React.FC<{ rating: number }> = React.memo(({ rating }) => (
 const BookCover: React.FC<{
   imageUrl: string | null;
   bookId: string;
-  onLoad: () => void;
-}> = React.memo(({ imageUrl, onLoad }) => {
+}> = React.memo(({ imageUrl }) => {
   const [loaded, setLoaded] = useState(false);
-
-  const handleLoad = () => {
-    setLoaded(true);
-    onLoad();
-  };
 
   return (
     <Box
@@ -165,7 +159,7 @@ const BookCover: React.FC<{
           component="img"
           src={imageUrl}
           alt="Book cover"
-          onLoad={handleLoad}
+          onLoad={() => setLoaded(true)}
           sx={{
             width: '100%',
             height: '100%',
@@ -184,7 +178,6 @@ const ActivityItem: React.FC<{
   activity: ActivityEntry;
   index: number;
   bookImage: string | null;
-  onImageLoad: () => void;
   currentUserId?: string;
   /** La actividad es del usuario que mira (su propio perfil). */
   isOwnActivity?: boolean;
@@ -200,7 +193,6 @@ const ActivityItem: React.FC<{
     activity,
     index,
     bookImage,
-    onImageLoad,
     currentUserId,
     isOwnActivity = false,
     profileId,
@@ -293,11 +285,7 @@ const ActivityItem: React.FC<{
           },
         }}
       >
-        <BookCover
-          imageUrl={bookImage}
-          bookId={activity.bookId || ''}
-          onLoad={onImageLoad}
-        />
+        <BookCover imageUrl={bookImage} bookId={activity.bookId || ''} />
 
         <Box
           sx={{
@@ -606,7 +594,6 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
   const { books: cachedBooks, userId: cachedLibraryUserId } = useAppSelector(
     (s) => s.library
   );
-  const [loadedCount, setLoadedCount] = useState(0);
   // Los ids se quedan al cerrar para que la lista no desaparezca a mitad de animación
   const [shownLikes, setShownLikes] = useState<string[]>([]);
   const [isLikesOpen, setIsLikesOpen] = useState(false);
@@ -638,10 +625,6 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
     );
   }, [books, userCoverMap]);
 
-  const handleImageLoad = () => {
-    setLoadedCount((prev) => prev + 1);
-  };
-
   // Agrupar por meses, como en la app ("OCTUBRE 2026")
   const { locale } = useTranslation();
   const monthKey = (a?: ActivityEntry) => {
@@ -663,6 +646,79 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
   // Show skeleton only while initial loading
   const showSkeleton = isLoading;
 
+  const renderActivities = () => {
+    if (showSkeleton) {
+      return (
+        <motion.div
+          key="skeleton"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Box sx={{ maxWidth: 880, mx: 'auto', px: 1, ...PROFILE_BIG_ZOOM }}>
+            <SkeletonMonthSeparator />
+            {range(5).map((i) => (
+              <SkeletonActivityItem key={i} />
+            ))}
+          </Box>
+        </motion.div>
+      );
+    }
+    if (activities && activities.length > 0) {
+      return (
+        <motion.div
+          key="content"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Box sx={{ maxWidth: 880, mx: 'auto', px: 1, ...PROFILE_BIG_ZOOM }}>
+            {activities.map((activity: ActivityEntry, index: number) => (
+              <React.Fragment
+                key={
+                  activity.activityId ||
+                  `${activity.bookId}-${new Date(activity.date).getTime()}`
+                }
+              >
+                {monthKey(activities[index - 1]) !== monthKey(activity) &&
+                  activity.date && (
+                    <MonthSeparator label={monthLabel(activity.date)} />
+                  )}
+                <ActivityItem
+                  activity={activity}
+                  index={index}
+                  bookImage={
+                    activity.bookId
+                      ? booksMap.get(activity.bookId) || null
+                      : null
+                  }
+                  currentUserId={user?.id === String(id) ? undefined : user?.id}
+                  isOwnActivity={!!user?.id && user.id === String(id)}
+                  profileId={String(id)}
+                  onLikeToggle={toggleLike}
+                  onShowLikes={showLikes}
+                />
+              </React.Fragment>
+            ))}
+          </Box>
+        </motion.div>
+      );
+    }
+    return (
+      <motion.div
+        key="empty"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <EmptyState />
+      </motion.div>
+    );
+  };
+
   return (
     <Box
       sx={{
@@ -672,72 +728,7 @@ const ActivityTab: React.FC<ActivityTabProps> = ({ id }) => {
         textAlign: 'center',
       }}
     >
-      <AnimatePresence mode="wait">
-        {showSkeleton ? (
-          <motion.div
-            key="skeleton"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1, ...PROFILE_BIG_ZOOM }}>
-              <SkeletonMonthSeparator />
-              {[...Array(5)].map((_, i) => (
-                <SkeletonActivityItem key={i} />
-              ))}
-            </Box>
-          </motion.div>
-        ) : activities && activities.length > 0 ? (
-          <motion.div
-            key="content"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Box sx={{ maxWidth: 880, mx: 'auto', px: 1, ...PROFILE_BIG_ZOOM }}>
-              {activities.map((activity: ActivityEntry, index: number) => (
-                <React.Fragment
-                  key={`${activity.bookId || 'activity'}-${index}-${activity.date ? new Date(activity.date).getTime() : index}`}
-                >
-                  {monthKey(activities[index - 1]) !== monthKey(activity) &&
-                    activity.date && (
-                      <MonthSeparator label={monthLabel(activity.date)} />
-                    )}
-                  <ActivityItem
-                    activity={activity}
-                    index={index}
-                    bookImage={
-                      activity.bookId
-                        ? booksMap.get(activity.bookId) || null
-                        : null
-                    }
-                    onImageLoad={handleImageLoad}
-                    currentUserId={
-                      user?.id !== String(id) ? user?.id : undefined
-                    }
-                    isOwnActivity={!!user?.id && user.id === String(id)}
-                    profileId={String(id)}
-                    onLikeToggle={toggleLike}
-                    onShowLikes={showLikes}
-                  />
-                </React.Fragment>
-              ))}
-            </Box>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="empty"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <EmptyState />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <AnimatePresence mode="wait">{renderActivities()}</AnimatePresence>
       <BackToTopButton />
       <ActivityLikesDialog
         open={isLikesOpen}

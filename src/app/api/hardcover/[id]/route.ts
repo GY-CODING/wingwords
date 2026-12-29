@@ -25,7 +25,7 @@ export async function GET(
       return NextResponse.json({ error: 'Missing book id' }, { status: 400 });
     }
 
-    const variables = { id: parseInt(id, 10) };
+    const variables = { id: Number.parseInt(id, 10) };
     const response = await fetch(apiUrl, {
       method: 'POST',
       headers: {

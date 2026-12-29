@@ -1,7 +1,7 @@
 /**
  * Lenguaje de movimiento del dashboard.
  *
- * Una sola curva de salida (deceleración exponencial) para todo el panel,
+ * Una sola curva de salida (deceleración exponencial) para el panel entero,
  * duraciones cortas para el feedback y una entrada orquestada por columnas.
  * Con `prefers-reduced-motion` el `MotionConfig` de la página quita los
  * desplazamientos y deja solo los fundidos.

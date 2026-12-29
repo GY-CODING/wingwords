@@ -43,13 +43,12 @@ export const EditionSelector: React.FC<EditionSelectorProps> = ({
     editions.forEach((edition) => {
       if (edition.language?.language) languages.add(edition.language.language);
     });
-    return Array.from(languages).sort();
+    return Array.from(languages).sort((a, b) => a.localeCompare(b));
   }, [editions]);
 
   const filteredEditions = useMemo(() => {
     if (selectedLanguage === 'all') return editions;
     return editions.filter((e) => e.language?.language === selectedLanguage);
-    console.log('filteredEditions', filteredEditions);
   }, [editions, selectedLanguage]);
 
   const handleSelect = (edition: Edition | null) => {
@@ -59,11 +58,8 @@ export const EditionSelector: React.FC<EditionSelectorProps> = ({
 
   if (!editions || editions.length === 0) return null;
 
-  const triggerLabel = selectedEdition
-    ? selectedEdition.title.length > 22
-      ? selectedEdition.title.slice(0, 22) + '…'
-      : selectedEdition.title
-    : 'Default';
+  const title = selectedEdition?.title ?? 'Default';
+  const triggerLabel = title.length > 22 ? `${title.slice(0, 22)}…` : title;
 
   return (
     <>
@@ -114,17 +110,17 @@ export const EditionSelector: React.FC<EditionSelectorProps> = ({
         onClose={() => setOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{
-          sx: {
-            background: '#0f0f0f',
-            border: '1px solid rgba(255,255,255,0.07)',
-            borderRadius: '20px',
-            boxShadow: '0 32px 80px rgba(0,0,0,0.7)',
-            overflow: 'hidden',
-            maxHeight: '85vh',
-          },
-        }}
         slotProps={{
+          paper: {
+            sx: {
+              background: '#0f0f0f',
+              border: '1px solid rgba(255,255,255,0.07)',
+              borderRadius: '20px',
+              boxShadow: '0 32px 80px rgba(0,0,0,0.7)',
+              overflow: 'hidden',
+              maxHeight: '85vh',
+            },
+          },
           backdrop: {
             sx: { backdropFilter: 'blur(6px)', background: 'rgba(0,0,0,0.6)' },
           },
@@ -249,12 +245,12 @@ export const EditionSelector: React.FC<EditionSelectorProps> = ({
               mb: 1,
               borderRadius: '14px',
               border: '1px solid',
-              borderColor: !selectedEdition
-                ? 'rgba(147,51,234,0.5)'
-                : 'rgba(255,255,255,0.06)',
-              background: !selectedEdition
-                ? 'rgba(147,51,234,0.08)'
-                : 'rgba(255,255,255,0.02)',
+              borderColor: selectedEdition
+                ? 'rgba(255,255,255,0.06)'
+                : 'rgba(147,51,234,0.5)',
+              background: selectedEdition
+                ? 'rgba(255,255,255,0.02)'
+                : 'rgba(147,51,234,0.08)',
               cursor: 'pointer',
               transition: 'all 0.18s',
               '&:hover': {
@@ -288,7 +284,7 @@ export const EditionSelector: React.FC<EditionSelectorProps> = ({
                   fontFamily: lora.style.fontFamily,
                   fontWeight: 600,
                   fontSize: '0.9rem',
-                  color: !selectedEdition ? '#c084fc' : 'rgba(255,255,255,0.7)',
+                  color: selectedEdition ? 'rgba(255,255,255,0.7)' : '#c084fc',
                 }}
               >
                 Default edition

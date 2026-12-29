@@ -34,6 +34,32 @@ interface MobileTopBarProps {
  */
 export const MobileTopBar = React.memo<MobileTopBarProps>(
   ({ user, isLoading, friendRequestsCount, onFriendRequestsClick }) => {
+    const renderAvatar = () => {
+      if (isLoading) {
+        return (
+          <Skeleton
+            variant="circular"
+            width={32}
+            height={32}
+            sx={{ bgcolor: 'rgba(255, 255, 255, 0.06)' }}
+          />
+        );
+      }
+      if (user) {
+        return (
+          <UserAvatar
+            src={user.picture}
+            alt={user.username || 'User'}
+            size={32}
+            sx={{
+              border: '1.5px solid rgba(147, 51, 234, 0.4)',
+            }}
+          />
+        );
+      }
+      return <Box sx={{ width: 32, height: 32 }} />;
+    };
+
     return (
       <Box
         sx={{
@@ -155,25 +181,7 @@ export const MobileTopBar = React.memo<MobileTopBarProps>(
 
           {/* User Avatar */}
           <LocaleSwitcher />
-          {isLoading ? (
-            <Skeleton
-              variant="circular"
-              width={32}
-              height={32}
-              sx={{ bgcolor: 'rgba(255, 255, 255, 0.06)' }}
-            />
-          ) : user ? (
-            <UserAvatar
-              src={user.picture}
-              alt={user.username || 'User'}
-              size={32}
-              sx={{
-                border: '1.5px solid rgba(147, 51, 234, 0.4)',
-              }}
-            />
-          ) : (
-            <Box sx={{ width: 32, height: 32 }} />
-          )}
+          {renderAvatar()}
         </Box>
       </Box>
     );

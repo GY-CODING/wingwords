@@ -12,9 +12,9 @@ export default function StatsSkeleton() {
         alignItems: 'center',
       }}
     >
-      {[0, 1].map((_, i) => (
+      {[0, 1].map((slot) => (
         <Box
-          key={i}
+          key={slot}
           sx={{
             width: '500px',
             height: '400px',
