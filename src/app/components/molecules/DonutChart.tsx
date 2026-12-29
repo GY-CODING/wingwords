@@ -18,7 +18,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 const FALLBACK_COLORS = ['#a855f7', '#c084fc', '#818cf8', '#e879f9'];
 
-export default function DonutChart({ bookStatus }: DonutChartProps) {
+export default function DonutChart({ bookStatus }: Readonly<DonutChartProps>) {
   const { t } = useTranslation();
   // Guard clause: si no hay datos o está vacío
   if (!bookStatus || Object.keys(bookStatus).length === 0) {

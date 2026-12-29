@@ -34,10 +34,18 @@ import React, { useCallback, useMemo, useState } from 'react';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { Calendar, dateFnsLocalizer } = require('react-big-calendar');
 import 'react-big-calendar/lib/css/react-big-calendar.css';
+import { ReadingEmptyState } from '../ReadingEmptyState/ReadingEmptyState';
+import { readingEndDate, readingStartDate } from '../../utils/readingDates';
 
-type View = string;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ToolbarProps = any;
+interface ToolbarProps {
+  label: string;
+  onNavigate: (action: 'PREV' | 'NEXT') => void;
+}
+
+interface EventProps {
+  event: BookEvent;
+  slotStart?: Date;
+}
 interface CalendarEvent {
   title?: string;
   start?: Date;
@@ -94,7 +102,7 @@ function isMiddleLine(event: BookEvent, rowStart: Date, month: Date): boolean {
 
 export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
   const { t } = useTranslation();
-  const [view, setView] = useState<View>('month');
+  const [view, setView] = useState<string>('month');
   const [date, setDate] = useState(new Date());
 
   // Convertir libros a eventos del calendario
@@ -107,15 +115,8 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
 
     return readAndReading
       .map((book): BookEvent | null => {
-        const startDate = book.userData?.startDate
-          ? new Date(book.userData.startDate)
-          : null;
-        const endDate =
-          book.userData?.status === EBookStatus.READING
-            ? new Date()
-            : book.userData?.endDate
-              ? new Date(book.userData.endDate)
-              : null;
+        const startDate = readingStartDate(book.userData);
+        const endDate = readingEndDate(book.userData);
 
         if (!startDate || !endDate) return null;
 
@@ -152,7 +153,8 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
 
   // Componente personalizado para el evento
   const EventComponent = useCallback(
-    ({ event, slotStart }: { event: BookEvent; slotStart?: Date }) => {
+    (props: EventProps) => {
+      const { event, slotStart } = props;
       const { resource } = event;
       const showTitle = !slotStart || isMiddleLine(event, slotStart, date);
       return (
@@ -318,56 +320,11 @@ export const ReadingCalendar: React.FC<ReadingCalendarProps> = ({ books }) => {
 
   if (events.length === 0) {
     return (
-      <MotionBox
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          py: 8,
-          gap: 2,
-        }}
-      >
-        <Box
-          sx={{
-            width: 120,
-            height: 120,
-            borderRadius: '50%',
-            background:
-              'linear-gradient(135deg, rgba(147, 51, 234, 0.15) 0%, rgba(168, 85, 247, 0.1) 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            mb: 2,
-          }}
-        >
-          <AutoStoriesIcon sx={{ fontSize: 60, color: '#a855f7' }} />
-        </Box>
-        <Typography
-          sx={{
-            color: '#fff',
-            fontFamily: lora.style.fontFamily,
-            fontSize: 24,
-            fontWeight: 'bold',
-            textAlign: 'center',
-          }}
-        >
-          {t('profile.calendar.empty.title')}
-        </Typography>
-        <Typography
-          sx={{
-            color: 'rgba(255, 255, 255, 0.6)',
-            fontFamily: lora.style.fontFamily,
-            fontSize: 16,
-            textAlign: 'center',
-            maxWidth: 400,
-          }}
-        >
-          {t('profile.calendar.empty.subtitle')}
-        </Typography>
-      </MotionBox>
+      <ReadingEmptyState
+        icon={<AutoStoriesIcon sx={{ fontSize: 60, color: '#a855f7' }} />}
+        title={t('profile.calendar.empty.title')}
+        subtitle={t('profile.calendar.empty.subtitle')}
+      />
     );
   }
 

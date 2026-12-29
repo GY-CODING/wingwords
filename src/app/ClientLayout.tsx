@@ -22,7 +22,6 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { UUID } from 'crypto';
 import { useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
 import { useFriendRequestsPanel } from './ClientLayout/hooks/useFriendRequestsPanel';
@@ -49,11 +48,56 @@ const ClientLayoutContent = ({ children }: { children: React.ReactNode }) => {
 
   // Custom hooks
   const { scrolled } = useHeaderScroll();
-  const friendRequestsPanel = useFriendRequestsPanel(user?.id as UUID);
+  const friendRequestsPanel = useFriendRequestsPanel(user?.id);
 
   useEffect(() => {
     setIsHydrated(true);
   }, []);
+
+  const renderHeader = () => {
+    if (!isHydrated) {
+      return (
+        <Box
+          sx={{
+            width: '36px',
+            height: '36px',
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          <Box
+            component="img"
+            sx={{
+              width: { xs: '36px', md: '48px' },
+              height: { xs: '36px', md: '48px' },
+              filter: 'drop-shadow(0 0 6px rgba(147, 51, 234, 0.4))',
+            }}
+            src="/gy-logo.png"
+            alt="logo"
+          />
+        </Box>
+      );
+    }
+    if (isMobile) {
+      return (
+        <MobileTopBar
+          user={user}
+          isLoading={isLoading}
+          friendRequestsCount={friendRequestsPanel.count}
+          onFriendRequestsClick={friendRequestsPanel.toggle}
+        />
+      );
+    }
+    return (
+      <DesktopHeader
+        user={user}
+        isLoading={isLoading}
+        friendRequestsCount={friendRequestsPanel.count}
+        isLoadingRequests={friendRequestsPanel.isLoadingRequests}
+        onFriendRequestsClick={friendRequestsPanel.toggle}
+      />
+    );
+  };
 
   return (
     <ThemeProvider theme={getTheme(ETheme.DARK)}>
@@ -110,42 +154,7 @@ const ClientLayoutContent = ({ children }: { children: React.ReactNode }) => {
             ...BIG_ZOOM,
           }}
         >
-          {!isHydrated ? (
-            <Box
-              sx={{
-                width: '36px',
-                height: '36px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <Box
-                component="img"
-                sx={{
-                  width: { xs: '36px', md: '48px' },
-                  height: { xs: '36px', md: '48px' },
-                  filter: 'drop-shadow(0 0 6px rgba(147, 51, 234, 0.4))',
-                }}
-                src="/gy-logo.png"
-                alt="logo"
-              />
-            </Box>
-          ) : isMobile ? (
-            <MobileTopBar
-              user={user}
-              isLoading={isLoading}
-              friendRequestsCount={friendRequestsPanel.count}
-              onFriendRequestsClick={friendRequestsPanel.toggle}
-            />
-          ) : (
-            <DesktopHeader
-              user={user}
-              isLoading={isLoading}
-              friendRequestsCount={friendRequestsPanel.count}
-              isLoadingRequests={friendRequestsPanel.isLoadingRequests}
-              onFriendRequestsClick={friendRequestsPanel.toggle}
-            />
-          )}
+          {renderHeader()}
         </Box>
 
         {/* Friend Requests Panel */}
@@ -208,9 +217,9 @@ const ClientLayoutContent = ({ children }: { children: React.ReactNode }) => {
 
 export default function ClientLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <Provider store={store}>
       <I18nProvider>

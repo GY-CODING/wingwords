@@ -23,6 +23,27 @@ export type SavedBook = Partial<HardcoverBook> & Pick<HardcoverBook, 'id'>;
 const isCompleteBook = (book: SavedBook): book is HardcoverBook =>
   typeof book.title === 'string' && book.title.length > 0;
 
+const hasId = (id: string | number) => (b: { id: string | number }) =>
+  String(b.id) === String(id);
+
+const isOtherBook = (id: string) => (b: { id: string | number }) =>
+  String(b.id) !== id;
+
+const mergeBook = (current: HardcoverBook, book: SavedBook) => ({
+  ...current,
+  ...book,
+});
+
+/** The library with `book` merged where it is, or `merged` first when it is new. */
+const withBook = (
+  books: HardcoverBook[],
+  book: SavedBook,
+  merged: HardcoverBook
+) =>
+  books.some(hasId(book.id))
+    ? books.map((b) => (hasId(book.id)(b) ? mergeBook(b, book) : b))
+    : [merged, ...books];
+
 export interface CacheSync {
   /** A book of the session user was added or changed (rating, status, edition…). */
   bookSaved: (book: SavedBook) => Promise<void>;
@@ -55,11 +76,11 @@ export function useCacheSync(): CacheSync {
 
     /** Keeps the SWR copy of the library equal to Redux, so it never resurfaces stale. */
     const patchCachedLibrary = async (
+      userId: string,
       change: (books: HardcoverBook[]) => HardcoverBook[]
     ) => {
-      if (!ownId) return;
       await mutate<HardcoverBook[]>(
-        isMergedBooksKeyOf(ownId),
+        isMergedBooksKeyOf(userId),
         (books) => (books ? change(books) : books),
         { revalidate: false }
       );
@@ -78,26 +99,15 @@ export function useCacheSync(): CacheSync {
       async bookSaved(book) {
         if (!ownId) return;
         const { library } = store.getState();
-        const isInLibrary = library.books.some(
-          (b) => String(b.id) === String(book.id)
-        );
-        if (!isInLibrary && !isCompleteBook(book)) return libraryReplaced();
-
-        const merge = (current: HardcoverBook) =>
-          ({ ...current, ...book }) as HardcoverBook;
-        const merged = isInLibrary
-          ? merge(library.books.find((b) => String(b.id) === String(book.id))!)
-          : (book as HardcoverBook);
+        const current = library.books.find(hasId(book.id));
+        let merged: HardcoverBook;
+        if (current) merged = mergeBook(current, book);
+        else if (isCompleteBook(book)) merged = book;
+        else return libraryReplaced();
 
         dispatch(upsertLibraryBook({ userId: ownId, book: merged }));
         await Promise.all([
-          patchCachedLibrary((books) =>
-            books.some((b) => String(b.id) === String(book.id))
-              ? books.map((b) =>
-                  String(b.id) === String(book.id) ? merge(b) : b
-                )
-              : [merged, ...books]
-          ),
+          patchCachedLibrary(ownId, (books) => withBook(books, book, merged)),
           // Rating creates activity, which is part of the profile.
           revalidateOwnProfile(),
         ]);
@@ -107,8 +117,8 @@ export function useCacheSync(): CacheSync {
         if (!ownId) return;
         dispatch(removeLibraryBook({ userId: ownId, bookId }));
         await Promise.all([
-          patchCachedLibrary((books) =>
-            books.filter((b) => String(b.id) !== bookId)
+          patchCachedLibrary(ownId, (books) =>
+            books.filter(isOtherBook(bookId))
           ),
           revalidateOwnProfile(),
         ]);

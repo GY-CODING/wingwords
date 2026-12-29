@@ -6,6 +6,7 @@ import { WW } from '../landingTokens';
 import { font, MotionBox } from './sceneKit';
 
 import { type VisualProps, panel } from './reelShared';
+import { range } from '@/utils/functions/range';
 
 const BARS = [2, 3, 1, 4, 3, 5, 6, 4, 3, 5, 2, 4];
 const Bar = ({
@@ -104,8 +105,8 @@ export const StatsVisual = ({ enter }: VisualProps) => {
           gap: '7px',
         }}
       >
-        {BARS.map((h, i) => (
-          <Bar key={i} enter={enter} i={i} h={h} />
+        {range(BARS.length).map((i) => (
+          <Bar key={i} enter={enter} i={i} h={BARS[i]} />
         ))}
       </Box>
     </Box>

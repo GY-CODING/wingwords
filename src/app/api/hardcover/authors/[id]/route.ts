@@ -24,7 +24,7 @@ export async function GET(
       );
     }
 
-    if (!id || isNaN(parseInt(id, 10))) {
+    if (!id || Number.isNaN(Number.parseInt(id, 10))) {
       return NextResponse.json({ error: 'Invalid author id' }, { status: 400 });
     }
 
@@ -36,7 +36,7 @@ export async function GET(
       },
       body: JSON.stringify({
         query: GET_AUTHOR_BY_ID_QUERY,
-        variables: { id: parseInt(id, 10) },
+        variables: { id: Number.parseInt(id, 10) },
       }),
     });
 

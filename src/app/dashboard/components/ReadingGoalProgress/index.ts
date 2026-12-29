@@ -1,1 +1,0 @@
-export { ReadingGoalProgress } from './ReadingGoalProgress';

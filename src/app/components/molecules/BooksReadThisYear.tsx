@@ -14,6 +14,28 @@ interface BooksReadThisYearProps {
   fontFamily: string;
 }
 
+/** Up, down or flat against last year, by the sign of the difference. */
+const TRENDS: Record<
+  number,
+  { Icon: typeof TrendingUpIcon; color: string; labelId: string }
+> = {
+  1: {
+    Icon: TrendingUpIcon,
+    color: '#34d399',
+    labelId: 'stats.booksYear.trendUp',
+  },
+  [-1]: {
+    Icon: TrendingDownIcon,
+    color: '#f87171',
+    labelId: 'stats.booksYear.trendDown',
+  },
+  0: {
+    Icon: TrendingFlatIcon,
+    color: 'rgba(255,255,255,0.5)',
+    labelId: 'stats.booksYear.trendSame',
+  },
+};
+
 const BooksReadThisYear: React.FC<BooksReadThisYearProps> = ({
   booksReadThisYear,
   booksReadLastYear,
@@ -48,16 +70,10 @@ const BooksReadThisYear: React.FC<BooksReadThisYearProps> = ({
   const diff = booksReadThisYear - booksReadLastYear;
   const hasPrev = booksReadLastYear > 0;
 
-  const TrendIcon =
-    diff > 0 ? TrendingUpIcon : diff < 0 ? TrendingDownIcon : TrendingFlatIcon;
-  const trendColor =
-    diff > 0 ? '#34d399' : diff < 0 ? '#f87171' : 'rgba(255,255,255,0.5)';
-  const trendLabel =
-    diff > 0
-      ? t('stats.booksYear.trendUp', { diff, year: lastYear })
-      : diff < 0
-        ? t('stats.booksYear.trendDown', { diff, year: lastYear })
-        : t('stats.booksYear.trendSame', { year: lastYear });
+  const trend = TRENDS[Math.sign(diff)];
+  const TrendIcon = trend.Icon;
+  const trendColor = trend.color;
+  const trendLabel = t(trend.labelId, { diff, year: lastYear });
 
   const barData = [
     {

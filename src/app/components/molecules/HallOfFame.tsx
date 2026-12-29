@@ -23,7 +23,7 @@ import { PROFILE_BIG_ZOOM } from '@/app/profile/utils/profileLayout';
 
 const MotionBox = motion(Box);
 
-export default function HallOfFame({ userId }: { userId: string }) {
+export default function HallOfFame({ userId }: Readonly<{ userId: string }>) {
   const { user } = useGyCodingUser();
   const { t } = useTranslation();
   const { isLoading, error, quote, books } = useHallOfFame(userId);

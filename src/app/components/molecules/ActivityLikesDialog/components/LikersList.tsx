@@ -26,7 +26,7 @@ interface LikersListProps {
   onSelect: () => void;
 }
 
-export function LikersList({ likes, onSelect }: LikersListProps) {
+export function LikersList({ likes, onSelect }: Readonly<LikersListProps>) {
   const { likers, isLoading } = useActivityLikers(likes);
 
   return (
@@ -47,10 +47,10 @@ export function LikersList({ likes, onSelect }: LikersListProps) {
 function LikerRow({
   liker: { id, user },
   onSelect,
-}: {
+}: Readonly<{
   liker: ActivityLiker;
   onSelect: () => void;
-}) {
+}>) {
   const { t } = useTranslation();
   const name = user?.username ?? t('activity.likes.unknown');
 

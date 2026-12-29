@@ -30,15 +30,13 @@ export function useBookRatingState(props: BookRatingProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    if (apiBook && apiBook.userData) {
+    if (apiBook?.userData) {
       setTempRating(apiBook.userData.rating || 0);
       setTempStatus(apiBook.userData.status ?? EBookStatus.WANT_TO_READ);
       setTempStartDate(apiBook.userData.startDate || '');
       setTempEndDate(apiBook.userData.endDate || '');
       setTempReview(apiBook.userData.review || '');
-      setTempProgress(
-        formatProgress(apiBook.userData.progress || 0) as unknown as number
-      );
+      setTempProgress(formatProgress(apiBook.userData.progress || 0));
       setIsProgressPercent(
         apiBook.userData.progress !== undefined &&
           apiBook.userData.progress <= 1
@@ -61,7 +59,7 @@ export function useBookRatingState(props: BookRatingProps) {
     inFlight.current = true;
     setIsSubmitting(true);
     try {
-      let progressValue = tempProgress as unknown as number;
+      let progressValue = tempProgress;
       if (isProgressPercent) {
         progressValue = formatPercent(progressValue);
       }
@@ -80,7 +78,7 @@ export function useBookRatingState(props: BookRatingProps) {
       );
 
       // Actualización optimista: preservar datos de Hardcover, solo actualizar userData
-      if (mutate && updatedApiBook) {
+      if (mutate) {
         await mutate(
           (currentData) => {
             if (!currentData) return updatedApiBook;
@@ -96,16 +94,14 @@ export function useBookRatingState(props: BookRatingProps) {
         );
       }
 
-      if (updatedApiBook) {
-        await cacheSync.bookSaved({
-          ...apiBook,
-          id: bookId,
-          userData: updatedApiBook.userData,
-          averageRating: updatedApiBook.averageRating,
-        });
-      }
+      await cacheSync.bookSaved({
+        ...apiBook,
+        id: bookId,
+        userData: updatedApiBook.userData,
+        averageRating: updatedApiBook.averageRating,
+      });
 
-      if (updatedApiBook && updatedApiBook.userData) {
+      if (updatedApiBook.userData) {
         setTempRating(updatedApiBook.userData.rating || 0);
         setTempStatus(
           updatedApiBook.userData.status ?? EBookStatus.WANT_TO_READ
@@ -113,11 +109,7 @@ export function useBookRatingState(props: BookRatingProps) {
         setTempStartDate(updatedApiBook.userData.startDate || '');
         setTempEndDate(updatedApiBook.userData.endDate || '');
         setTempReview(updatedApiBook.userData.review || '');
-        setTempProgress(
-          formatProgress(
-            updatedApiBook.userData.progress || 0
-          ) as unknown as number
-        );
+        setTempProgress(formatProgress(updatedApiBook.userData.progress || 0));
       }
 
       setAnchorEl(null);

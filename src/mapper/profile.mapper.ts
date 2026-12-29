@@ -1,5 +1,5 @@
 import { Profile } from '@gycoding/nebula';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 import { Friend, User as CommunityUser } from '@/domain/friend.model';
 import { User } from '@/domain/user.model';
 

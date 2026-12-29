@@ -12,6 +12,7 @@ import {
   useSceneProgress,
   bigZoom,
 } from './sceneKit';
+import { range } from '@/utils/functions/range';
 
 const Word = ({
   p,
@@ -69,7 +70,7 @@ export const ScrollWords = () => {
             lineHeight: 1.08,
           }}
         >
-          {words.map((w, i) => (
+          {range(words.length).map((i) => (
             <Word
               key={i}
               p={p}
@@ -78,7 +79,7 @@ export const ScrollWords = () => {
                 ((i + 1) / words.length) * 0.75,
               ]}
             >
-              {w}
+              {words[i]}
             </Word>
           ))}
         </Box>

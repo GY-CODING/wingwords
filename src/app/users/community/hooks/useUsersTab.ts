@@ -5,7 +5,7 @@ export function useUsersTab() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const tabParam = searchParams.get('tab');
-  const [tab, setTab] = useState(tabParam ? parseInt(tabParam) : 0);
+  const [tab, setTab] = useState(tabParam ? Number.parseInt(tabParam) : 0);
   const isFirstRender = useRef(true);
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export function useUsersTab() {
       return;
     }
 
-    const currentUrlTab = parseInt(searchParams.get('tab') ?? '0');
+    const currentUrlTab = Number.parseInt(searchParams.get('tab') ?? '0');
     // Only push if the URL doesn't already reflect the current tab
     if (currentUrlTab === tab) return;
 

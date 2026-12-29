@@ -1,1 +1,0 @@
-export { AnimatedBookCard } from './AnimatedBookCard';

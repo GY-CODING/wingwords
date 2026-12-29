@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import {
   Box,
   Button,
@@ -48,6 +48,8 @@ const SlideUp = React.forwardRef<
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
+type MatchedResult = ImportBookResult & { selectedCandidate: HardcoverBook };
+
 interface GoodreadsImportModalProps {
   open: boolean;
   onClose: () => void;
@@ -70,6 +72,64 @@ interface GoodreadsImportModalProps {
   saveError?: string | null;
   libraryBookIds?: Set<string>;
   importSource?: 'goodreads' | 'hardcover';
+}
+
+const SOURCE_CHIPS = {
+  hardcover: {
+    labelKey: 'profile.import.chip.hardcoverDetected',
+    background: 'rgba(99,179,237,0.1)',
+    color: '#90cdf4',
+    border: '1px solid rgba(99,179,237,0.25)',
+  },
+  goodreads: {
+    labelKey: 'profile.import.chip.goodreadsDetected',
+    background: 'rgba(236,109,80,0.1)',
+    color: '#f6a98a',
+    border: '1px solid rgba(236,109,80,0.25)',
+  },
+};
+
+const ROW_TONES = {
+  skipped: {
+    background: 'rgba(255,255,255,0.02)',
+    border: '1px solid rgba(255,255,255,0.06)',
+  },
+  selected: {
+    background: 'rgba(52,211,153,0.04)',
+    border: '1px solid rgba(52,211,153,0.15)',
+  },
+  unmatched: {
+    background: 'rgba(248,113,113,0.04)',
+    border: '1px solid rgba(248,113,113,0.15)',
+  },
+};
+
+/** What the import list shows for the current shelf, and what is ready to save. */
+function summarizeResults(
+  results: ImportBookResult[],
+  shelfFilter: GoodreadsShelf | 'all',
+  libraryBookIds?: Set<string>
+) {
+  const filteredResults = results.filter(
+    (r) => shelfFilter === 'all' || r.source.shelf === shelfFilter
+  );
+  const selectedResults = filteredResults.filter(
+    (r): r is MatchedResult => !r.skipped && r.selectedCandidate !== null
+  );
+  const selectableCount = filteredResults.filter(
+    (r) => r.selectedCandidate !== null
+  ).length;
+  return {
+    filteredResults,
+    foundResults: filteredResults.filter((r) => r.candidates.length > 0),
+    notFoundResults: filteredResults.filter((r) => r.candidates.length === 0),
+    selectedResults,
+    allSelected:
+      selectableCount > 0 && selectedResults.length === selectableCount,
+    alreadyInLibraryCount: selectedResults.filter((r) =>
+      libraryBookIds?.has(r.selectedCandidate.id)
+    ).length,
+  };
 }
 
 export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
@@ -98,11 +158,6 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
   libraryBookIds,
   importSource = 'goodreads',
 }) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const fileInputRef = useRef<HTMLInputElement>(
-    null
-  ) as React.RefObject<HTMLInputElement>;
-
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { t } = useTranslation();
@@ -121,35 +176,20 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
     e.target.value = '';
   };
 
-  const filteredResults = results.filter(
-    (r) => shelfFilter === 'all' || r.source.shelf === shelfFilter
-  );
-
-  // Split into found (has at least one candidate) and not found
-  const foundResults = filteredResults.filter((r) => r.candidates.length > 0);
-  const notFoundResults = filteredResults.filter(
-    (r) => r.candidates.length === 0
-  );
-
-  // Books ready to import: have a matched candidate and are not skipped
-  const selectedResults = filteredResults.filter(
-    (r) => !r.skipped && r.selectedCandidate !== null
-  );
-  const selectableCount = filteredResults.filter(
-    (r) => r.selectedCandidate !== null
-  ).length;
-  const allSelected =
-    selectableCount > 0 && selectedResults.length === selectableCount;
-
-  const alreadyInLibraryCount = selectedResults.filter((r) =>
-    libraryBookIds?.has(r.selectedCandidate?.id ?? '')
-  ).length;
+  const {
+    filteredResults,
+    foundResults,
+    notFoundResults,
+    selectedResults,
+    allSelected,
+    alreadyInLibraryCount,
+  } = summarizeResults(results, shelfFilter, libraryBookIds);
 
   const handleSelectAll = () => {
     filteredResults.forEach((r) => {
       if (r.selectedCandidate === null) return;
-      if (allSelected && !r.skipped) onToggleSkipped(r.source.goodreadsId);
-      if (!allSelected && r.skipped) onToggleSkipped(r.source.goodreadsId);
+      if (allSelected === r.skipped) return;
+      onToggleSkipped(r.source.goodreadsId);
     });
   };
 
@@ -165,7 +205,7 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
       onClose={onClose}
       maxWidth="md"
       fullWidth
-      TransitionComponent={isMobile ? SlideUp : undefined}
+      slots={{ transition: isMobile ? SlideUp : undefined }}
       sx={{
         ...(isMobile && {
           '& .MuiDialog-container': {
@@ -173,23 +213,25 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
           },
         }),
       }}
-      PaperProps={{
-        sx: {
-          background: 'rgba(18, 10, 30, 0.97)',
-          backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(147, 51, 234, 0.2)',
-          ...(isMobile
-            ? {
-                borderRadius: '24px 24px 0 0',
-                maxHeight: '92vh',
-                margin: 0,
-                maxWidth: '100% !important',
-                width: '100%',
-              }
-            : {
-                borderRadius: '20px',
-                maxHeight: '90vh',
-              }),
+      slotProps={{
+        paper: {
+          sx: {
+            background: 'rgba(18, 10, 30, 0.97)',
+            backdropFilter: 'blur(20px)',
+            border: '1px solid rgba(147, 51, 234, 0.2)',
+            ...(isMobile
+              ? {
+                  borderRadius: '24px 24px 0 0',
+                  maxHeight: '92vh',
+                  margin: 0,
+                  maxWidth: '100% !important',
+                  width: '100%',
+                }
+              : {
+                  borderRadius: '20px',
+                  maxHeight: '90vh',
+                }),
+          },
         },
       }}
     >
@@ -263,22 +305,12 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
             </Box>
           ) : (
             <Chip
-              label={
-                importSource === 'hardcover'
-                  ? t('profile.import.chip.hardcoverDetected')
-                  : t('profile.import.chip.goodreadsDetected')
-              }
+              label={t(SOURCE_CHIPS[importSource].labelKey)}
               size="small"
               sx={{
-                background:
-                  importSource === 'hardcover'
-                    ? 'rgba(99,179,237,0.1)'
-                    : 'rgba(236,109,80,0.1)',
-                color: importSource === 'hardcover' ? '#90cdf4' : '#f6a98a',
-                border:
-                  importSource === 'hardcover'
-                    ? '1px solid rgba(99,179,237,0.25)'
-                    : '1px solid rgba(236,109,80,0.25)',
+                background: SOURCE_CHIPS[importSource].background,
+                color: SOURCE_CHIPS[importSource].color,
+                border: SOURCE_CHIPS[importSource].border,
                 height: 20,
                 fontSize: 11,
                 fontFamily: lora.style.fontFamily,
@@ -299,12 +331,7 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
         sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}
       >
         {/* Step 1: Upload */}
-        {status === 'idle' && (
-          <UploadStep
-            fileInputRef={fileInputRef}
-            onFileChange={handleFileChange}
-          />
-        )}
+        {status === 'idle' && <UploadStep onFileChange={handleFileChange} />}
 
         {/* Parsing */}
         {status === 'parsing' && (
@@ -356,193 +383,11 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
         )}
 
         {/* Saving */}
-        {isSaving && (
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 2,
-              py: 4,
-            }}
-          >
-            <CircularProgress sx={{ color: '#a855f7' }} />
-            <Typography
-              sx={{
-                color: 'rgba(255,255,255,0.6)',
-                fontFamily: lora.style.fontFamily,
-              }}
-            >
-              {t('profile.import.status.saving')}
-            </Typography>
-            <Box
-              sx={{
-                width: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 0.5,
-              }}
-            >
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography
-                  sx={{
-                    color: 'rgba(255,255,255,0.4)',
-                    fontSize: 12,
-                    fontFamily: lora.style.fontFamily,
-                  }}
-                >
-                  {t('profile.import.progress.status', {
-                    saved: saveProgress.successCount,
-                    failed: saveProgress.errorCount,
-                  })}
-                </Typography>
-                <Typography
-                  sx={{
-                    color: 'rgba(255,255,255,0.4)',
-                    fontSize: 12,
-                    fontFamily: lora.style.fontFamily,
-                  }}
-                >
-                  {saveProgress.current} / {saveProgress.total}
-                </Typography>
-              </Box>
-              <LinearProgress
-                variant="determinate"
-                value={
-                  saveProgress.total > 0
-                    ? (saveProgress.current / saveProgress.total) * 100
-                    : 0
-                }
-                sx={{
-                  borderRadius: 4,
-                  bgcolor: 'rgba(147,51,234,0.12)',
-                  '& .MuiLinearProgress-bar': { bgcolor: '#a855f7' },
-                }}
-              />
-            </Box>
-          </Box>
-        )}
+        {isSaving && <SavingProgress saveProgress={saveProgress} />}
 
         {/* Save done */}
         {isSaved && (
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 2,
-              py: 4,
-            }}
-          >
-            <CheckCircleIcon sx={{ color: '#34d399', fontSize: 48 }} />
-            <Typography
-              sx={{
-                fontFamily: lora.style.fontFamily,
-                fontWeight: 700,
-                fontSize: 18,
-                color: '#fff',
-              }}
-            >
-              {t('profile.import.status.done')}
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1 }}>
-              {saveProgress.successCount > 0 && (
-                <Chip
-                  label={t('profile.import.chip.saved', {
-                    count: saveProgress.successCount,
-                  })}
-                  sx={{
-                    background: 'rgba(52,211,153,0.12)',
-                    color: '#34d399',
-                    border: '1px solid rgba(52,211,153,0.3)',
-                    fontFamily: lora.style.fontFamily,
-                  }}
-                />
-              )}
-              {saveProgress.errorCount > 0 && (
-                <Chip
-                  label={t('profile.import.chip.failed', {
-                    count: saveProgress.errorCount,
-                  })}
-                  sx={{
-                    background: 'rgba(248,113,113,0.1)',
-                    color: '#f87171',
-                    border: '1px solid rgba(248,113,113,0.3)',
-                    fontFamily: lora.style.fontFamily,
-                  }}
-                />
-              )}
-            </Box>
-
-            {/* Failed titles list */}
-            {saveProgress.failedTitles &&
-              saveProgress.failedTitles.length > 0 && (
-                <Box
-                  sx={{
-                    width: '100%',
-                    borderRadius: '10px',
-                    background: 'rgba(248,113,113,0.06)',
-                    border: '1px solid rgba(248,113,113,0.18)',
-                    p: 1.5,
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      color: '#f87171',
-                      fontSize: 12,
-                      fontFamily: lora.style.fontFamily,
-                      fontWeight: 600,
-                      mb: 1,
-                    }}
-                  >
-                    {t('profile.import.error.couldNotSave')}
-                  </Typography>
-                  <Box
-                    sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}
-                  >
-                    {saveProgress.failedTitles.map((title) => (
-                      <Box
-                        key={title}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 0.75,
-                        }}
-                      >
-                        <BlockIcon
-                          sx={{ color: '#f87171', fontSize: 13, flexShrink: 0 }}
-                        />
-                        <Typography
-                          sx={{
-                            color: 'rgba(255,255,255,0.6)',
-                            fontSize: 12,
-                            fontFamily: lora.style.fontFamily,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {title}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Box>
-                </Box>
-              )}
-
-            <Button
-              variant="outlined"
-              onClick={onClose}
-              sx={{
-                borderColor: 'rgba(147,51,234,0.4)',
-                color: '#e9d5ff',
-                fontFamily: lora.style.fontFamily,
-                textTransform: 'none',
-              }}
-            >
-              {t('profile.import.action.close')}
-            </Button>
-          </Box>
+          <SaveSummary saveProgress={saveProgress} onClose={onClose} />
         )}
 
         {hasSaveError && (
@@ -911,15 +756,211 @@ export const GoodreadsImportModal: React.FC<GoodreadsImportModalProps> = ({
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
+/** Bar and count while the chosen books are being saved. */
+const SavingProgress: React.FC<{ saveProgress: SaveProgress }> = ({
+  saveProgress,
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 2,
+        py: 4,
+      }}
+    >
+      <CircularProgress sx={{ color: '#a855f7' }} />
+      <Typography
+        sx={{
+          color: 'rgba(255,255,255,0.6)',
+          fontFamily: lora.style.fontFamily,
+        }}
+      >
+        {t('profile.import.status.saving')}
+      </Typography>
+      <Box
+        sx={{
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 0.5,
+        }}
+      >
+        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+          <Typography
+            sx={{
+              color: 'rgba(255,255,255,0.4)',
+              fontSize: 12,
+              fontFamily: lora.style.fontFamily,
+            }}
+          >
+            {t('profile.import.progress.status', {
+              saved: saveProgress.successCount,
+              failed: saveProgress.errorCount,
+            })}
+          </Typography>
+          <Typography
+            sx={{
+              color: 'rgba(255,255,255,0.4)',
+              fontSize: 12,
+              fontFamily: lora.style.fontFamily,
+            }}
+          >
+            {saveProgress.current} / {saveProgress.total}
+          </Typography>
+        </Box>
+        <LinearProgress
+          variant="determinate"
+          value={
+            saveProgress.total > 0
+              ? (saveProgress.current / saveProgress.total) * 100
+              : 0
+          }
+          sx={{
+            borderRadius: 4,
+            bgcolor: 'rgba(147,51,234,0.12)',
+            '& .MuiLinearProgress-bar': { bgcolor: '#a855f7' },
+          }}
+        />
+      </Box>
+    </Box>
+  );
+};
+
+interface SaveSummaryProps {
+  saveProgress: SaveProgress;
+  onClose: () => void;
+}
+
+/** What the import saved, what failed and the button to close. */
+const SaveSummary: React.FC<SaveSummaryProps> = ({ saveProgress, onClose }) => {
+  const { t } = useTranslation();
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 2,
+        py: 4,
+      }}
+    >
+      <CheckCircleIcon sx={{ color: '#34d399', fontSize: 48 }} />
+      <Typography
+        sx={{
+          fontFamily: lora.style.fontFamily,
+          fontWeight: 700,
+          fontSize: 18,
+          color: '#fff',
+        }}
+      >
+        {t('profile.import.status.done')}
+      </Typography>
+      <Box sx={{ display: 'flex', gap: 1 }}>
+        {saveProgress.successCount > 0 && (
+          <Chip
+            label={t('profile.import.chip.saved', {
+              count: saveProgress.successCount,
+            })}
+            sx={{
+              background: 'rgba(52,211,153,0.12)',
+              color: '#34d399',
+              border: '1px solid rgba(52,211,153,0.3)',
+              fontFamily: lora.style.fontFamily,
+            }}
+          />
+        )}
+        {saveProgress.errorCount > 0 && (
+          <Chip
+            label={t('profile.import.chip.failed', {
+              count: saveProgress.errorCount,
+            })}
+            sx={{
+              background: 'rgba(248,113,113,0.1)',
+              color: '#f87171',
+              border: '1px solid rgba(248,113,113,0.3)',
+              fontFamily: lora.style.fontFamily,
+            }}
+          />
+        )}
+      </Box>
+
+      {/* Failed titles list */}
+      {saveProgress.failedTitles.length > 0 && (
+        <Box
+          sx={{
+            width: '100%',
+            borderRadius: '10px',
+            background: 'rgba(248,113,113,0.06)',
+            border: '1px solid rgba(248,113,113,0.18)',
+            p: 1.5,
+          }}
+        >
+          <Typography
+            sx={{
+              color: '#f87171',
+              fontSize: 12,
+              fontFamily: lora.style.fontFamily,
+              fontWeight: 600,
+              mb: 1,
+            }}
+          >
+            {t('profile.import.error.couldNotSave')}
+          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+            {saveProgress.failedTitles.map((title) => (
+              <Box
+                key={title}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.75,
+                }}
+              >
+                <BlockIcon
+                  sx={{ color: '#f87171', fontSize: 13, flexShrink: 0 }}
+                />
+                <Typography
+                  sx={{
+                    color: 'rgba(255,255,255,0.6)',
+                    fontSize: 12,
+                    fontFamily: lora.style.fontFamily,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {title}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      )}
+
+      <Button
+        variant="outlined"
+        onClick={onClose}
+        sx={{
+          borderColor: 'rgba(147,51,234,0.4)',
+          color: '#e9d5ff',
+          fontFamily: lora.style.fontFamily,
+          textTransform: 'none',
+        }}
+      >
+        {t('profile.import.action.close')}
+      </Button>
+    </Box>
+  );
+};
+
 interface UploadStepProps {
-  fileInputRef: React.RefObject<HTMLInputElement>;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const UploadStep: React.FC<UploadStepProps> = ({
-  fileInputRef,
-  onFileChange,
-}) => {
+const UploadStep: React.FC<UploadStepProps> = ({ onFileChange }) => {
   const { t } = useTranslation();
   return (
     <Box
@@ -993,16 +1034,10 @@ const UploadStep: React.FC<UploadStepProps> = ({
           {t('profile.import.upload.hint')}
         </Typography>
       </Box>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".csv,text/csv,text/plain,application/csv"
-        style={{ display: 'none' }}
-        onChange={onFileChange}
-      />
+      {/* A label opens the file picker by itself, with no ref to click. */}
       <Button
         variant="contained"
-        onClick={() => fileInputRef.current?.click()}
+        component="label"
         sx={{
           background: 'linear-gradient(135deg, #7c3aed, #a855f7)',
           color: '#fff',
@@ -1017,6 +1052,12 @@ const UploadStep: React.FC<UploadStepProps> = ({
         }}
       >
         {t('profile.import.upload.button')}
+        <input
+          type="file"
+          accept=".csv,text/csv,text/plain,application/csv"
+          hidden
+          onChange={onFileChange}
+        />
       </Button>
     </Box>
   );
@@ -1040,11 +1081,27 @@ const BookResultRow: React.FC<BookResultRowProps> = ({
   libraryBookIds,
 }) => {
   const { source, candidates, selectedCandidate, skipped } = result;
-  const isLoading = candidates.length === 0 && !skipped;
+  // Rows here always have candidates: books without any are listed apart.
   const isSelected = !skipped && selectedCandidate !== null;
   const hasMatch = selectedCandidate !== null;
   const isAlreadyInLibrary =
     hasMatch && !!libraryBookIds?.has(selectedCandidate.id);
+
+  const renderMatch = () => {
+    if (isSelected) {
+      return <CheckCircleIcon sx={{ color: '#34d399', fontSize: 16 }} />;
+    }
+    if (hasMatch) {
+      return (
+        <BlockIcon sx={{ color: 'rgba(255,255,255,0.25)', fontSize: 16 }} />
+      );
+    }
+    return <BlockIcon sx={{ color: '#f87171', fontSize: 16 }} />;
+  };
+
+  let tone = ROW_TONES.unmatched;
+  if (skipped) tone = ROW_TONES.skipped;
+  else if (isSelected) tone = ROW_TONES.selected;
 
   return (
     <Box
@@ -1053,54 +1110,33 @@ const BookResultRow: React.FC<BookResultRowProps> = ({
         gap: 1.5,
         p: 1.5,
         borderRadius: '12px',
-        background: skipped
-          ? 'rgba(255,255,255,0.02)'
-          : isSelected
-            ? 'rgba(52,211,153,0.04)'
-            : 'rgba(248,113,113,0.04)',
-        border: skipped
-          ? '1px solid rgba(255,255,255,0.06)'
-          : isSelected
-            ? '1px solid rgba(52,211,153,0.15)'
-            : '1px solid rgba(248,113,113,0.15)',
+        background: tone.background,
+        border: tone.border,
         opacity: skipped ? 0.45 : 1,
         transition: 'all 0.2s ease',
         alignItems: 'flex-start',
       }}
     >
-      {/* Checkbox — disabled while loading or no match */}
+      {/* Checkbox — disabled without a match */}
       <Box sx={{ pt: 0.25, flexShrink: 0 }}>
-        {isLoading ? (
-          <CircularProgress size={16} sx={{ color: '#a855f7', mt: 0.25 }} />
-        ) : (
-          <span>
-            <Checkbox
-              checked={isSelected}
-              disabled={!hasMatch}
-              onChange={() => onToggleSkipped(source.goodreadsId)}
-              size="small"
-              sx={{
-                p: 0,
-                color: 'rgba(255,255,255,0.25)',
-                '&.Mui-checked': { color: '#a855f7' },
-                '&.Mui-disabled': { color: 'rgba(255,255,255,0.12)' },
-              }}
-            />
-          </span>
-        )}
+        <span>
+          <Checkbox
+            checked={isSelected}
+            disabled={!hasMatch}
+            onChange={() => onToggleSkipped(source.goodreadsId)}
+            size="small"
+            sx={{
+              p: 0,
+              color: 'rgba(255,255,255,0.25)',
+              '&.Mui-checked': { color: '#a855f7' },
+              '&.Mui-disabled': { color: 'rgba(255,255,255,0.12)' },
+            }}
+          />
+        </span>
       </Box>
 
       {/* Match quality icon */}
-      <Box sx={{ pt: 0.5, flexShrink: 0 }}>
-        {!isLoading &&
-          (isSelected ? (
-            <CheckCircleIcon sx={{ color: '#34d399', fontSize: 16 }} />
-          ) : hasMatch ? (
-            <BlockIcon sx={{ color: 'rgba(255,255,255,0.25)', fontSize: 16 }} />
-          ) : (
-            <BlockIcon sx={{ color: '#f87171', fontSize: 16 }} />
-          ))}
-      </Box>
+      <Box sx={{ pt: 0.5, flexShrink: 0 }}>{renderMatch()}</Box>
 
       {/* Source info */}
       <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -1216,76 +1252,74 @@ const BookResultRow: React.FC<BookResultRowProps> = ({
       </Box>
 
       {/* Candidate list (horizontal scrollable thumbnails) */}
-      {candidates.length > 0 && (
-        <Stack
-          direction="row"
-          spacing={0.75}
-          sx={{ flexShrink: 0, alignItems: 'center' }}
-        >
-          {candidates.map((candidate) => {
-            const isSelected = selectedCandidate?.id === candidate.id;
-            const coverUrl = candidate.cover?.url || DEFAULT_COVER_IMAGE;
-            return (
-              <Box
-                key={candidate.id}
-                onClick={() =>
-                  onSelectCandidate(
-                    source.goodreadsId,
-                    isSelected ? null : candidate
-                  )
-                }
-                sx={{
-                  width: 40,
-                  height: 60,
-                  borderRadius: '6px',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
+      <Stack
+        direction="row"
+        spacing={0.75}
+        sx={{ flexShrink: 0, alignItems: 'center' }}
+      >
+        {candidates.map((candidate) => {
+          const isSelected = selectedCandidate?.id === candidate.id;
+          const coverUrl = candidate.cover.url || DEFAULT_COVER_IMAGE;
+          return (
+            <Box
+              key={candidate.id}
+              onClick={() =>
+                onSelectCandidate(
+                  source.goodreadsId,
+                  isSelected ? null : candidate
+                )
+              }
+              sx={{
+                width: 40,
+                height: 60,
+                borderRadius: '6px',
+                overflow: 'hidden',
+                cursor: 'pointer',
+                border: isSelected
+                  ? '2px solid #a855f7'
+                  : '2px solid transparent',
+                transition: 'border-color 0.15s ease, transform 0.15s ease',
+                flexShrink: 0,
+                position: 'relative',
+                '&:hover': {
+                  transform: 'scale(1.08)',
                   border: isSelected
                     ? '2px solid #a855f7'
-                    : '2px solid transparent',
-                  transition: 'border-color 0.15s ease, transform 0.15s ease',
-                  flexShrink: 0,
-                  position: 'relative',
-                  '&:hover': {
-                    transform: 'scale(1.08)',
-                    border: isSelected
-                      ? '2px solid #a855f7'
-                      : '2px solid rgba(168,85,247,0.5)',
-                  },
-                }}
-              >
-                <Image
-                  src={coverUrl}
-                  alt={candidate.title}
-                  fill
-                  sizes="40px"
-                  style={{ objectFit: 'cover' }}
-                  unoptimized
-                />
-                {libraryBookIds?.has(candidate.id) && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      bottom: 2,
-                      right: 2,
-                      width: 14,
-                      height: 14,
-                      borderRadius: '50%',
-                      background: '#818cf8',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 0 0 1.5px rgba(18,10,30,0.9)',
-                    }}
-                  >
-                    <CheckCircleIcon sx={{ color: '#fff', fontSize: 10 }} />
-                  </Box>
-                )}
-              </Box>
-            );
-          })}
-        </Stack>
-      )}
+                    : '2px solid rgba(168,85,247,0.5)',
+                },
+              }}
+            >
+              <Image
+                src={coverUrl}
+                alt={candidate.title}
+                fill
+                sizes="40px"
+                style={{ objectFit: 'cover' }}
+                unoptimized
+              />
+              {libraryBookIds?.has(candidate.id) && (
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    bottom: 2,
+                    right: 2,
+                    width: 14,
+                    height: 14,
+                    borderRadius: '50%',
+                    background: '#818cf8',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 0 0 1.5px rgba(18,10,30,0.9)',
+                  }}
+                >
+                  <CheckCircleIcon sx={{ color: '#fff', fontSize: 10 }} />
+                </Box>
+              )}
+            </Box>
+          );
+        })}
+      </Stack>
     </Box>
   );
 };

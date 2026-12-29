@@ -34,8 +34,7 @@ export function mapGoodreadsBookToUserData(
 ): GoodreadsImportUserData {
   const status = SHELF_TO_STATUS[book.shelf] ?? EBookStatus.WANT_TO_READ;
 
-  const progress =
-    status === EBookStatus.READ ? 1 : status === EBookStatus.READING ? 0 : 0;
+  const progress = status === EBookStatus.READ ? 1 : 0;
 
   return {
     status,

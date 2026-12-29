@@ -54,7 +54,6 @@ async function fetchSummaryPage(
 }
 
 async function fetchHardcoverChunk(ids: string[]): Promise<HardcoverBook[]> {
-  if (ids.length === 0) return [];
   const res = await fetch('/api/hardcover', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -140,7 +139,7 @@ export default function useMergedBooksIncremental(
 
   const { data, isLoading, error } = useSWR(
     profileId ? mergedBooksKey(profileId, pageSize) : null,
-    ([, size]) => fetchAllMergedBooks(profileId!, size as number),
+    ([, size]: [string, number]) => fetchAllMergedBooks(profileId!, size),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,

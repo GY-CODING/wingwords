@@ -30,7 +30,7 @@ export function ReadingCard({
   trailing,
   collapsible = false,
   children,
-}: ReadingCardProps) {
+}: Readonly<ReadingCardProps>) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 

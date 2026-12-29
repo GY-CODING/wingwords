@@ -10,7 +10,7 @@ export function DonutChart({
   percent,
   size = 40,
   strokeWidth = 4,
-}: DonutChartProps) {
+}: Readonly<DonutChartProps>) {
   const radius = (size - strokeWidth * 2) / 2;
   const circumference = 2 * Math.PI * radius;
   const dash = (Math.min(percent, 100) / 100) * circumference;

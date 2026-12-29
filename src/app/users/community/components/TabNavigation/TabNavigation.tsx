@@ -26,7 +26,7 @@ export function TabNavigation({
   tab,
   friendsCount,
   onTabChange,
-}: TabNavigationProps) {
+}: Readonly<TabNavigationProps>) {
   const { t } = useTranslation();
   return (
     <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
@@ -61,12 +61,12 @@ export function TabNavigation({
                   ? '1px solid rgba(147,51,234,0.4)'
                   : '1px solid transparent',
                 userSelect: 'none',
-                '&:hover': !isActive
-                  ? {
+                '&:hover': isActive
+                  ? {}
+                  : {
                       background: 'rgba(255,255,255,0.05)',
                       border: '1px solid rgba(255,255,255,0.08)',
-                    }
-                  : {},
+                    },
               }}
             >
               <Box

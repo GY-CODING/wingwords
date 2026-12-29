@@ -15,7 +15,7 @@ export function ReadingReviewField({
   value,
   onChange,
   disabled,
-}: ReadingReviewFieldProps) {
+}: Readonly<ReadingReviewFieldProps>) {
   const { t } = useTranslation();
   return (
     <TextField
@@ -26,7 +26,9 @@ export function ReadingReviewField({
       onChange={(e) => onChange(e.target.value)}
       placeholder={t('book.rating.review.placeholder')}
       disabled={disabled}
-      inputProps={{ 'aria-label': t('book.reading.section.review') }}
+      slotProps={{
+        htmlInput: { 'aria-label': t('book.reading.section.review') },
+      }}
       sx={{
         '& .MuiOutlinedInput-root': {
           p: 0,

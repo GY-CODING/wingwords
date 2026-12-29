@@ -61,4 +61,20 @@ describe('DeleteAccountButton', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(assign).not.toHaveBeenCalled();
   });
+
+  it('closes with Escape while nothing is being deleted', async () => {
+    openDialog();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await waitFor(() =>
+      expect(screen.queryByText('profile.deleteAccount.title')).toBeNull()
+    );
+  });
+
+  it('stays open while the account is being deleted', async () => {
+    mockedDelete.mockReturnValue(new Promise(() => {}));
+    openDialog();
+    fireEvent.click(screen.getByText('profile.deleteAccount.confirm'));
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.getByText('profile.deleteAccount.title')).toBeTruthy();
+  });
 });

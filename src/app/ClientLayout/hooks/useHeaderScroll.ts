@@ -13,23 +13,19 @@ export const useHeaderScroll = () => {
   const ticking = useRef(false);
 
   useEffect(() => {
+    const update = () => {
+      // React skips the render when the value has not crossed the threshold.
+      setScrolled(globalThis.scrollY > 20);
+      ticking.current = false;
+    };
     const handleScroll = () => {
-      if (!ticking.current) {
-        ticking.current = true;
-        requestAnimationFrame(() => {
-          const isScrolled = window.scrollY > 20;
-          setScrolled((prev) => {
-            // Solo actualiza si el estado cambió (cruce de umbral)
-            if (prev !== isScrolled) return isScrolled;
-            return prev;
-          });
-          ticking.current = false;
-        });
-      }
+      if (ticking.current) return;
+      ticking.current = true;
+      requestAnimationFrame(update);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    globalThis.addEventListener('scroll', handleScroll, { passive: true });
+    return () => globalThis.removeEventListener('scroll', handleScroll);
   }, []);
 
   return { scrolled };

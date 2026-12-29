@@ -6,6 +6,7 @@ import { Box, ButtonBase, Typography } from '@mui/material';
 import { AnimatePresence, motion } from 'framer-motion';
 import React, { useEffect, useRef, useState } from 'react';
 import { DURATION, EASE_OUT } from './tokens';
+import { range } from '@/utils/functions/range';
 
 const LIKE_COLOR = '#e74c6f';
 
@@ -108,7 +109,7 @@ export const LikeButton: React.FC<LikeButtonProps> = ({
                   pointerEvents: 'none',
                 }}
               />
-              {Array.from({ length: 6 }).map((_, i) => {
+              {range(6).map((i) => {
                 const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
                 const distance = box * 0.8;
                 return (

@@ -11,6 +11,7 @@ import {
 } from 'framer-motion';
 import { type ReactNode, type RefObject } from 'react';
 import { WW } from '../landingTokens';
+import { range } from '@/utils/functions/range';
 
 export const MotionBox = motion.create(Box);
 export const font = lora.style.fontFamily;
@@ -44,7 +45,7 @@ export const useSceneProgress = (ref: RefObject<HTMLElement | null>) => {
   });
   const still = useMotionValue(1);
   return {
-    p: (reduce ? still : scrollYProgress) as MotionValue<number>,
+    p: reduce ? still : scrollYProgress,
     reduce,
   };
 };
@@ -66,7 +67,7 @@ export const Layers = ({
       '& > *': { gridArea: '1 / 1' },
     }}
   >
-    {items.map((item, i) => {
+    {range(items.length).map((i) => {
       const on = i === active;
       return (
         <Box
@@ -74,14 +75,16 @@ export const Layers = ({
           aria-hidden={!on}
           sx={{
             opacity: on ? 1 : 0,
-            transform: on ? 'none' : `translateY(${i < active ? -14 : 14}px)`,
+            transform: on
+              ? 'none'
+              : `translateY(${Math.sign(i - active) * 14}px)`,
             visibility: on ? 'visible' : 'hidden',
             transition: on
               ? 'opacity 0.5s ease 0.12s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s, visibility 0s'
               : 'opacity 0.25s ease, transform 0.3s ease, visibility 0s linear 0.3s',
           }}
         >
-          {item}
+          {items[i]}
         </Box>
       );
     })}

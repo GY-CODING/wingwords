@@ -81,7 +81,7 @@ export function useShowcase({
     }
     spin.set(0);
     animate(spin, 360, { duration: 0.8, ease: [0.3, 0, 0.2, 1] });
-    window.setTimeout(() => onOpen(i), 500);
+    globalThis.setTimeout(() => onOpen(i), 500);
   };
 
   const release = (e: React.PointerEvent<HTMLElement>) => {

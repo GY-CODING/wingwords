@@ -33,7 +33,7 @@ export function useHardcoverBatch(ids: string[] | undefined | null): Result {
   // Esto asegura que el orden no afecte el cache de SWR
   const swrKey = useMemo(() => {
     if (!ids || ids.length === 0) return null;
-    const sortedIds = [...ids].sort();
+    const sortedIds = [...ids].sort((a, b) => a.localeCompare(b));
     return `hardcover-batch|${sortedIds.join(',')}`;
   }, [ids]);
 

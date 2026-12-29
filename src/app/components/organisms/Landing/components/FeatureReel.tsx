@@ -46,7 +46,7 @@ const SCENES: { id: string; Visual: Visual }[] = [
 const useReel = (reduce: boolean) => {
   const [wide, setWide] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 900px) and (pointer: fine)');
+    const mq = globalThis.matchMedia('(min-width: 900px) and (pointer: fine)');
     const update = () => setWide(mq.matches);
     update();
     mq.addEventListener('change', update);

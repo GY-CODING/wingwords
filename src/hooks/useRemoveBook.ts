@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ApiBook } from '@/domain/apiBook.model';
 import { useCacheSync } from '@/hooks/cache/useCacheSync';
 
-interface useRemoveBookProps {
+interface UseRemoveBookResult {
   isLoading: boolean;
   error: Error | null;
   isSuccess: boolean;
@@ -20,7 +20,7 @@ interface useRemoveBookProps {
   setIsLoading: (isLoading: boolean) => void;
 }
 
-export function useRemoveBook(): useRemoveBookProps {
+export function useRemoveBook(): UseRemoveBookResult {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);

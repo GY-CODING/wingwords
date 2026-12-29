@@ -15,6 +15,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { AuthorBook } from '@/domain/HardcoverAuthor';
 import { bigPage } from '@/utils/layout/bigScreen';
+import { range } from '@/utils/functions/range';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const MotionBox = motion(Box) as any;
@@ -83,7 +84,7 @@ function AuthorPageSkeleton() {
         </Box>
       </Box>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-        {Array.from({ length: 6 }).map((_, i) => (
+        {range(6).map((i) => (
           <Skeleton
             key={i}
             variant="rectangular"
@@ -104,7 +105,7 @@ function AuthorPageSkeleton() {
   );
 }
 
-function AuthorBookCard({ book }: { book: AuthorBook }) {
+function AuthorBookCard({ book }: Readonly<{ book: AuthorBook }>) {
   return (
     <MotionBox
       component={Link}
@@ -220,7 +221,7 @@ function AuthorBookCard({ book }: { book: AuthorBook }) {
 
 export default function AuthorPage() {
   const params = useParams();
-  const id = parseInt(params.id as string, 10);
+  const id = Number.parseInt(params.id as string, 10);
   const { author, isLoading, notFound } = useAuthor(id);
   const { t } = useTranslation();
   const [page, setPage] = useState(0);
@@ -600,7 +601,7 @@ export default function AuthorPage() {
                           gap: 0.75,
                         }}
                       >
-                        {Array.from({ length: totalPages }).map((_, i) => (
+                        {range(totalPages).map((i) => (
                           <Box
                             key={i}
                             onClick={() => {

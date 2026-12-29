@@ -19,16 +19,14 @@ export function useProfileFilters(
   // Inicializar filtros desde URL
   const initialFilters = ProfileURLHelpers.parseFiltersFromURL(searchParams);
 
-  const [statusFilter, setStatusFilter] = useState<EBookStatus | null>(
-    initialFilters.status || null
-  );
-  const [authorFilter, setAuthorFilter] = useState(initialFilters.author || '');
-  const [seriesFilter, setSeriesFilter] = useState(initialFilters.series || '');
-  const [ratingFilter, setRatingFilter] = useState(initialFilters.rating || 0);
-  const [search, setSearch] = useState(initialFilters.search || '');
-  const [orderBy, setOrderBy] = useState(initialFilters.orderBy || 'rating');
-  const [orderDirection, setOrderDirection] = useState<'asc' | 'desc'>(
-    initialFilters.orderDirection || 'desc'
+  const [statusFilter, setStatusFilter] = useState(initialFilters.status);
+  const [authorFilter, setAuthorFilter] = useState(initialFilters.author);
+  const [seriesFilter, setSeriesFilter] = useState(initialFilters.series);
+  const [ratingFilter, setRatingFilter] = useState(initialFilters.rating);
+  const [search, setSearch] = useState(initialFilters.search);
+  const [orderBy, setOrderBy] = useState(initialFilters.orderBy);
+  const [orderDirection, setOrderDirection] = useState(
+    initialFilters.orderDirection
   );
 
   // Función para actualizar URL usando el basePath correcto

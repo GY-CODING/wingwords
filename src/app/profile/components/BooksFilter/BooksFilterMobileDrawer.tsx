@@ -19,32 +19,12 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import CloseIcon from '@mui/icons-material/Close';
 import { lora } from '@/utils/fonts/fonts';
-import { EBookStatus } from '@gycoding/nebula';
-import { BooksViewToggle, ViewType } from '../BooksViewToggle/BooksViewToggle';
+import { BooksViewToggle } from '../BooksViewToggle/BooksViewToggle';
+import { BooksFilterControlsProps } from './booksFilter.types';
 
-interface BooksFilterMobileDrawerProps {
+interface BooksFilterMobileDrawerProps extends BooksFilterControlsProps {
   open: boolean;
   onClose: () => void;
-  statusOptions: { label: string; value: EBookStatus }[];
-  statusFilter: EBookStatus | null;
-  authorOptions: string[];
-  seriesOptions: string[];
-  authorFilter: string;
-  seriesFilter: string;
-  ratingFilter: number;
-  search: string;
-  onStatusChange: (status: EBookStatus | null) => void;
-  onAuthorChange: (author: string) => void;
-  onSeriesChange: (series: string) => void;
-  onRatingChange: (rating: number) => void;
-  onSearchChange: (search: string) => void;
-  orderBy: string;
-  orderDirection: 'asc' | 'desc';
-  onOrderByChange: (orderBy: string) => void;
-  onOrderDirectionChange: (direction: 'asc' | 'desc') => void;
-  view?: ViewType;
-  onViewChange?: (view: ViewType) => void;
-  isOwnProfile?: boolean;
 }
 
 export const BooksFilterMobileDrawer: React.FC<
@@ -71,7 +51,6 @@ export const BooksFilterMobileDrawer: React.FC<
   onOrderDirectionChange,
   view,
   onViewChange,
-  isOwnProfile = true,
 }) => {
   const { t } = useTranslation();
   useEffect(() => {
@@ -103,15 +82,17 @@ export const BooksFilterMobileDrawer: React.FC<
       anchor="bottom"
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
-          pb: 2,
-          background: 'rgba(10, 10, 15, 0.98)',
-          backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          minHeight: 380,
+      slotProps={{
+        paper: {
+          sx: {
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            pb: 2,
+            background: 'rgba(10, 10, 15, 0.98)',
+            backdropFilter: 'blur(20px)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            minHeight: 380,
+          },
         },
       }}
     >
@@ -156,11 +137,7 @@ export const BooksFilterMobileDrawer: React.FC<
           {/* BooksViewToggle - solo si view y onViewChange están presentes */}
           {onViewChange && view !== undefined && (
             <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
-              <BooksViewToggle
-                view={view}
-                onViewChange={onViewChange}
-                isOwnProfile={isOwnProfile}
-              />
+              <BooksViewToggle view={view} onViewChange={onViewChange} />
             </Box>
           )}
           <TextField
@@ -193,12 +170,14 @@ export const BooksFilterMobileDrawer: React.FC<
                 },
               },
             }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon sx={{ color: 'rgba(255, 255, 255, 0.5)' }} />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ color: 'rgba(255, 255, 255, 0.5)' }} />
+                  </InputAdornment>
+                ),
+              },
             }}
           />
           <FormControl sx={{ minWidth: 110 }}>
@@ -240,7 +219,7 @@ export const BooksFilterMobileDrawer: React.FC<
           <FormControl sx={{ minWidth: 110 }}>
             <Select
               value={statusFilter ?? ''}
-              onChange={(e) => onStatusChange(e.target.value as EBookStatus)}
+              onChange={(e) => onStatusChange(e.target.value)}
               displayEmpty
               sx={{
                 color: '#fff',

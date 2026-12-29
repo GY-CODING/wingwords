@@ -52,7 +52,7 @@ export function ReadingStatusTiles({
   value,
   onChange,
   disabled,
-}: ReadingStatusTilesProps) {
+}: Readonly<ReadingStatusTilesProps>) {
   const { t } = useTranslation();
   return (
     <Box
@@ -83,7 +83,8 @@ export function ReadingStatusTiles({
                 fontWeight: on ? 700 : 500,
                 color: on ? color : 'rgba(255,255,255,0.75)',
                 background: on ? `${color}29` : 'rgba(147,51,234,0.06)',
-                border: `1px solid ${on ? `${color}80` : 'rgba(192,132,252,0.14)'}`,
+                border: '1px solid',
+                borderColor: on ? `${color}80` : 'rgba(192,132,252,0.14)',
                 transition: 'background-color .2s, border-color .2s, color .2s',
                 '&:hover': {
                   background: on ? `${color}33` : 'rgba(147,51,234,0.12)',

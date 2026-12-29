@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { lora } from '@/utils/fonts/fonts';
-import { Box, Typography, Chip } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { BooksList } from '../BooksList/BooksList';
 import { BooksListSkeleton } from '../BooksList/BooksListSkeleton';
 import { UserProfileBook } from '@/domain/user.model';
@@ -31,7 +31,47 @@ export function BooksTab({
   filters,
   view,
   onViewChange,
-}: BooksTabProps) {
+}: Readonly<BooksTabProps>) {
+  const renderBooks = () => {
+    if (loading && books.length === 0) {
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: 60,
+            width: '100%',
+          }}
+        >
+          <BooksListSkeleton view={view} />
+        </Box>
+      );
+    }
+    if (books.length === 0) {
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: 200,
+            width: '100%',
+          }}
+        >
+          <Typography
+            sx={{ font: lora.style.fontFamily }}
+            color="white"
+            variant="h6"
+          >
+            You don&apos;t have any books in your library yet
+          </Typography>
+        </Box>
+      );
+    }
+    return <BooksList books={filteredBooks} hasMore={hasMore} view={view} />;
+  };
+
   return (
     <Box
       sx={{
@@ -66,39 +106,7 @@ export function BooksTab({
           },
         }}
       >
-        {loading && books.length === 0 ? (
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              minHeight: 60,
-              width: '100%',
-            }}
-          >
-            <BooksListSkeleton view={view} />
-          </Box>
-        ) : books.length === 0 ? (
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              minHeight: 200,
-              width: '100%',
-            }}
-          >
-            <Typography
-              sx={{ font: lora.style.fontFamily }}
-              color="white"
-              variant="h6"
-            >
-              You don&apos;t have any books in your library yet
-            </Typography>
-          </Box>
-        ) : (
-          <BooksList books={filteredBooks} hasMore={hasMore} view={view} />
-        )}
+        {renderBooks()}
       </Box>
     </Box>
   );

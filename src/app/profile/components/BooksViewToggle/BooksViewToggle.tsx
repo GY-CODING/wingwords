@@ -18,7 +18,6 @@ export type { ViewType } from '../../utils/profileTypes';
 interface BooksViewToggleProps {
   view: ViewType;
   onViewChange: (view: ViewType) => void;
-  isOwnProfile?: boolean;
 }
 
 export const BooksViewToggle: React.FC<BooksViewToggleProps> = ({

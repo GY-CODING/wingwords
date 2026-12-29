@@ -5,7 +5,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { RootState } from '@/store';
 import { lora } from '@/utils/fonts/fonts';
 import { Box, Typography } from '@mui/material';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 import { useSelector } from 'react-redux';
 import StatCard from '../atoms/StatCard/StatCard';
 import AuthorsBarChart from '../molecules/AuthorsBarChart';
@@ -34,7 +34,7 @@ export default function StatsComponent({
   id,
   books,
   booksLoading = false,
-}: StatsComponentProps) {
+}: Readonly<StatsComponentProps>) {
   const storedStats = useSelector((state: RootState) => state.stats);
   const { t } = useTranslation();
   const isCurrentUser = storedStats.userId === id.toString();
@@ -155,7 +155,6 @@ export default function StatsComponent({
         <PageCountKPI
           totalPages={data?.totalPages || 0}
           wantToReadPages={data?.wantToReadPages || 0}
-          bookStatus={data?.bookStatus || {}}
           fontFamily={lora.style.fontFamily}
         />
       </StatCard>
@@ -180,7 +179,7 @@ export default function StatsComponent({
       </StatCard>
       <StatCard title={t('stats.monthlyActivity')}>
         <MonthlyActivitySparkline
-          monthlyBooksRead={data?.monthlyBooksRead || Array(12).fill(0)}
+          monthlyBooksRead={data?.monthlyBooksRead || new Array(12).fill(0)}
           booksReadThisYear={data?.booksReadThisYear || 0}
           fontFamily={lora.style.fontFamily}
         />

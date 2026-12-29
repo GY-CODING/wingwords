@@ -151,3 +151,78 @@ describe('ProfileBookHelpers.removeDuplicateBooks', () => {
     ).toEqual([dune, mistborn]);
   });
 });
+
+describe('ProfileBookHelpers with incomplete books', () => {
+  const bare = {
+    ...makeBook({ id: '9', title: '' }),
+    author: undefined,
+    series: undefined,
+    userData: undefined,
+  } as unknown as HardcoverBook;
+  const unnamedSeries = makeBook({
+    id: '8',
+    title: 'Warbreaker',
+    series: [{ id: 2 } as never],
+    userData: userData({ status: EBookStatus.READ, rating: 'x' }),
+  });
+  const all = [dune, bare, unnamedSeries];
+
+  it('leaves out missing authors and series in the options', () => {
+    const options = ProfileBookHelpers.generateFilterOptions(all, (k) => k);
+    expect(options.authorOptions).toEqual([
+      'Brandon Sanderson',
+      'Frank Herbert',
+    ]);
+    expect(options.seriesOptions).toEqual(['Dune Chronicles']);
+  });
+
+  it('filters books without author, series or rating', () => {
+    expect(
+      ProfileBookHelpers.filterBooks(all, filters({ author: 'Frank Herbert' }))
+    ).toEqual([dune]);
+    expect(
+      ProfileBookHelpers.filterBooks(
+        all,
+        filters({ series: 'Dune Chronicles' })
+      )
+    ).toEqual([dune]);
+    expect(ProfileBookHelpers.filterBooks(all, filters({ rating: 1 }))).toEqual(
+      [dune]
+    );
+    expect(
+      ProfileBookHelpers.filterBooks(all, filters({ status: EBookStatus.READ }))
+    ).toEqual([dune, unnamedSeries]);
+  });
+
+  it('searches by title, author or series and skips empty fields', () => {
+    expect(
+      ProfileBookHelpers.filterBooks(all, filters({ search: 'chron' }))
+    ).toEqual([dune]);
+    expect(
+      ProfileBookHelpers.filterBooks(all, filters({ search: 'sand' }))
+    ).toEqual([unnamedSeries]);
+    expect(
+      ProfileBookHelpers.filterBooks(all, filters({ search: 'zzz' }))
+    ).toEqual([]);
+  });
+
+  it.each(['author', 'series', 'rating', 'title'])(
+    'sorts by %s with missing values last or first',
+    (orderBy) => {
+      const asc = ProfileBookHelpers.sortBooks(all, orderBy, 'asc');
+      const desc = ProfileBookHelpers.sortBooks(all, orderBy, 'desc');
+      const key = (b: HardcoverBook) =>
+        orderBy === 'rating'
+          ? typeof b.userData?.rating === 'number'
+            ? b.userData.rating
+            : 0
+          : orderBy === 'author'
+            ? (b.author?.name ?? '')
+            : orderBy === 'series'
+              ? (b.series?.[0]?.name ?? '')
+              : b.title;
+      const keys = asc.map(key);
+      expect(desc.map(key)).toEqual([...keys].reverse());
+    }
+  );
+});

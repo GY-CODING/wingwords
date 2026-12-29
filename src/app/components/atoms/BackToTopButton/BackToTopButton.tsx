@@ -32,10 +32,10 @@ export const BackToTopButton: React.FC<BackToTopButtonProps> = ({
   }, [threshold]);
 
   const scrollUp = () => {
-    const reduce = window.matchMedia(
+    const reduce = globalThis.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    globalThis.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   };
 
   return (

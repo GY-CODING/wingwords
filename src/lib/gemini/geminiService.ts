@@ -131,16 +131,14 @@ type GeminiContent = { role: string; parts: { text: string }[] };
 
 function buildContents(
   basePrompt: string,
-  history: HistoryMessage[] | undefined,
+  history: HistoryMessage[],
   currentQuestion: string | undefined
 ): GeminiContent[] {
   const contents: GeminiContent[] = [
     { role: 'user', parts: [{ text: basePrompt }] },
   ];
-  if (history?.length) {
-    for (const msg of history) {
-      contents.push({ role: msg.role, parts: [{ text: msg.text }] });
-    }
+  for (const msg of history) {
+    contents.push({ role: msg.role, parts: [{ text: msg.text }] });
   }
   if (currentQuestion) {
     contents.push({ role: 'user', parts: [{ text: currentQuestion }] });
@@ -153,11 +151,11 @@ export async function* streamDiscoverRecommendations(
 ): AsyncGenerator<string> {
   const ai = getGeminiClient();
 
-  const hasHistory = (request.history?.length ?? 0) > 0;
-  const contents = hasHistory
+  const { history = [] } = request;
+  const contents = history.length
     ? buildContents(
         buildDiscoverPrompt({ ...request, userQuestion: undefined }),
-        request.history,
+        history,
         request.userQuestion
       )
     : [{ role: 'user', parts: [{ text: buildDiscoverPrompt(request) }] }];
@@ -186,11 +184,11 @@ export async function* streamBookRecommendations(
 ): AsyncGenerator<string> {
   const ai = getGeminiClient();
 
-  const hasHistory = (request.history?.length ?? 0) > 0;
-  const contents = hasHistory
+  const { history = [] } = request;
+  const contents = history.length
     ? buildContents(
         buildUserPrompt({ ...request, userQuestion: undefined }),
-        request.history,
+        history,
         request.userQuestion
       )
     : [{ role: 'user', parts: [{ text: buildUserPrompt(request) }] }];

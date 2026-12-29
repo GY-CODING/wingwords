@@ -309,3 +309,92 @@ describe('useGoodreadsImport', () => {
     );
   });
 });
+
+describe('useGoodreadsImport edge cases', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('leaves a book without candidates when its search fails or is not a list', async () => {
+    mockParseGoodreadsCSV.mockReturnValue([
+      makeGoodreadsBook('1', 'Uno'),
+      makeGoodreadsBook('2', 'Dos'),
+    ]);
+    mockFetch
+      .mockResolvedValueOnce({ ok: false, status: 500 })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ hits: [] }) });
+    const { result } = renderHook(() => useGoodreadsImport());
+
+    await act(() => result.current.handleFileUpload(makeFile('csv')));
+
+    expect(result.current.status).toBe('done');
+    expect(result.current.results.map((r) => r.candidates)).toEqual([[], []]);
+  });
+
+  it('shows the error when the file cannot be read', async () => {
+    const { result } = renderHook(() => useGoodreadsImport());
+    const broken = new File([''], 'broken.csv');
+    Object.defineProperty(broken, 'text', {
+      value: () => Promise.reject(new Error('unreadable')),
+    });
+    await act(() => result.current.handleFileUpload(broken));
+    expect(result.current).toMatchObject({
+      status: 'error',
+      errorMessage: 'unreadable',
+    });
+
+    mockParseGoodreadsCSV.mockImplementation(() => {
+      throw 'bad';
+    });
+    await act(() => result.current.handleFileUpload(makeFile('x')));
+    expect(result.current.errorMessage).toBe('Unknown error parsing CSV');
+  });
+
+  it('stops searching after a reset', async () => {
+    mockParseGoodreadsCSV.mockReturnValue(
+      ['1', '2', '3', '4'].map((id) => makeGoodreadsBook(id, `Libro ${id}`))
+    );
+    const pending: (() => void)[] = [];
+    const release = () => pending.forEach((resolve) => resolve());
+    mockFetch.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          pending.push(() => resolve({ ok: true, json: async () => [] }));
+        })
+    );
+    const { result } = renderHook(() => useGoodreadsImport());
+
+    let upload!: Promise<void>;
+    act(() => {
+      upload = result.current.handleFileUpload(makeFile('csv')) as never;
+    });
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(3));
+    act(() => result.current.reset());
+    await act(async () => {
+      release();
+      await upload;
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('changes only the book that was picked or skipped', async () => {
+    mockParseGoodreadsCSV.mockReturnValue([
+      makeGoodreadsBook('1', 'Uno'),
+      makeGoodreadsBook('2', 'Dos'),
+    ]);
+    mockFetch.mockResolvedValue({ ok: true, json: async () => [] });
+    const { result } = renderHook(() => useGoodreadsImport());
+    await act(() => result.current.handleFileUpload(makeFile('csv')));
+
+    const pick = makeHardcoverBook('h1', 'Uno') as never;
+    act(() => result.current.setSelectedCandidate('1', pick));
+    act(() => result.current.toggleSkipped('2'));
+
+    expect(result.current.results[0]).toMatchObject({
+      selectedCandidate: pick,
+      skipped: false,
+    });
+    expect(result.current.results[1]).toMatchObject({
+      selectedCandidate: null,
+      skipped: true,
+    });
+  });
+});

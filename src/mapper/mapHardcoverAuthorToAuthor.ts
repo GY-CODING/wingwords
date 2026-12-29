@@ -20,7 +20,7 @@ export function mapRawAuthorToAuthor(raw: any): HardcoverAuthor {
     .map((c: any) => {
       const b = c.book;
       const seriesName = extractSeriesName(b?.book_series);
-      if (!b || !b.id || !seriesName || !b.image?.url) return null;
+      if (!b?.id || !seriesName || !b.image?.url) return null;
       return {
         id: b.id,
         title: b.title ?? '',

@@ -27,7 +27,7 @@ export class ProfileBookHelpers {
           .map((b) => b.author?.name)
           .filter((name): name is string => name != null && name.trim() !== '')
       )
-    ).sort();
+    ).sort((a, b) => a.localeCompare(b));
 
     const seriesOptions = Array.from(
       new Set(
@@ -35,7 +35,7 @@ export class ProfileBookHelpers {
           .map((b) => b.series?.[0]?.name)
           .filter((name): name is string => name != null && name.trim() !== '')
       )
-    ).sort();
+    ).sort((a, b) => a.localeCompare(b));
 
     return {
       statusOptions,
@@ -51,13 +51,9 @@ export class ProfileBookHelpers {
     return books.filter((book) => {
       const statusOk =
         !filters.status || book.userData?.status === filters.status;
-      const authorOk =
-        !filters.author || (book.author && book.author.name === filters.author);
+      const authorOk = !filters.author || book.author?.name === filters.author;
       const seriesOk =
-        !filters.series ||
-        (book.series &&
-          book.series.length > 0 &&
-          book.series[0]?.name === filters.series);
+        !filters.series || book.series?.[0]?.name === filters.series;
       const ratingOk =
         filters.rating === 0 ||
         (typeof book.userData?.rating === 'number' &&
@@ -65,10 +61,9 @@ export class ProfileBookHelpers {
 
       const searchOk =
         !filters.search ||
-        (BookHelpers.getDisplayTitle(book) &&
-          BookHelpers.getDisplayTitle(book)
-            .toLowerCase()
-            .includes(filters.search.toLowerCase())) ||
+        BookHelpers.getDisplayTitle(book)
+          .toLowerCase()
+          .includes(filters.search.toLowerCase()) ||
         book.author?.name
           ?.toLowerCase()
           .includes(filters.search.toLowerCase()) ||

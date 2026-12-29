@@ -10,7 +10,7 @@ interface ProfileProps {
   user?: User;
 }
 
-export default function Profile({ user }: ProfileProps): JSX.Element {
+export default function Profile({ user }: Readonly<ProfileProps>): JSX.Element {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
   const anchorRef = React.useRef<HTMLDivElement>(null);
@@ -20,12 +20,7 @@ export default function Profile({ user }: ProfileProps): JSX.Element {
   };
 
   const handleClose = (event: Event) => {
-    if (
-      anchorRef.current &&
-      anchorRef.current.contains(event.target as HTMLElement)
-    ) {
-      return;
-    }
+    if (anchorRef.current?.contains(event.target as HTMLElement)) return;
     setOpen(false);
   };
 
@@ -62,15 +57,13 @@ export default function Profile({ user }: ProfileProps): JSX.Element {
             zIndex: 1000,
           }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLImageElement).style.borderColor =
-              'rgba(192, 132, 252, 0.7)';
-            (e.currentTarget as HTMLImageElement).style.boxShadow =
+            e.currentTarget.style.borderColor = 'rgba(192, 132, 252, 0.7)';
+            e.currentTarget.style.boxShadow =
               '0 0 10px rgba(147, 51, 234, 0.3)';
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLImageElement).style.borderColor =
-              'rgba(147, 51, 234, 0.25)';
-            (e.currentTarget as HTMLImageElement).style.boxShadow = 'none';
+            e.currentTarget.style.borderColor = 'rgba(147, 51, 234, 0.25)';
+            e.currentTarget.style.boxShadow = 'none';
           }}
           alt={user?.username || ''}
           width={100}

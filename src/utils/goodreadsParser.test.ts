@@ -1,4 +1,4 @@
-import { parseGoodreadsCSV } from './goodreadsParser';
+import { cleanField, parseGoodreadsCSV } from './goodreadsParser';
 
 const CSV_HEADER =
   'Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13,My Rating,Average Rating,Publisher,Binding,Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Bookshelves,Bookshelves with positions,Exclusive Shelf,My Review,Spoiler,Private Notes,Read Count,Owned Copies';
@@ -205,5 +205,63 @@ describe('parseGoodreadsCSV', () => {
       const result = parseGoodreadsCSV(csv);
       expect(result).toHaveLength(1);
     });
+  });
+});
+
+describe('parseGoodreadsCSV with incomplete rows', () => {
+  it('fills the missing columns and reads escaped quotes', () => {
+    const csv = [
+      'Book Id,Title,Author,Exclusive Shelf',
+      '1,"Say ""hi"" now",Tolkien,read',
+      ',Dune,Herbert,to-read',
+    ].join('\n');
+    expect(parseGoodreadsCSV(csv)).toEqual([
+      expect.objectContaining({
+        goodreadsId: '1',
+        title: 'Say "hi" now',
+        isbn: '',
+        myRating: 0,
+        averageRating: 0,
+        dateRead: null,
+        dateAdded: '',
+        publisher: '',
+        yearPublished: '',
+        review: null,
+      }),
+      expect.objectContaining({ goodreadsId: '', title: 'Dune' }),
+    ]);
+  });
+
+  it('skips rows without shelf, title or author', () => {
+    const csv = [
+      'Book Id,Title,Author,Exclusive Shelf,My Review',
+      '1,Dune,Herbert',
+      '2,,Herbert,read',
+      '3,Dune',
+      '4,Dune,Herbert,read,',
+    ].join('\n');
+    expect(parseGoodreadsCSV(csv)).toEqual([
+      expect.objectContaining({ goodreadsId: '4', review: null }),
+    ]);
+  });
+
+  it('reads rows that end before the title, author or id columns', () => {
+    const csv = [
+      'Exclusive Shelf,Title,Author,Book Id,My Review',
+      'read',
+      'read,Dune',
+      'read,Dune,Herbert',
+    ].join('\n');
+    expect(parseGoodreadsCSV(csv)).toEqual([
+      expect.objectContaining({ goodreadsId: '', title: 'Dune', review: null }),
+    ]);
+  });
+});
+
+describe('cleanField', () => {
+  it('strips the quotes around a value and then the spaces', () => {
+    expect(cleanField('""  Dune ""')).toBe('Dune');
+    expect(cleanField('" a "b" "')).toBe('a "b"');
+    expect(cleanField('""""')).toBe('');
   });
 });

@@ -64,11 +64,13 @@ export function DeleteAccountButton() {
       <Dialog
         open={open}
         onClose={() => !isDeleting && setOpen(false)}
-        PaperProps={{
-          sx: {
-            background: 'rgba(20,12,35,0.98)',
-            border: '1px solid rgba(239,68,68,0.2)',
-            borderRadius: '16px',
+        slotProps={{
+          paper: {
+            sx: {
+              background: 'rgba(20,12,35,0.98)',
+              border: '1px solid rgba(239,68,68,0.2)',
+              borderRadius: '16px',
+            },
           },
         }}
       >

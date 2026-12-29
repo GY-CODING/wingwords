@@ -23,13 +23,13 @@ function EmptyFeedback({
   subtitle,
   action,
   onAction,
-}: {
+}: Readonly<{
   icon: React.ReactNode;
   title: string;
   subtitle: string;
   action?: string;
   onAction?: () => void;
-}) {
+}>) {
   return (
     <MotionBox
       initial={{ opacity: 0, y: 12 }}

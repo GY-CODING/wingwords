@@ -38,7 +38,7 @@ export function SortableBooksGrid({
   canEdit,
   onReorder,
   onRemove,
-}: SortableBooksGridProps) {
+}: Readonly<SortableBooksGridProps>) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeWidth, setActiveWidth] = useState(DEFAULT_OVERLAY_WIDTH);
   const ids = items.map((i) => i.id);

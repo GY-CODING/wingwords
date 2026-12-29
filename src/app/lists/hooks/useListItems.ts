@@ -7,6 +7,23 @@ import HardcoverBook, { BookHelpers } from '@/domain/HardcoverBook';
 import { BookList } from '@/domain/list.model';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
 import { EnrichedItem } from '../components/listDetail.types';
+import { listReadStats } from '@/utils/lists/listReadStats';
+
+interface Enriched {
+  title: string;
+  coverUrl: string;
+  authorName: string;
+  seriesName: string | null;
+  status: EBookStatus | null;
+}
+
+const toEnriched = (book: HardcoverBook): Enriched => ({
+  title: BookHelpers.getDisplayTitle(book),
+  coverUrl: BookHelpers.getDisplayCoverUrl(book),
+  authorName: book.author?.name ?? '',
+  seriesName: book.series?.[0]?.name ?? null,
+  status: book.userData?.status ?? null,
+});
 
 /**
  * Resolves title, cover, author and reading status of every book in a list.
@@ -15,7 +32,7 @@ import { EnrichedItem } from '../components/listDetail.types';
  */
 export function useListItems(list: BookList | null) {
   const { user } = useGyCodingUser();
-  const { data: userMergedBooks } = useLibrary(user?.id as string | undefined);
+  const { data: userMergedBooks } = useLibrary(user?.id);
 
   // Build a lookup map from the user's library (has userData: status, editionId, etc.)
   const userBooksMap = useMemo(() => {
@@ -25,8 +42,8 @@ export function useListItems(list: BookList | null) {
   }, [userMergedBooks]);
 
   const libraryBookIds = useMemo(
-    () => new Set(userMergedBooks?.map((b) => String(b.id)) ?? []),
-    [userMergedBooks]
+    () => new Set(userBooksMap.keys()),
+    [userBooksMap]
   );
 
   // Hardcover enrichment — only fetch books NOT already in the user's library
@@ -43,41 +60,13 @@ export function useListItems(list: BookList | null) {
   );
 
   const enrichMap = useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        title: string;
-        coverUrl: string;
-        authorName: string;
-        seriesName: string | null;
-        status: EBookStatus | null;
-      }
-    >();
-
-    // First pass: library books (available instantly from Redux cache)
-    userBooksMap.forEach((book, id) => {
-      map.set(id, {
-        title: BookHelpers.getDisplayTitle(book),
-        coverUrl: BookHelpers.getDisplayCoverUrl(book),
-        authorName: book.author?.name ?? '',
-        seriesName: book.series?.[0]?.name ?? null,
-        status: (book.userData?.status as EBookStatus) ?? null,
-      });
-    });
-
-    // Second pass: Hardcover data for books NOT in library
+    const map = new Map<string, Enriched>();
+    // Library books first: they are cached and carry the viewer's status.
+    userBooksMap.forEach((book, id) => map.set(id, toEnriched(book)));
     hardcoverBooks?.forEach((book: HardcoverBook) => {
       const id = String(book.id);
-      if (map.has(id)) return; // library data takes priority
-      map.set(id, {
-        title: BookHelpers.getDisplayTitle(book),
-        coverUrl: BookHelpers.getDisplayCoverUrl(book),
-        authorName: book.author?.name ?? '',
-        seriesName: book.series?.[0]?.name ?? null,
-        status: book.userData?.status ?? null,
-      });
+      if (!map.has(id)) map.set(id, toEnriched(book));
     });
-
     return map;
   }, [hardcoverBooks, userBooksMap]);
 
@@ -100,21 +89,10 @@ export function useListItems(list: BookList | null) {
     return map;
   }, [list?.books, enrichMap]);
 
-  const { readCount, readPercent } = useMemo(() => {
-    if (!userMergedBooks || !list || list.books.length === 0)
-      return { readCount: 0, readPercent: 0 };
-    const listIds = new Set(list.books.map((b) => b.id));
-    const inList = userMergedBooks.filter((b) => listIds.has(String(b.id)));
-    const read = inList.filter(
-      (b) =>
-        b.userData?.status === EBookStatus.READ ||
-        b.userData?.status === EBookStatus.RATE
-    ).length;
-    return {
-      readCount: read,
-      readPercent: Math.round((read / list.books.length) * 100),
-    };
-  }, [userMergedBooks, list]);
+  const { readCount, readPercent } = useMemo(
+    () => listReadStats(userMergedBooks, list?.books.map((b) => b.id) ?? []),
+    [userMergedBooks, list]
+  );
 
   return { itemMap, libraryBookIds, readCount, readPercent };
 }

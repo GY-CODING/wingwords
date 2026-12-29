@@ -182,11 +182,11 @@ const VersionCard: React.FC<VersionCardProps> = ({ entry, index }) => {
 
         {/* Feature list */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-          {entry.features.map((feature, fi) => {
+          {entry.features.map((feature) => {
             const FeatureIcon = feature.icon;
             return (
               <Box
-                key={fi}
+                key={feature.messageId}
                 sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}
               >
                 <Box

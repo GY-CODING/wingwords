@@ -199,3 +199,54 @@ describe('mapHardcoverBooksToList', () => {
     expect(mapHardcoverBooksToList([rawBook()])).toHaveLength(1);
   });
 });
+
+describe('mapHardcoverBookToBook fallbacks', () => {
+  it('keeps the image of a plain author', () => {
+    const book = mapHardcoverBookToBook(
+      rawBook({
+        contributions: undefined,
+        author: {
+          id: 2,
+          name: 'Ana',
+          image: { url: 'https://img.test/a.jpg' },
+        },
+      })
+    );
+    expect(book.author.image.url).toBe('https://img.test/a.jpg');
+  });
+
+  it('copies every edition field from the series and the book', () => {
+    const edition = {
+      id: 1,
+      book_id: 7,
+      title: 'E1',
+      pages: 300,
+      cached_image: { url: 'e1.jpg' },
+      language: { language: 'es' },
+    };
+    const book = mapHardcoverBookToBook(
+      rawBook({
+        book_series: [
+          { series: { id: 1, name: 'S' }, book: { editions: [edition] } },
+          { series: { id: 2, name: 'T' }, book: { editions: [rawEdition(3)] } },
+        ],
+        editions: [{ ...edition, id: 2 }],
+        image: { url: 'c.jpg', color: '#123456' },
+      })
+    );
+    expect(book.editions).toEqual([
+      edition,
+      { ...rawEdition(3), pages: 0, cached_image: null, language: null },
+      { ...edition, id: 2 },
+    ]);
+    expect(book.cover).toEqual({ url: 'c.jpg', color: '#123456' });
+  });
+
+  it('keeps the page count when the chosen edition has none', () => {
+    const book = mapHardcoverBookToBook(
+      rawBook({ editions: [rawEdition(1, 200), rawEdition(2, null)] }),
+      { userData: { editionId: '2' } } as unknown as NebulaBook
+    );
+    expect(book.pageCount).toBe(200);
+  });
+});

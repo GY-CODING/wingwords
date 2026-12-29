@@ -11,12 +11,92 @@ function resolvePageCount(book: HardcoverBook): number {
   return edition?.pages ?? book.pageCount ?? 0;
 }
 
+const bump = (record: Record<string, number>, key: string) => {
+  record[key] = (record[key] || 0) + 1;
+};
+
+interface Accumulator {
+  totalRatingSum: number;
+  ratedBooksCount: number;
+  totalReadingDays: number;
+  booksWithDates: number;
+  seriesSet: Set<string>;
+}
+
+/** Days between start and end of a READ book, or null when the dates are missing or reversed. */
+function readingDays(startDate?: string | null, endDate?: string | null) {
+  if (!startDate || !endDate) return null;
+  const ms = new Date(endDate).getTime() - new Date(startDate).getTime();
+  const days = Math.round(ms / (1000 * 60 * 60 * 24));
+  return days >= 0 ? days : null;
+}
+
+function addReadBook(
+  stats: Stats,
+  acc: Accumulator,
+  book: HardcoverBook,
+  {
+    startDate,
+    endDate,
+  }: { startDate?: string | null; endDate?: string | null },
+  currentYear: number
+) {
+  const pageCount = resolvePageCount(book);
+  const authorName = book.author?.name;
+  if (authorName) bump(stats.authors, authorName);
+
+  if (endDate) {
+    const end = new Date(endDate);
+    if (end.getFullYear() === currentYear) {
+      stats.booksReadThisYear++;
+      stats.monthlyBooksRead[end.getMonth()]++;
+    }
+    if (end.getFullYear() === currentYear - 1) stats.booksReadLastYear++;
+  }
+
+  const days = readingDays(startDate, endDate);
+  if (days !== null) {
+    acc.totalReadingDays += days;
+    acc.booksWithDates++;
+  }
+
+  if (pageCount && pageCount > (stats.longestBook?.pages ?? 0)) {
+    stats.longestBook = { title: book.title, pages: pageCount };
+  }
+}
+
+function addBook(
+  stats: Stats,
+  acc: Accumulator,
+  book: HardcoverBook,
+  currentYear: number
+) {
+  if (!book.userData) return;
+  const { status, rating, review } = book.userData;
+  const pageCount = resolvePageCount(book) || 0;
+
+  stats.totalBooks++;
+  if (status === 'READ' || status === 'READING') stats.totalPages += pageCount;
+  if (status === 'WANT_TO_READ') stats.wantToReadPages += pageCount;
+  if (status) bump(stats.bookStatus, status);
+
+  if (rating && rating > 0) {
+    bump(stats.ratings.distribution, rating.toString());
+    acc.totalRatingSum += rating;
+    acc.ratedBooksCount++;
+  }
+
+  if (status === 'READ')
+    addReadBook(stats, acc, book, book.userData, currentYear);
+  if (review && review.trim().length > 0) stats.reviewedBooks++;
+  book.series?.forEach((s) => acc.seriesSet.add(s.name));
+}
+
 /**
  * Calcula las estadísticas de una colección de libros.
  */
 export function calculateStats(books: HardcoverBook[]): Stats {
   const currentYear = new Date().getFullYear();
-  const lastYear = currentYear - 1;
 
   const stats: Stats = {
     totalBooks: 0,
@@ -36,96 +116,32 @@ export function calculateStats(books: HardcoverBook[]): Stats {
     seriesTracked: 0,
     longestBook: null,
     readingCompletionRate: 0,
-    monthlyBooksRead: Array(12).fill(0),
+    monthlyBooksRead: new Array(12).fill(0),
   };
 
   if (!books || books.length === 0) {
     return stats;
   }
 
-  let totalRatingSum = 0;
-  let ratedBooksCount = 0;
-  let totalReadingDays = 0;
-  let booksWithDates = 0;
-  const seriesSet = new Set<string>();
+  const acc: Accumulator = {
+    totalRatingSum: 0,
+    ratedBooksCount: 0,
+    totalReadingDays: 0,
+    booksWithDates: 0,
+    seriesSet: new Set<string>(),
+  };
 
   books.forEach((book) => {
-    const { userData } = book;
-
-    if (!userData) return;
-
-    const { status, rating, startDate, endDate, review } = userData;
-    const pageCount = resolvePageCount(book);
-
-    stats.totalBooks++;
-
-    // Pages
-    if (status === 'READ' || status === 'READING') {
-      stats.totalPages += pageCount || 0;
-    }
-    if (status === 'WANT_TO_READ') {
-      stats.wantToReadPages += pageCount || 0;
-    }
-
-    // Authors (only READ)
-    const authorName = book.author?.name;
-    if (authorName && status === 'READ') {
-      stats.authors[authorName] = (stats.authors[authorName] || 0) + 1;
-    }
-
-    // Book status distribution
-    if (status) {
-      stats.bookStatus[status] = (stats.bookStatus[status] || 0) + 1;
-    }
-
-    // Ratings
-    if (rating && rating > 0) {
-      const ratingKey = rating.toString();
-      stats.ratings.distribution[ratingKey] =
-        (stats.ratings.distribution[ratingKey] || 0) + 1;
-      totalRatingSum += rating;
-      ratedBooksCount++;
-    }
-
-    // Books read this/last year (by endDate)
-    if (status === 'READ' && endDate) {
-      const endDateObj = new Date(endDate);
-      const endYear = endDateObj.getFullYear();
-      if (endYear === currentYear) {
-        stats.booksReadThisYear++;
-        stats.monthlyBooksRead[endDateObj.getMonth()]++;
-      }
-      if (endYear === lastYear) stats.booksReadLastYear++;
-    }
-
-    // Avg reading days (READ books with both dates)
-    if (status === 'READ' && startDate && endDate) {
-      const start = new Date(startDate).getTime();
-      const end = new Date(endDate).getTime();
-      const days = Math.round((end - start) / (1000 * 60 * 60 * 24));
-      if (days >= 0) {
-        totalReadingDays += days;
-        booksWithDates++;
-      }
-    }
-
-    // Reviews
-    if (review && review.trim().length > 0) {
-      stats.reviewedBooks++;
-    }
-
-    // Series
-    if (book.series && book.series.length > 0) {
-      book.series.forEach((s) => seriesSet.add(s.name));
-    }
-
-    // Longest book (READ only)
-    if (status === 'READ' && pageCount) {
-      if (!stats.longestBook || pageCount > stats.longestBook.pages) {
-        stats.longestBook = { title: book.title, pages: pageCount };
-      }
-    }
+    addBook(stats, acc, book, currentYear);
   });
+
+  const {
+    totalRatingSum,
+    ratedBooksCount,
+    totalReadingDays,
+    booksWithDates,
+    seriesSet,
+  } = acc;
 
   // Derived calculations
   if (ratedBooksCount > 0) {

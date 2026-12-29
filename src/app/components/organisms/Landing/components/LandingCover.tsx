@@ -76,7 +76,7 @@ export const LandingCover = ({
         loading="lazy"
         decoding="async"
         onLoad={(e) => {
-          (e.currentTarget as HTMLImageElement).style.opacity = '1';
+          e.currentTarget.style.opacity = '1';
         }}
         sx={{
           position: 'absolute',

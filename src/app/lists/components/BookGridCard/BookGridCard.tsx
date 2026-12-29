@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Box, Chip, IconButton, Skeleton, Typography } from '@mui/material';
+import { Box, IconButton, Skeleton, Typography } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -11,6 +11,10 @@ import { lora } from '@/utils/fonts/fonts';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useStatusConfig } from '../../hooks/useStatusConfig';
 import { EnrichedItem } from '../listDetail.types';
+import {
+  ListItemByline,
+  ListItemStatusChip,
+} from '../ListItemChips/ListItemChips';
 
 interface BookGridCardProps {
   item: EnrichedItem;
@@ -107,26 +111,7 @@ export const BookGridCard: React.FC<BookGridCardProps> = ({
         '&:active': { cursor: canEdit ? 'grabbing' : 'default' },
       }}
     >
-      {/* Status badge */}
-      {statusInfo && (
-        <Box sx={{ position: 'absolute', top: 8, right: 8, zIndex: 3 }}>
-          <Chip
-            label={statusInfo.label}
-            size="small"
-            sx={{
-              height: 22,
-              background: statusInfo.bg,
-              color: '#fff',
-              fontFamily: lora.style.fontFamily,
-              fontWeight: 700,
-              fontSize: '0.65rem',
-              letterSpacing: '0.05em',
-              border: `1px solid ${statusInfo.color}`,
-              '& .MuiChip-label': { px: 1.25 },
-            }}
-          />
-        </Box>
-      )}
+      <ListItemStatusChip statusInfo={statusInfo} />
 
       {/* Remove button */}
       {canEdit && (
@@ -216,40 +201,10 @@ export const BookGridCard: React.FC<BookGridCardProps> = ({
           {item.title || item.id}
         </Typography>
 
-        {item.authorName && (
-          <Typography
-            sx={{
-              fontFamily: lora.style.fontFamily,
-              fontSize: '0.8rem',
-              fontWeight: 500,
-              color: 'rgba(255,255,255,0.6)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {item.authorName}
-          </Typography>
-        )}
-
-        {item.seriesName && (
-          <Chip
-            label={item.seriesName}
-            size="small"
-            sx={{
-              alignSelf: 'flex-start',
-              mt: 0.5,
-              height: 22,
-              fontFamily: lora.style.fontFamily,
-              fontSize: '0.65rem',
-              fontWeight: 600,
-              background: 'rgba(168,85,247,0.12)',
-              color: '#c084fc',
-              border: '1px solid rgba(168,85,247,0.28)',
-              '& .MuiChip-label': { px: 1.25 },
-            }}
-          />
-        )}
+        <ListItemByline
+          authorName={item.authorName}
+          seriesName={item.seriesName}
+        />
       </Box>
     </Box>
   );

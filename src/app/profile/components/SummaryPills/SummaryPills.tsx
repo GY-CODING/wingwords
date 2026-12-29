@@ -12,10 +12,10 @@ export interface SummaryPill {
 export function SummaryPills({
   pills,
   justify = 'flex-start',
-}: {
+}: Readonly<{
   pills: SummaryPill[];
   justify?: 'flex-start' | 'flex-end' | 'center' | Record<string, string>;
-}) {
+}>) {
   return (
     <Box
       sx={{

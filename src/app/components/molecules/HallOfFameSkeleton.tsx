@@ -1,4 +1,5 @@
 import { Box, Skeleton } from '@mui/material';
+import { range } from '@/utils/functions/range';
 
 const offsetsX = [-134, -67, 0, 67, 134];
 const sizes = [
@@ -65,7 +66,7 @@ export function HallOfFameSkeleton() {
           px: 6,
         }}
       >
-        {Array.from({ length: 5 }).map((_, i) => (
+        {range(5).map((i) => (
           <Skeleton
             key={i}
             variant="rectangular"
@@ -93,7 +94,7 @@ export function HallOfFameSkeleton() {
 
       {/* Dot indicators skeleton */}
       <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center' }}>
-        {Array.from({ length: 5 }).map((_, i) => (
+        {range(5).map((i) => (
           <Skeleton
             key={i}
             variant="rectangular"

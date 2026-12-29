@@ -39,6 +39,10 @@ export const ScrollTutorial = () => {
   );
   const line = useTransform(p, [0, 1], [0, 1]);
   const Screen = SCREENS[step];
+  const stepColor = (i: number) => {
+    if (i === step) return WW.text;
+    return i < step ? WW.textSoft : 'rgba(255,255,255,0.3)';
+  };
 
   return (
     <Box
@@ -150,11 +154,7 @@ export const ScrollTutorial = () => {
                     fontFamily: font,
                     fontWeight: 700,
                     fontSize: { xs: 13, md: 20 },
-                    color: on
-                      ? WW.text
-                      : i < step
-                        ? WW.textSoft
-                        : 'rgba(255,255,255,0.3)',
+                    color: stepColor(i),
                     px: { xs: 1.5, md: 0 },
                     py: { xs: 0.75, md: 0 },
                     borderRadius: { xs: '999px', md: 0 },

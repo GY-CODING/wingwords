@@ -52,6 +52,12 @@ const MonthlyActivitySparkline: React.FC<MonthlyActivitySparklineProps> = ({
   const activeData = monthlyBooksRead.slice(0, currentMonth + 1);
   const peakValue = activeData.length > 0 ? Math.max(...activeData) : 0;
   const peakMonthIndex = peakValue > 0 ? activeData.indexOf(peakValue) : -1;
+  const monthLabelColor = (i: number) => {
+    if (i === peakMonthIndex) return '#a855f7';
+    return i > currentMonth
+      ? 'rgba(255,255,255,0.12)'
+      : 'rgba(255,255,255,0.4)';
+  };
   const streak = computeCurrentStreak(monthlyBooksRead, currentMonth);
 
   if (booksReadThisYear === 0) {
@@ -189,7 +195,7 @@ const MonthlyActivitySparkline: React.FC<MonthlyActivitySparklineProps> = ({
           plotType="line"
           showHighlight
           color="#9333ea"
-          valueFormatter={(v) => `${v} book${v !== 1 ? 's' : ''}`}
+          valueFormatter={(v) => `${v} book${v === 1 ? '' : 's'}`}
           xAxis={{
             scaleType: 'band',
             data: MONTHS,
@@ -211,12 +217,7 @@ const MonthlyActivitySparkline: React.FC<MonthlyActivitySparklineProps> = ({
           <Typography
             key={m}
             sx={{
-              color:
-                i === peakMonthIndex && peakValue > 0
-                  ? '#a855f7'
-                  : i > currentMonth
-                    ? 'rgba(255,255,255,0.12)'
-                    : 'rgba(255,255,255,0.4)',
+              color: monthLabelColor(i),
               fontFamily,
               fontSize: '0.62rem',
               fontWeight:

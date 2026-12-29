@@ -14,8 +14,16 @@ interface AuthorCardProps {
   author: AuthorSearchResult;
 }
 
-export function AuthorCard({ author }: AuthorCardProps) {
+export function AuthorCard({ author }: Readonly<AuthorCardProps>) {
   const { t } = useTranslation();
+  const booksKey =
+    author.booksCount === 1
+      ? 'library.author.books'
+      : 'library.author.books.plural';
+  const booksLabel =
+    author.booksCount > 0
+      ? `${author.booksCount} ${t(booksKey)}`
+      : t('library.author.label');
   return (
     <MotionBox
       component={Link}
@@ -79,9 +87,7 @@ export function AuthorCard({ author }: AuthorCardProps) {
             mt: 0.25,
           }}
         >
-          {author.booksCount > 0
-            ? `${author.booksCount} ${author.booksCount !== 1 ? t('library.author.books.plural') : t('library.author.books')}`
-            : t('library.author.label')}
+          {booksLabel}
         </Typography>
       </Box>
 

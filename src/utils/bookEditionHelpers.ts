@@ -15,8 +15,8 @@ export function findEditionById(
   }
 
   const numericEditionId =
-    typeof editionId === 'string' ? parseInt(editionId, 10) : editionId;
-  if (isNaN(numericEditionId)) {
+    typeof editionId === 'string' ? Number.parseInt(editionId, 10) : editionId;
+  if (Number.isNaN(numericEditionId)) {
     return null;
   }
 

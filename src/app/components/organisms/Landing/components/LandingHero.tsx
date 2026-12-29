@@ -18,7 +18,7 @@ import { bigZoom } from './sceneKit';
 const shuffled = <T,>(items: T[]): T[] => {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;

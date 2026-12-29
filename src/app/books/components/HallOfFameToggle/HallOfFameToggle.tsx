@@ -28,23 +28,20 @@ export function HallOfFameToggle({
   isLoading,
   onAdd,
   onRemove,
-}: HallOfFameToggleProps) {
+}: Readonly<HallOfFameToggleProps>) {
   const { t } = useTranslation();
   const isBlocked = !isInHallOfFame && isFull;
 
-  const label = isInHallOfFame
-    ? t('book.detail.hallOfFame.in')
-    : isBlocked
-      ? t('book.detail.hallOfFame.full')
-      : t('book.detail.hallOfFame.add');
+  let label = t('book.detail.hallOfFame.add');
+  if (isInHallOfFame) label = t('book.detail.hallOfFame.in');
+  else if (isBlocked) label = t('book.detail.hallOfFame.full');
 
-  const icon = isLoading ? (
-    <CircularProgress size={16} sx={{ color: 'inherit' }} />
-  ) : isInHallOfFame ? (
-    <CheckCircleRoundedIcon sx={{ fontSize: 18 }} />
-  ) : (
-    <WorkspacePremiumOutlinedIcon sx={{ fontSize: 18 }} />
-  );
+  let icon = <WorkspacePremiumOutlinedIcon sx={{ fontSize: 18 }} />;
+  if (isLoading) {
+    icon = <CircularProgress size={16} sx={{ color: 'inherit' }} />;
+  } else if (isInHallOfFame) {
+    icon = <CheckCircleRoundedIcon sx={{ fontSize: 18 }} />;
+  }
 
   return (
     <Box

@@ -4,9 +4,9 @@ import { BarChart } from '@mui/x-charts/BarChart';
 
 export default function AuthorsBarChart({
   authors,
-}: {
+}: Readonly<{
   authors: Record<string, number>;
-}) {
+}>) {
   // Guard clause: si no hay autores, mostrar empty state
   if (!authors || Object.keys(authors).length === 0) {
     return (

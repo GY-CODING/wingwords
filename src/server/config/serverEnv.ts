@@ -14,7 +14,13 @@ const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
 
 /** Some deploy environments wrap values in quotes. */
 const unquote = (value: string | undefined): string | undefined =>
-  value?.replace(/['"]/g, '').trim() || undefined;
+  value?.replaceAll(/['"]/g, '').trim() || undefined;
+
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
 
 function requireEnv(name: string): string {
   const value = unquote(process.env[name]);
@@ -43,11 +49,11 @@ function parseTimeout(value: string | undefined): number {
 /** Read lazily so a missing variable only fails the code path that needs it. */
 export const serverEnv = {
   get gyBooksApiUrl(): string {
-    return `${requireEnv('GY_API').replace(/\/+$/, '')}/books`;
+    return `${withoutTrailingSlashes(requireEnv('GY_API'))}/books`;
   },
   /** Only for deleting the account, as the apps do; the rest of Accounts lives in GY Accounts. */
   get gyAccountsApiUrl(): string {
-    return `${requireEnv('GY_API').replace(/\/+$/, '')}/accounts`;
+    return `${withoutTrailingSlashes(requireEnv('GY_API'))}/accounts`;
   },
   get dataSource(): EDataSource {
     return parseDataSource(process.env.GY_DATA_SOURCE);

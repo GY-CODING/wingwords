@@ -2,8 +2,7 @@
 import { ESeverity } from '@/utils/constants/ESeverity';
 import { Alert, AlertTitle } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useEffect } from 'react';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 type AnimatedAlertProps = {
   open: boolean;
@@ -21,7 +20,7 @@ export default function AnimatedAlert({
   message,
   onClose,
   duration = 5000,
-}: AnimatedAlertProps) {
+}: Readonly<AnimatedAlertProps>) {
   useEffect(() => {
     if (open && onClose) {
       const timer = setTimeout(() => {

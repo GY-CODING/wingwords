@@ -129,9 +129,9 @@ export const BooksFilters: React.FC<BooksFiltersProps> = ({
           >
             {resultsCount}
           </Box>{' '}
-          {resultsCount !== 1
-            ? t('library.filters.results.plural')
-            : t('library.filters.results.singular')}
+          {resultsCount === 1
+            ? t('library.filters.results.singular')
+            : t('library.filters.results.plural')}
         </Typography>
 
         {/* Sort */}
@@ -146,9 +146,9 @@ export const BooksFilters: React.FC<BooksFiltersProps> = ({
             disableUnderline
             sx={{
               color:
-                filters.sortBy !== 'relevance'
-                  ? '#e9d5ff'
-                  : 'rgba(255,255,255,0.45)',
+                filters.sortBy === 'relevance'
+                  ? 'rgba(255,255,255,0.45)'
+                  : '#e9d5ff',
               fontFamily: lora.style.fontFamily,
               fontSize: '0.8rem',
               '& .MuiSelect-icon': {

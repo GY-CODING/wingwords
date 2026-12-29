@@ -1,5 +1,5 @@
 import { FriendRequest as ApiFriendRequest } from '@gycoding/nebula';
-import { UUID } from 'crypto';
+import type { UUID } from 'node:crypto';
 
 export interface Friend {
   id: UUID;

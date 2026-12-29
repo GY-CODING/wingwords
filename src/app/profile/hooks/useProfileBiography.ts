@@ -1,7 +1,6 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { useBiography } from '@/hooks/useBiography';
 import { User } from '@/domain/user.model';
-import { logger } from '@/utils/logger';
 
 interface UseProfileBiographyReturn {
   biography: string;
@@ -32,34 +31,24 @@ export function useProfileBiography(
   const [isEditingBiography, setIsEditingBiography] = useState(false);
   const [localBiography, setLocalBiography] = useState('');
 
-  // Usamos un ref para saber si estamos en modo edición sin causar re-renders
-  const isEditingRef = useRef(false);
-
   const handleBiographyChange = useCallback((newBiography: string) => {
     setLocalBiography(newBiography);
   }, []);
 
   const handleBiographySave = useCallback(async () => {
-    try {
-      await handleUpdateBiography(localBiography);
-      if (!isErrorBiography) {
-        isEditingRef.current = false;
-        setIsEditingBiography(false);
-      }
-    } catch (error) {
-      logger.error('Biography could not be saved', {}, error);
+    // Stays in edit mode when the save fails, so the text is not lost.
+    if (await handleUpdateBiography(localBiography)) {
+      setIsEditingBiography(false);
     }
-  }, [localBiography, handleUpdateBiography, isErrorBiography]);
+  }, [localBiography, handleUpdateBiography]);
 
   const handleEditBiography = useCallback(() => {
     const initialValue = user?.biography || '';
     setLocalBiography(initialValue);
-    isEditingRef.current = true;
     setIsEditingBiography(true);
   }, [user?.biography]);
 
   const handleCancelBiography = useCallback(() => {
-    isEditingRef.current = false;
     setIsEditingBiography(false);
     setIsErrorBiography(false);
   }, [setIsErrorBiography]);

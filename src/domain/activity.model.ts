@@ -16,7 +16,7 @@ export interface Activity {
   formattedDate?: string;
 }
 
-export interface feedActivity extends Activity {
+export interface FeedActivity extends Activity {
   id: string;
   profileId: string;
   userId: string;
@@ -51,7 +51,7 @@ export function extractProgress(message: string): number | null {
   const activityType = getActivityType(message);
   if (activityType !== ActivityType.PROGRESS) return null;
 
-  const match = message.match(/\((\d+(?:\.\d+)?)%\)/);
+  const match = /\((\d+(?:\.\d+)?)%\)/.exec(message);
   if (match?.[1]) {
     return truncatePercent(Number(match[1]));
   }
@@ -64,23 +64,19 @@ export function extractRating(message: string): number | null {
   if (activityType !== ActivityType.RATED) return null;
 
   const pattern = /rating of ([0-9.]+) stars/;
-  const match = message.match(pattern);
-  if (match && match[1]) {
-    return parseFloat(match[1]);
+  const match = pattern.exec(message);
+  if (match?.[1]) {
+    return Number.parseFloat(match[1]);
   }
   return null;
 }
 
 // Extract review from message
 export function extractReview(message: string): string | null {
-  const activityType = getActivityType(message);
-  if (activityType !== ActivityType.REVIEWED) return null;
-
-  // Si el mensaje contiene "reviewed" o "wrote a review", retornamos un indicador
-  if (message.includes('reviewed') || message.includes('wrote a review')) {
-    return 'Has review';
-  }
-  return null;
+  // REVIEWED already means the message says "reviewed" or "wrote a review".
+  return getActivityType(message) === ActivityType.REVIEWED
+    ? 'Has review'
+    : null;
 }
 
 // Clean message by removing [bookId]

@@ -12,6 +12,7 @@ import { LandingCover } from './LandingCover';
 import { font, MotionBox } from './sceneKit';
 
 import { type VisualProps, panel } from './reelShared';
+import { range } from '@/utils/functions/range';
 
 const FEED = [
   { who: 'Andrea', book: '428290', verb: 'finished', likes: 3 },
@@ -101,7 +102,7 @@ const FeedCard = ({ enter, i, covers }: VisualProps & { i: number }) => {
 
 export const FriendsVisual = (props: VisualProps) => (
   <Box sx={{ width: '100%', maxWidth: 520, display: 'grid', gap: 1.5 }}>
-    {FEED.map((_, i) => (
+    {range(FEED.length).map((i) => (
       <FeedCard key={i} {...props} i={i} />
     ))}
   </Box>
@@ -160,7 +161,7 @@ export const ListsVisual = (props: VisualProps) => {
           mt: 2,
         }}
       >
-        {FAN.map((_, i) => (
+        {range(FAN.length).map((i) => (
           <FanCover key={i} {...props} i={i} />
         ))}
       </Box>

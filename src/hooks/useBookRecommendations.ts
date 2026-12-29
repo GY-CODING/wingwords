@@ -57,6 +57,12 @@ function setCached(key: string, messages: AIMessage[]): void {
 // Max conversation turns kept in history sent to the API
 const MAX_HISTORY = 8;
 
+const toHistory = (messages: AIMessage[]) =>
+  messages.slice(-MAX_HISTORY).map((m) => ({
+    role: m.role === 'assistant' ? ('model' as const) : ('user' as const),
+    text: m.content,
+  }));
+
 export function useBookRecommendations(): UseBookRecommendationsReturn {
   const [messages, setMessages] = useState<AIMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -64,17 +70,21 @@ export function useBookRecommendations(): UseBookRecommendationsReturn {
   const abortControllerRef = useRef<AbortController | null>(null);
   // Keeps the latest messages synchronously (avoids useEffect render lag)
   const messagesRef = useRef<AIMessage[]>([]);
-  // Stored so `retry` can replay the last initial request
-  const lastInitialBodyRef = useRef<Record<string, unknown> | null>(null);
+  // Stored so `retry` can replay the last initial request under the same cache key
+  const lastInitialRef = useRef<{
+    body: Record<string, unknown>;
+    cacheKey: string;
+  } | null>(null);
 
   // Synchronously update both state and ref to keep them in sync
   const setMessagesSync = useCallback(
     (updater: AIMessage[] | ((prev: AIMessage[]) => AIMessage[])) => {
-      setMessages((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater;
-        messagesRef.current = next;
-        return next;
-      });
+      // Computed from the ref, not inside setMessages: React runs that updater
+      // at render time, so the ref would still be stale when caching right after.
+      const next =
+        typeof updater === 'function' ? updater(messagesRef.current) : updater;
+      messagesRef.current = next;
+      setMessages(next);
     },
     []
   );
@@ -142,22 +152,15 @@ export function useBookRecommendations(): UseBookRecommendationsReturn {
         setError(message);
         setMessagesSync((prev) => {
           const updated = [...prev];
-          if (
-            updated.length > 0 &&
-            updated[updated.length - 1].role === 'assistant' &&
-            !updated[updated.length - 1].content
-          ) {
+          const [last] = updated.slice(-1);
+          if (last.role === 'assistant' && !last.content.trim()) {
             // Remove the empty assistant placeholder
             return updated.slice(0, -1);
           }
           return updated;
         });
       } finally {
-        try {
-          reader?.cancel();
-        } catch {
-          /* ignore */
-        }
+        reader?.cancel().catch(() => undefined);
         setIsLoading(false);
       }
     },
@@ -185,7 +188,7 @@ export function useBookRecommendations(): UseBookRecommendationsReturn {
         mode: 'recommend',
         language,
       };
-      lastInitialBodyRef.current = body;
+      lastInitialRef.current = { body, cacheKey };
       setMessagesSync([]);
       await streamResponse(body);
 
@@ -210,7 +213,7 @@ export function useBookRecommendations(): UseBookRecommendationsReturn {
         mode: 'discover',
         language,
       };
-      lastInitialBodyRef.current = body;
+      lastInitialRef.current = { body, cacheKey };
       setMessagesSync([]);
       await streamResponse(body);
 
@@ -229,10 +232,7 @@ export function useBookRecommendations(): UseBookRecommendationsReturn {
       targetUserName: string,
       language?: string
     ) => {
-      const history = messagesRef.current.slice(-MAX_HISTORY).map((m) => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        text: m.content,
-      })) as { role: 'user' | 'model'; text: string }[];
+      const history = toHistory(messagesRef.current);
       await streamResponse(
         {
           targetUserId,
@@ -251,10 +251,7 @@ export function useBookRecommendations(): UseBookRecommendationsReturn {
 
   const askDiscoverQuestion = useCallback(
     async (question: string, currentUserId: string, language?: string) => {
-      const history = messagesRef.current.slice(-MAX_HISTORY).map((m) => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        text: m.content,
-      })) as { role: 'user' | 'model'; text: string }[];
+      const history = toHistory(messagesRef.current);
       await streamResponse(
         { currentUserId, question, mode: 'discover', history, language },
         question
@@ -264,18 +261,13 @@ export function useBookRecommendations(): UseBookRecommendationsReturn {
   );
 
   const retry = useCallback(async () => {
-    if (!lastInitialBodyRef.current) return;
+    const last = lastInitialRef.current;
+    if (!last) return;
     setMessagesSync([]);
     setError(null);
-    await streamResponse(lastInitialBodyRef.current);
+    await streamResponse(last.body);
     if (messagesRef.current.length > 0) {
-      const body = lastInitialBodyRef.current;
-      const mode = body.mode as string;
-      const key =
-        mode === 'discover'
-          ? `discover:${body.currentUserId}`
-          : `recommend:${body.currentUserId}:${body.targetUserId}`;
-      setCached(key, messagesRef.current);
+      setCached(last.cacheKey, messagesRef.current);
     }
   }, [streamResponse, setMessagesSync]);
 

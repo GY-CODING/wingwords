@@ -10,6 +10,7 @@ import ptMessages from '@/locales/pt.json';
 import {
   createContext,
   useCallback,
+  useMemo,
   useContext,
   useEffect,
   useState,
@@ -21,6 +22,7 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
 } from './locales';
+import { interpolate } from './interpolate';
 
 type Messages = Record<string, string>;
 
@@ -50,21 +52,18 @@ const I18nContext = createContext<I18nContextValue>({
   t: (id) => id,
 });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+export function I18nProvider({ children }: Readonly<{ children: ReactNode }>) {
+  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
 
   useEffect(() => {
     // 1. Preferencia guardada en localStorage
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
-    if (stored && SUPPORTED_LOCALES.includes(stored)) {
-      setLocaleState(stored);
-      return;
-    }
     // 2. Si no hay preferencia guardada, inglés por defecto
+    if (stored && SUPPORTED_LOCALES.includes(stored)) setLocale(stored);
   }, []);
 
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
+  const changeLocale = useCallback((next: Locale) => {
+    setLocale(next);
     localStorage.setItem(LOCALE_STORAGE_KEY, next);
   }, []);
 
@@ -72,19 +71,17 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     (id: string, params?: Record<string, string | number>) => {
       const messages = ALL_MESSAGES[locale] ?? ALL_MESSAGES[DEFAULT_LOCALE];
       const msg = messages[id] ?? ALL_MESSAGES[DEFAULT_LOCALE][id] ?? id;
-      if (!params) return msg;
-      return msg.replace(/\{(\w+)\}/g, (_, key) =>
-        String(params[key] ?? `{${key}}`)
-      );
+      return params ? interpolate(msg, params) : msg;
     },
     [locale]
   );
 
-  return (
-    <I18nContext.Provider value={{ locale, setLocale, t }}>
-      {children}
-    </I18nContext.Provider>
+  const value = useMemo(
+    () => ({ locale, setLocale: changeLocale, t }),
+    [locale, changeLocale, t]
   );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
 /** Hook para usar en componentes cliente */

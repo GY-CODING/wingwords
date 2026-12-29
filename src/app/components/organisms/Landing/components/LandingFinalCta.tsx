@@ -15,6 +15,7 @@ import { LandingCover } from './LandingCover';
 import { LandingSignIn } from './LandingSignIn';
 import { display, MotionBox, bigZoom } from './sceneKit';
 import { SHEET } from './ScrollTutorial';
+import { range } from '@/utils/functions/range';
 
 const ROWS = [
   { from: '0%', to: '-28%', start: 0 },
@@ -46,11 +47,11 @@ const Row = ({
       style={{ x }}
       sx={{ display: 'flex', gap: { xs: 1.5, md: 2.5 }, width: 'max-content' }}
     >
-      {books.map((b, i) => (
+      {range(books.length).map((i) => (
         <LandingCover
-          key={`${b.id}-${i}`}
-          book={b}
-          url={covers[b.id]}
+          key={i}
+          book={books[i]}
+          url={covers[books[i].id]}
           width={{ xs: 84, md: 'clamp(110px, 9vw, 150px)' }}
           glow={false}
         />
@@ -94,8 +95,8 @@ export const LandingFinalCta = () => {
             'linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent)',
         }}
       >
-        {ROWS.map((r, i) => (
-          <Row key={i} p={scrollYProgress} row={r} covers={covers} />
+        {ROWS.map((r) => (
+          <Row key={r.start} p={scrollYProgress} row={r} covers={covers} />
         ))}
       </Box>
       <Box

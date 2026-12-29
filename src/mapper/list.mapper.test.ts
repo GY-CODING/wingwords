@@ -6,6 +6,7 @@ import {
   mapApiLists,
   reorderLists,
   sortBooksByOrder,
+  toApiBooks,
 } from './list.mapper';
 
 const LIST_ID = '0b6c1f9e-2f4a-4f7e-9b1a-1c2d3e4f5a6b' as UUID;
@@ -152,5 +153,19 @@ describe('list order', () => {
 
   it('sends the order in the update payload', () => {
     expect(buildUpdateListPayload(list, { order: 3 }).order).toBe(3);
+  });
+});
+
+describe('list mapper fallbacks', () => {
+  it('numbers books without an order by position', () => {
+    expect(toApiBooks([{ id: 'a', order: 5 }, { id: 'b' }] as never)).toEqual([
+      { bookId: 'a', order: 5 },
+      { bookId: 'b', order: 1 },
+    ]);
+  });
+
+  it('keeps the current name when the change has none', () => {
+    expect(buildUpdateListPayload(list, { name: 'Nuevo' }).name).toBe('Nuevo');
+    expect(buildUpdateListPayload(list).name).toBe(list.name);
   });
 });

@@ -5,6 +5,7 @@ import { Box, Skeleton } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookCard } from '@/app/components/atoms/BookCard/BookCard';
 import { bigAutoGrid } from '@/utils/layout/bigScreen';
+import { range } from '@/utils/functions/range';
 
 const MotionBox = motion(Box);
 
@@ -105,7 +106,7 @@ export const BooksGrid: React.FC<BooksGridProps> = ({ books, isLoading }) => {
   if (isLoading) {
     return (
       <Box sx={GRID_SX}>
-        {Array.from({ length: 6 }).map((_, i) => (
+        {range(6).map((i) => (
           <Box key={i} sx={{ minWidth: 0 }}>
             <BookCardSkeleton />
           </Box>
