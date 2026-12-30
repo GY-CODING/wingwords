@@ -82,7 +82,7 @@ const FeedCard = ({ enter, i, covers }: VisualProps & { i: number }) => {
           gap: 0.5,
           fontFamily: font,
           fontSize: 14,
-          color: i === 1 ? '#f472b6' : WW.textMuted,
+          color: i === 1 ? '#C084FC' : WW.textMuted,
         }}
       >
         <FavoriteIcon sx={{ fontSize: 18, opacity: 0.25 }} />

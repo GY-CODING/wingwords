@@ -50,8 +50,33 @@ describe('shelfLayout', () => {
     expect(rows(0.6)).toBeGreaterThan(rows(1.6));
   });
 
+  it('leaves no empty row at the bottom', () => {
+    const { slots, rows } = layoutShelf(books(35), 0.5);
+    expect(rows).toBe(Math.max(...slots.map((s) => s.row)) + 1);
+  });
+
   it('handles an empty library', () => {
     expect(layoutShelf([])).toEqual({ slots: [], rows: 1, width: 6.6 });
+  });
+
+  it('fills the end of a row with air around its covers', () => {
+    const row = [
+      { id: 'a', pageCount: 300 },
+      { id: 'b', pageCount: 300, faceOut: true },
+      { id: 'c', pageCount: 300 },
+    ];
+    const [a, b, c] = layoutShelf(row).slots;
+    const tight = b.span / 2 + a.span / 2;
+    expect(b.x - a.x - tight).toBeCloseTo(0.415);
+    expect(c.x - b.x - tight).toBeCloseTo(0.415);
+
+    const full = layoutShelf(
+      books(60).map((s, i) => ({ ...s, faceOut: i % 7 === 3 }))
+    );
+    for (const s of full.slots)
+      expect(Math.abs(s.x) + s.span / 2).toBeLessThanOrEqual(
+        full.width / 2 + 1e-9
+      );
   });
 
   it('gives a cover to the front the room of its width', () => {

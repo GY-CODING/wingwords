@@ -18,6 +18,9 @@ interface UseBooksSearchResult {
   authors: AuthorSearchResult[];
   isLoading: boolean;
   hasSearched: boolean;
+  /** The search itself failed, which is not the same as finding nothing. */
+  failed: boolean;
+  retry: () => void;
 }
 
 export function useBooksSearch(): UseBooksSearchResult {
@@ -30,15 +33,21 @@ export function useBooksSearch(): UseBooksSearchResult {
   const [authors, setAuthors] = useState<AuthorSearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const debouncedQuery = useDebounce(query, 300);
 
   useEffect(() => {
+    // Typing on starts another search: an older answer must not replace it.
+    let current = true;
     const fetchResults = async () => {
+      setFailed(false);
       if (!debouncedQuery.trim()) {
         setBooks([]);
         setAuthors([]);
         setHasSearched(false);
+        setIsLoading(false);
         return;
       }
 
@@ -52,18 +61,23 @@ export function useBooksSearch(): UseBooksSearchResult {
           const formData = new FormData();
           formData.append('title', debouncedQuery);
           const result = await queryBooks(formData);
-          setBooks(result as HardcoverBook[]);
+          if (current) setBooks(result as HardcoverBook[]);
         } else {
           const result = await queryAuthors(debouncedQuery);
-          setAuthors(result);
+          if (current) setAuthors(result);
         }
+      } catch {
+        if (current) setFailed(true);
       } finally {
-        setIsLoading(false);
+        if (current) setIsLoading(false);
       }
     };
 
     fetchResults();
-  }, [debouncedQuery, searchMode]);
+    return () => {
+      current = false;
+    };
+  }, [debouncedQuery, searchMode, attempt]);
 
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
@@ -84,5 +98,7 @@ export function useBooksSearch(): UseBooksSearchResult {
     authors,
     isLoading,
     hasSearched,
+    failed,
+    retry: () => setAttempt((n) => n + 1),
   };
 }

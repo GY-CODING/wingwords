@@ -72,7 +72,7 @@ function LikerRow({
       </Typography>
       <FavoriteRoundedIcon
         aria-hidden
-        sx={{ fontSize: 20, color: '#e74c6f', flexShrink: 0 }}
+        sx={{ fontSize: 20, color: '#C084FC', flexShrink: 0 }}
       />
     </>
   );
@@ -87,7 +87,7 @@ function LikerRow({
       sx={{
         ...ROW,
         transition: 'background-color 0.15s',
-        '&:hover': { background: 'rgba(255, 255, 255, 0.05)' },
+        '&:hover': { background: 'rgba(192,132,252,0.09)' },
         '&:focus-visible': { outline: '2px solid #9333ea', outlineOffset: -2 },
       }}
     >
@@ -97,7 +97,7 @@ function LikerRow({
 }
 
 function LikerSkeleton() {
-  const bg = { bgcolor: 'rgba(255, 255, 255, 0.06)' };
+  const bg = { bgcolor: 'rgba(192,132,252,0.11)' };
   return (
     <Box sx={ROW}>
       <Skeleton

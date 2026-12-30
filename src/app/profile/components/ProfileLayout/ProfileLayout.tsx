@@ -1,11 +1,12 @@
 'use client';
 
 import { pageSx } from '@/app/components/ww/tokens';
+import { WwBone } from '@/app/components/ww/WwBone';
 import { WwSection } from '@/app/components/ww/WwSection';
 import type { BookList } from '@/domain/list.model';
 import type { UserProfileBook } from '@/domain/user.model';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
 import { UUID } from 'crypto';
 import React, { Suspense, useEffect, useRef } from 'react';
 import { PROFILE_TABS, resolveProfileTab } from '../../utils/profileTabs';
@@ -19,6 +20,7 @@ import {
   ProfileTabs,
   profileTabId,
 } from '../ProfileTabs/ProfileTabs';
+import { ListCardBones } from '@/app/components/ww/skeletons/ListCardBones';
 import { ReadingNow } from '../ReadingNow/ReadingNow';
 import { ProfileStats } from '../ProfileStats/ProfileStats';
 import type {
@@ -148,7 +150,13 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
             <WwSection
               id="biblioteca"
               title={t('profile.nav.library')}
-              lead={t('profile.library.lead', { count: books.length })}
+              lead={
+                booksLoading && books.length === 0 ? (
+                  <WwBone w={300} h={27} />
+                ) : (
+                  t('profile.library.lead', { count: books.length })
+                )
+              }
             >
               {books.length > 0 && (
                 <LibraryBar
@@ -173,7 +181,7 @@ export const ProfileLayout: React.FC<ProfileLayoutProps> = ({
         )}
         {active === PROFILE_TABS.LISTS && (
           <WwSection id="listas" title={t('profile.nav.lists')}>
-            <Suspense fallback={<CircularProgress />}>
+            <Suspense fallback={<ListCardBones />}>
               <ListsTab
                 isOwnProfile={isOwnProfile}
                 userId={user.id as string}

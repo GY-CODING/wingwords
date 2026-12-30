@@ -32,7 +32,7 @@ export default function FriendRequest({
         flexDirection: 'row',
         alignItems: 'center',
         gap: '12px',
-        background: 'rgba(255, 255, 255, 0.02)',
+        background: 'rgba(192,132,252,0.04)',
         border: '1px solid rgba(147, 51, 234, 0.1)',
         borderRadius: '12px',
         padding: '10px 12px',
@@ -133,7 +133,7 @@ export default function FriendRequest({
             <IconButton
               size="small"
               sx={{
-                background: 'rgba(255,255,255,0.04)',
+                background: 'rgba(192,132,252,0.07)',
                 border: '1px solid rgba(255,255,255,0.1)',
                 color: 'rgba(255, 255, 255, 0.4)',
                 width: 30,

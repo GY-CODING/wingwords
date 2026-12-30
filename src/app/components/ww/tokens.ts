@@ -3,17 +3,17 @@ import { birthStone, lora } from '@/utils/fonts/fonts';
 /** Wingwords look: dark paper, one purple, Lora. Surfaces step in tone, no lines. */
 export const WW = {
   bg: '#0A0A0A',
-  surface: '#121015',
-  surfaceHover: '#18151D',
-  raised: '#1A1720',
-  field: '#151319',
+  surface: '#150E20',
+  surfaceHover: '#1E142E',
+  raised: '#221735',
+  field: '#1A1128',
   ink: '#F4F1F8',
-  soft: '#C9C2D3',
-  mute: '#A8A1B3',
-  faint: '#8D8699',
-  line: '#2E2936',
-  lineStrong: '#3A3344',
-  track: '#221E29',
+  soft: '#D2C6E6',
+  mute: '#B3A4CC',
+  faint: '#9A8AB6',
+  line: '#35264F',
+  lineStrong: '#483467',
+  track: '#2C1F45',
   purple: '#9333ea',
   purpleHover: '#7e22ce',
   violet: '#A855F7',
@@ -21,6 +21,11 @@ export const WW = {
   lavender: '#E9D5FF',
   tint: 'rgba(147,51,234,.18)',
   yellow: '#FACC15',
+  /** Only the Hall of Fame wears it. */
+  gold: '#FBBF24',
+  goldSoft: '#FDE9B0',
+  danger: '#F87171',
+  dangerTint: 'rgba(239,68,68,.16)',
   ease: 'cubic-bezier(.16,1,.3,1)',
   serif: lora.style.fontFamily,
   script: birthStone.style.fontFamily,
@@ -36,9 +41,9 @@ export const WW_STATUS: Record<string, string> = {
   DNF: '#F87171',
 };
 
-/** The classic purple glow behind every page, a step quieter than it was. */
+/** The classic purple glow behind every page. */
 export const WW_AURA =
-  'radial-gradient(ellipse 75% 60% at 50% 30%, rgba(124,58,237,.13) 0%, rgba(124,58,237,.05) 45%, transparent 78%), radial-gradient(ellipse 45% 50% at 100% 100%, rgba(192,38,211,.06) 0%, transparent 70%)';
+  'radial-gradient(ellipse 75% 60% at 50% 30%, rgba(124,58,237,.2) 0%, rgba(124,58,237,.07) 45%, transparent 78%), radial-gradient(ellipse 45% 50% at 100% 100%, rgba(192,38,211,.06) 0%, transparent 70%)';
 
 export const PAGE_X = 'clamp(16px, 4vw, 48px)';
 export const PAGE_MAX = 1344;
@@ -51,16 +56,25 @@ export const pageSx = {
   width: '100%',
 } as const;
 
+/** Cards catch the purple light from above and give a little back around them. */
 export const cardSx = {
-  background: WW.surface,
+  backgroundColor: WW.surface,
+  backgroundImage:
+    'linear-gradient(160deg, rgba(147,51,234,.22), rgba(99,102,241,.08) 50%, transparent 85%)',
+  boxShadow:
+    'inset 0 0 0 1px rgba(168,85,247,.24), 0 0 32px rgba(147,51,234,.12)',
   borderRadius: '24px',
 } as const;
 
+/** The light that comes on under the pointer. */
+export const GLOW_ON =
+  'inset 0 0 0 1px rgba(168,85,247,.38), 0 0 40px rgba(147,51,234,.22)';
+
 export const hoverCardSx = {
   ...cardSx,
-  transition: `background-color .25s, transform .35s ${WW.ease}`,
+  transition: `box-shadow .25s, transform .35s ${WW.ease}`,
   '&:hover': {
-    backgroundColor: WW.surfaceHover,
+    boxShadow: GLOW_ON,
     transform: 'translateY(-2px)',
   },
   '@media (prefers-reduced-motion: reduce)': {
@@ -88,4 +102,18 @@ export const displaySx = {
   lineHeight: 1.02,
   color: WW.ink,
   m: 0,
+} as const;
+
+/** The grid of covers of a library, also for the one that is loading. */
+export const LIBRARY_GRID_SX = {
+  listStyle: 'none',
+  m: 0,
+  p: 0,
+  display: 'grid',
+  gridTemplateColumns: {
+    xs: 'repeat(2, minmax(0,1fr))',
+    sm: 'repeat(auto-fill, minmax(168px, 1fr))',
+    lg: 'repeat(6, minmax(0,1fr))',
+  },
+  gap: { xs: '32px 18px', md: '44px 28px' },
 } as const;

@@ -1,45 +1,81 @@
-import { PAGE_MAX, PAGE_X, WW } from '@/app/components/ww/tokens';
-import { Box, Skeleton } from '@mui/material';
+import { CoverBones } from '@/app/components/ww/skeletons/CoverBones';
+import { ShelfBone } from '@/app/components/ww/skeletons/ShelfBone';
+import { PAGE_MAX, PAGE_X, pageSx, WW } from '@/app/components/ww/tokens';
+import { WwBone, WwBoneLines } from '@/app/components/ww/WwBone';
+import { Box } from '@mui/material';
 import React from 'react';
+import { LIBRARY_GRID_SX } from '@/app/components/ww/tokens';
+import { StatusBones } from './ProfileHero/StatusBones';
 
-const bone = { bgcolor: WW.surface } as const;
-
-/** Same shape as the profile hero, so nothing jumps when it loads. */
+/** Same shape as the profile: who, the shelf, the tabs and the library. */
 export const ProfilePageSkeleton: React.FC = () => (
-  <Box
-    sx={{
-      minHeight: { md: 720 },
-      maxWidth: PAGE_MAX,
-      mx: 'auto',
-      px: PAGE_X,
-      py: 5,
-      boxSizing: 'border-box',
-      display: 'grid',
-      gridTemplateColumns: { xs: '1fr', md: '440px 1fr' },
-      gap: 6,
-    }}
-  >
-    <Box>
-      <Skeleton variant="circular" width={96} height={96} sx={bone} />
-      <Skeleton
-        variant="text"
-        width="80%"
-        height={72}
-        sx={{ ...bone, mt: 3 }}
-      />
-      <Skeleton variant="text" width="95%" height={28} sx={bone} />
+  <Box aria-busy="true" sx={{ width: '100%' }}>
+    <Box
+      sx={{
+        width: '100%',
+        maxWidth: PAGE_MAX,
+        mx: 'auto',
+        px: PAGE_X,
+        py: { xs: 4, md: 5 },
+        boxSizing: 'border-box',
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'minmax(0,1fr)',
+          lg: '440px minmax(0,1fr)',
+        },
+        gap: { xs: 4, lg: 6 },
+        alignItems: 'center',
+      }}
+    >
+      <Box sx={{ width: 'min(440px, 100%)' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: { xs: 2.25, sm: 3 },
+          }}
+        >
+          <WwBone
+            r="50%"
+            sx={{ width: { xs: 76, sm: 104 }, height: { xs: 76, sm: 104 } }}
+          />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <WwBone w="75%" r={12} sx={{ height: { xs: 38, md: 48 } }} />
+            <Box sx={{ display: 'flex', gap: 0.75, mt: 1.5 }}>
+              <WwBone w={128} h={44} r={14} />
+              <WwBone w={48} h={44} r={14} />
+            </Box>
+          </Box>
+        </Box>
+        <WwBoneLines lines={2} h={18} sx={{ mt: 3 }} />
+        <StatusBones />
+      </Box>
+      <Box>
+        <Box sx={{ height: { xs: 420, sm: 520, lg: 560 } }}>
+          <ShelfBone />
+        </Box>
+        <Box sx={{ height: 38 }} />
+      </Box>
+    </Box>
+    <Box sx={{ boxShadow: `0 1px 0 ${WW.raised}` }}>
       <Box
-        sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, mt: 4 }}
+        sx={{
+          ...pageSx,
+          display: 'flex',
+          gap: 1,
+          py: 1.25,
+          overflow: 'hidden',
+        }}
       >
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} variant="rounded" height={64} sx={bone} />
+        {[106, 80, 132, 84, 100].map((w) => (
+          <WwBone key={w} w={w} h={40} r={14} />
         ))}
       </Box>
     </Box>
-    <Skeleton
-      variant="rounded"
-      sx={{ ...bone, height: { xs: 420, md: 620 }, borderRadius: '24px' }}
-    />
+    <Box sx={{ ...pageSx, pt: { xs: 5, md: 8 }, pb: { xs: 14, md: 15 } }}>
+      <WwBone w={240} r={12} sx={{ height: { xs: 36, md: 48 }, mb: 4 }} />
+      <CoverBones count={12} gridSx={LIBRARY_GRID_SX} />
+    </Box>
   </Box>
 );
 

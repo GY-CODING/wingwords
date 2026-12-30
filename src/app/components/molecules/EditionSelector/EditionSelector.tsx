@@ -170,7 +170,7 @@ export const EditionSelector: React.FC<EditionSelectorProps> = ({
               p: 0.75,
               '&:hover': {
                 color: '#fff',
-                background: 'rgba(255,255,255,0.06)',
+                background: 'rgba(192,132,252,0.11)',
               },
             }}
           >

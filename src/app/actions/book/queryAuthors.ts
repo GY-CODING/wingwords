@@ -1,6 +1,8 @@
 'use server';
 
+import { POST as searchAuthors } from '@/app/api/hardcover/authors/route';
 import { logger } from '@/utils/logger';
+import { NextRequest } from 'next/server';
 
 export interface AuthorSearchResult {
   id: number;
@@ -12,20 +14,20 @@ export interface AuthorSearchResult {
 export default async function queryAuthors(
   query: string
 ): Promise<AuthorSearchResult[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001';
-
-  const response = await fetch(`${baseUrl}/api/hardcover/authors`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query }),
-    cache: 'no-store',
-  });
+  // The handler runs here, in process: calling our own URL over HTTP needs the
+  // right NEXT_PUBLIC_BASE_URL in every environment, and failed where it was missing.
+  const response = await searchAuthors(
+    new NextRequest('http://localhost/api/hardcover/authors', {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    })
+  );
 
   if (!response.ok) {
     logger.error('Hardcover author search failed', {
       additionalData: { status: response.status, body: await response.text() },
     });
-    return [];
+    throw new Error(`Hardcover author search failed: ${response.status}`);
   }
 
   return response.json();

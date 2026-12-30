@@ -123,4 +123,53 @@ describe('useBooksSearch', () => {
     await waitFor(() => expect(result.current.hasSearched).toBe(false));
     expect(result.current.authors).toEqual([]);
   });
+
+  it('says when the search failed and tries again', async () => {
+    (queryBooks as jest.Mock)
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValue([{ id: 'b1' }]);
+    const { result } = render('q=dune');
+    await waitFor(() => expect(result.current.failed).toBe(true));
+    expect(result.current.isLoading).toBe(false);
+
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.books).toHaveLength(1));
+    expect(result.current.failed).toBe(false);
+  });
+
+  it.each(['books', 'authors'] as const)(
+    'drops the answer to an older search of %s',
+    async (mode) => {
+      const search = (
+        mode === 'books' ? queryBooks : queryAuthors
+      ) as jest.Mock;
+      let answerOld: (found: unknown) => void = () => {};
+      search
+        .mockReset()
+        .mockReturnValueOnce(new Promise((done) => (answerOld = done)))
+        .mockResolvedValue([{ id: 'new' }]);
+      const { result } = render(mode === 'books' ? 'q=du' : '');
+      if (mode === 'authors') {
+        act(() => result.current.setSearchMode('authors'));
+        act(() => result.current.setQuery('du'));
+      }
+      act(() => result.current.setQuery('dune'));
+      await waitFor(() => expect(result.current[mode]).toHaveLength(1));
+      await act(async () => answerOld([{ id: 'old' }, { id: 'old2' }]));
+      expect(result.current[mode]).toEqual([{ id: 'new' }]);
+    }
+  );
+
+  it('ignores a failure of an older search', async () => {
+    let fail: (e: Error) => void = () => {};
+    (queryBooks as jest.Mock)
+      .mockReset()
+      .mockReturnValueOnce(new Promise((_, no) => (fail = no)))
+      .mockResolvedValue([{ id: 'new' }]);
+    const { result } = render('q=du');
+    act(() => result.current.setQuery('dune'));
+    await waitFor(() => expect(result.current.books).toHaveLength(1));
+    await act(async () => fail(new Error('late')));
+    expect(result.current.failed).toBe(false);
+  });
 });

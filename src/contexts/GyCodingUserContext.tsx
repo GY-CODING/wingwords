@@ -1,9 +1,10 @@
 'use client';
 
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { User } from '@/domain/user.model';
 import useSWR from 'swr';
 import { fetchSessionUser } from '@/hooks/useUser';
+import { librarySnapshot } from '@/hooks/books/librarySnapshot';
 import { API_ROUTES } from '@/lib/apiRoutes';
 
 interface GyCodingUserContextType {
@@ -35,6 +36,11 @@ export const GyCodingUserProvider = ({
     dedupingInterval: 5000,
     errorRetryCount: 3,
   });
+
+  // `null` is "nobody is logged in"; while loading or on error it is undefined.
+  useEffect(() => {
+    if (user === null) librarySnapshot.clear();
+  }, [user]);
 
   const contextValue = useMemo(
     () => ({ user: user || null, isLoading, error }),

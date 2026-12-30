@@ -107,6 +107,8 @@ export function useEditionSelection({
       await cacheSync.bookSaved({
         id: Book.id,
         userData: savedBook.userData,
+        // The library only keeps the chosen edition of each book.
+        editions: newEdition ? [newEdition] : [],
       });
 
       onEditionSaved?.(true, 'Edition updated successfully!');

@@ -102,9 +102,12 @@ export function mapHardcoverBookToBook(
 
   // 4️⃣ Portada y pageCount iniciales
   const coverUrl = hardcoverBook.image?.url || DEFAULT_COVER_IMAGE;
-  // Los libros sin serie llegan sin ediciones: se usan las páginas del libro.
   const pageCount =
-    editions.find((e) => e.pages)?.pages ?? hardcoverBook.pages ?? 0;
+    // The queries of many books only bring the pages of one edition.
+    hardcoverBook.paged_edition?.[0]?.pages ??
+    editions.find((e) => e.pages)?.pages ??
+    hardcoverBook.pages ??
+    0;
 
   // 5️⃣ Construir objeto inicial
   let book: HardcoverBook = {

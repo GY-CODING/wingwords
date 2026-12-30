@@ -37,25 +37,23 @@ export const GET_BOOK_BY_ID_QUERY = `
           id
           name
         }
-        book {
-          release_date
-          editions {
-            id
-            book_id
-            cached_image
-            language {
-              language
-              id
-            }
-            pages
-            title
-          }
+      }
+      editions {
+        id
+        book_id
+        cached_image
+        language {
+          language
+          id
         }
+        pages
+        title
       }
     }
   }
 `;
 
+/** Many books: their editions are 96 % of the answer, so they are asked for by id. */
 export const GET_BOOKS_BY_IDS_QUERY = `
   query GetBooksByIds($ids: [Int!]!) {
     books(where: {id: {_in: $ids}}) {
@@ -84,20 +82,9 @@ export const GET_BOOKS_BY_IDS_QUERY = `
           id
           name
         }
-        book {
-          release_date
-          editions {
-            id
-            book_id
-            cached_image
-            language {
-              language
-              id
-            }
-            pages
-            title
-          }
-        }
+      }
+      paged_edition: editions(where: {pages: {_gt: 0}}, limit: 1) {
+        pages
       }
     }
   }
@@ -214,13 +201,18 @@ export const GET_AUTHOR_BY_ID_QUERY = `
   }
 `;
 
-/** Only the cover: for lists that show many books (the friends' feed). */
-export const GET_BOOK_COVERS_QUERY = `
-  query GetBookCovers($ids: [Int!]!) {
-    books(where: {id: {_in: $ids}}) {
+/** Chosen editions only. */
+export const GET_EDITIONS_BY_IDS_QUERY = `
+  query GetEditionsByIds($ids: [Int!]!) {
+    editions(where: {id: {_in: $ids}}) {
       id
-      image {
-        url
+      book_id
+      title
+      pages
+      cached_image
+      language {
+        language
+        id
       }
     }
   }

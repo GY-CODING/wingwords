@@ -23,7 +23,10 @@ jest.mock('@/server/gy-books/activity.repository', () => ({
   activityRepository: { listFeed: jest.fn() },
 }));
 jest.mock('@/server/gy-books/book.repository', () => ({
-  bookRepository: { get: jest.fn(), listByProfile: jest.fn() },
+  bookRepository: {
+    get: jest.fn(),
+    listByProfile: jest.fn(),
+  },
 }));
 jest.mock('@/server/gy-books/friend.repository', () => ({
   friendRepository: { list: jest.fn(), listReceivedRequests: jest.fn() },

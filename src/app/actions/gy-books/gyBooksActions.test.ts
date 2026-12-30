@@ -141,6 +141,22 @@ describe('rateBook', () => {
     expect(logger.info).toHaveBeenCalled();
   });
 
+  it('names the edition they read in the activity', async () => {
+    (bookRepository.get as jest.Mock).mockResolvedValue(null);
+    (bookRepository.updateUserData as jest.Mock).mockResolvedValue({
+      id: '1',
+      userData: { status: EBookStatus.READ, rating: 0, editionId: '7' },
+    });
+    (fetchBookById as jest.Mock).mockResolvedValue({
+      ...book,
+      editions: [{ id: 7, title: 'Duna' }],
+    });
+    await rateBook(input, { username: 'ana' });
+    expect(activityRepository.create).toHaveBeenCalledWith(
+      expect.stringContaining('has finished reading "Duna"')
+    );
+  });
+
   it('uses the client data when the stored book cannot be read', async () => {
     (bookRepository.get as jest.Mock).mockRejectedValue(new Error('down'));
     (bookRepository.updateUserData as jest.Mock).mockResolvedValue({

@@ -1,11 +1,12 @@
 import AnimatedAlert from '@/app/components/atoms/Alert/Alert';
 import { BooksSearchBar } from '@/app/books/components/BooksSearchBar/BooksSearchBar';
-import { WwButton } from '@/app/components/ww/WwButton';
-import { WW } from '@/app/components/ww/tokens';
+import { RemoveFriendButton } from '@/app/components/ww/RemoveFriendButton';
+import { cardSx, WW } from '@/app/components/ww/tokens';
+import { WwBone } from '@/app/components/ww/WwBone';
 import { Friend } from '@/domain/friend.model';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { ESeverity } from '@/utils/constants/ESeverity';
-import { Box, Skeleton } from '@mui/material';
+import { Box } from '@mui/material';
 import { useMemo, useState } from 'react';
 import { PersonCard } from '../PersonCard/PersonCard';
 
@@ -65,12 +66,19 @@ export function FriendsTab({
       >
         {isLoading || !data ? (
           Array.from({ length: 6 }, (_, i) => (
-            <Skeleton
+            <Box
               key={i}
-              variant="rounded"
-              height={96}
-              sx={{ borderRadius: '24px', bgcolor: WW.surface }}
-            />
+              sx={{
+                ...cardSx,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+                p: 2,
+              }}
+            >
+              <WwBone w={64} h={64} r="50%" />
+              <WwBone h={20} w={i % 2 ? '45%' : '58%'} />
+            </Box>
           ))
         ) : filteredFriends.length === 0 ? (
           <Box
@@ -92,15 +100,11 @@ export function FriendsTab({
         ) : (
           filteredFriends.map((friend) => (
             <PersonCard key={friend.id} person={friend}>
-              <WwButton
-                size="sm"
-                variant="ghost"
+              <RemoveFriendButton
+                name={friend.username}
                 disabled={isLoadingDelete}
-                ariaLabel={`${t('profile.tooltip.removeFriend')}: ${friend.username}`}
-                onClick={() => handleDeleteFriend(friend.id)}
-              >
-                {t('profile.tooltip.removeFriend')}
-              </WwButton>
+                onRemove={() => void handleDeleteFriend(friend.id)}
+              />
             </PersonCard>
           ))
         )}

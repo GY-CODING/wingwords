@@ -15,7 +15,7 @@ interface WwCoverProps {
 export const WwCover: React.FC<WwCoverProps> = ({
   src,
   title,
-  color = '#2A2233',
+  color = '#3B2463',
   width = 64,
   radius = 5,
   sx,

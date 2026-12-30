@@ -1,7 +1,6 @@
 'use client';
 
 import { LocaleSwitcher } from '@/app/components/atoms/LocaleSwitcher/LocaleSwitcher';
-import Profile from '@/app/components/organisms/Profile';
 import { pressSx, PAGE_X, WW } from '@/app/components/ww/tokens';
 import { WwButton } from '@/app/components/ww/WwButton';
 import { User } from '@/domain/user.model';
@@ -12,6 +11,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import { AccountMenu } from '../AccountMenu/AccountMenu';
 
 interface SiteHeaderProps {
   user: User | null;
@@ -43,12 +43,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const links = [
     ...(user ? [{ href: '/dashboard', label: t('nav.home') }] : []),
     { href: '/books', label: t('nav.books') },
-    ...(user
-      ? [
-          { href: '/users/community', label: t('nav.community') },
-          { href: '/profile', label: t('nav.profile') },
-        ]
-      : []),
+    ...(user ? [{ href: '/users/community', label: t('nav.community') }] : []),
   ];
 
   const submit = (e: React.FormEvent) => {
@@ -69,7 +64,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         height: HEADER_H,
         display: 'flex',
         alignItems: 'center',
-        gap: { xs: 1.5, md: '16px 32px' },
+        gap: { xs: 1.5, md: 1 },
         px: PAGE_X,
         background: scrolled ? 'rgba(10,10,10,.96)' : 'transparent',
         boxShadow: scrolled ? `0 1px 0 ${WW.raised}` : 'none',
@@ -101,6 +96,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           display: { xs: 'none', md: 'flex' },
           gap: '6px',
           flex: '1 1 auto',
+          ml: 2,
         }}
       >
         {links.map((l) => {
@@ -244,7 +240,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           }}
         />
       ) : user ? (
-        <Profile user={user} />
+        <AccountMenu user={user} />
       ) : (
         <WwButton href="/auth/login" size="sm">
           {t('nav.login')}

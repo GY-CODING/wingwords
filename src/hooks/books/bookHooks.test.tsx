@@ -7,6 +7,7 @@ import libraryReducer, { setLibraryBooks } from '@/store/librarySlice';
 import { SwrTestWrapper } from '@/test-utils/swrTestWrapper';
 import { useBookCovers } from './useBookCovers';
 import useHardcoverBatch from './useHardcoverBatch';
+import { librarySnapshot } from './librarySnapshot';
 import useLibrary from './useLibrary';
 import useMergedBook from './useMergedBook';
 import useMergedBooksIncremental, {
@@ -15,6 +16,9 @@ import useMergedBooksIncremental, {
 } from './useMergedBooksIncremental';
 
 jest.mock('@/app/actions/book/fetchBookById', () => jest.fn());
+jest.mock('@/contexts/GyCodingUserContext', () => ({
+  useGyCodingUser: jest.fn(() => ({ user: { id: 'me' } })),
+}));
 jest.mock('@/lib/http/fetchJson', () => {
   const actual = jest.requireActual('@/lib/http/fetchJson');
   return { ...actual, fetchJson: jest.fn(actual.fetchJson) };
@@ -47,6 +51,7 @@ function mockLibrary(
 
 beforeEach(() => {
   jest.clearAllMocks();
+  librarySnapshot.clear();
   global.fetch = fetchMock;
 });
 
@@ -206,6 +211,19 @@ describe('useMergedBooksIncremental', () => {
     expect(result.current.data[0].userData).toEqual({ rating: 5 });
   });
 
+  it('asks for one page and only for the editions that were chosen', async () => {
+    mockLibrary([[{ id: '1', userData: { editionId: '10' } }, { id: '2' }]]);
+    const { result } = renderHook(() => useMergedBooksIncremental('p11'), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isDone).toBe(true));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
+      ids: ['1', '2'],
+      editions: { '1': '10' },
+    });
+  });
+
   it('keeps the Hardcover reading data when the summary has none', async () => {
     mockLibrary([[{ id: '1' }]], () => [{ id: '1', userData: { rating: 2 } }]);
     const { result } = renderHook(() => useMergedBooksIncremental('p2', 5), {
@@ -317,6 +335,33 @@ describe('useLibrary', () => {
     expect(store.getState().library.status).toBe('loading');
     await waitFor(() => expect(store.getState().library.status).toBe('done'));
     expect(result.current.data).toEqual([{ id: '1', title: 'T1' }]);
+  });
+
+  it('shows the saved own library until the real one arrives', async () => {
+    librarySnapshot.save('me', [{ id: 'old' }] as never);
+    mockLibrary([[{ id: '1' }]]);
+    const store = makeStore();
+    const { result } = renderHook(() => useLibrary('me'), {
+      wrapper: withStore(store),
+    });
+    expect(result.current).toMatchObject({
+      data: [{ id: 'old' }],
+      isLoading: false,
+    });
+    const fresh = [{ id: '1', title: 'T1' }];
+    await waitFor(() => expect(result.current.data).toEqual(fresh));
+    expect(librarySnapshot.read('me')).toEqual(fresh);
+  });
+
+  it('keeps the saved library when the real one fails', async () => {
+    librarySnapshot.save('me', [{ id: 'old' }] as never);
+    fetchMock.mockResolvedValue(json(null, false, 500));
+    const store = makeStore();
+    const { result } = renderHook(() => useLibrary('me'), {
+      wrapper: withStore(store),
+    });
+    await waitFor(() => expect(store.getState().library.status).toBe('error'));
+    expect(result.current.data).toEqual([{ id: 'old' }]);
   });
 
   it('stores the error', async () => {

@@ -1,6 +1,7 @@
 'use server';
 
 import { Book, UserData } from '@gycoding/nebula';
+import { BookHelpers } from '@/domain/HardcoverBook';
 import fetchBookById from '@/app/actions/book/fetchBookById';
 import { activityRepository } from '@/server/gy-books/activity.repository';
 import { bookRepository } from '@/server/gy-books/book.repository';
@@ -31,7 +32,12 @@ async function publishRatingActivities(
   if (activities.length === 0 || !username) return;
 
   try {
-    const book = await fetchBookById(bookId);
+    const found = await fetchBookById(bookId);
+    // Named as the edition they read, not as the default one.
+    const book = {
+      ...found,
+      title: BookHelpers.getDisplayTitle({ ...found, userData: updated }),
+    };
     await Promise.all(
       activities.map(({ type, progress, rating }) =>
         activityRepository.create(

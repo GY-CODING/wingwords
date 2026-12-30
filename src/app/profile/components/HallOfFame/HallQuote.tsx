@@ -118,7 +118,7 @@ export const HallQuote: React.FC<HallQuoteProps> = ({
               sx={{
                 ...quoteFont,
                 m: 0,
-                color: WW.lavender,
+                color: WW.goldSoft,
                 textWrap: 'balance',
                 overflowWrap: 'anywhere',
               }}

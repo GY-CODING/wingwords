@@ -1,8 +1,9 @@
 'use client';
 
 import { WwAvatar } from '@/app/components/ww/WwAvatar';
+import { WwBone } from '@/app/components/ww/WwBone';
 import { WwButton } from '@/app/components/ww/WwButton';
-import { WwPills } from '@/app/components/ww/WwPills';
+import { RemoveFriendButton } from '@/app/components/ww/RemoveFriendButton';
 import { displaySx, WW } from '@/app/components/ww/tokens';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Box } from '@mui/material';
@@ -13,38 +14,32 @@ import type {
   ProfileVisitorProps,
 } from '../ProfileLayout/ProfileLayout';
 import type { ProfileUser } from '../../utils/profileTypes';
-
-export interface IdentityStat {
-  label: string;
-  value: number;
-  color?: string;
-}
+import { IconButton } from '../Library/IconButton';
+import { LibraryIcon } from '../Library/icons';
+import { StatusBones } from './StatusBones';
+import { StatusFilter, StatusOption } from './StatusFilter';
 
 interface ProfileIdentityProps {
   user: ProfileUser;
-  stats: IdentityStat[];
-  status: string;
-  statusOptions: {
-    id: string;
-    label: string;
-    count?: number;
-    color?: string;
-  }[];
-  onStatusChange: (id: string) => void;
+  status: string | null;
+  statusOptions: StatusOption[];
+  /** The library is still loading: there is nothing to count yet. */
+  isCounting: boolean;
+  onStatusChange: (id: string | null) => void;
   editProps?: ProfileEditProps;
   visitorProps?: ProfileVisitorProps;
 }
 
 export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({
   user,
-  stats,
   status,
   statusOptions,
+  isCounting,
   onStatusChange,
   editProps,
   visitorProps,
 }) => {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const bio = editProps ? editProps.biography : (user.biography ?? '');
   const editing = !!editProps?.isEditingBiography;
 
@@ -53,19 +48,116 @@ export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({
       className="ww-in"
       sx={{ width: 'min(440px, 100%)', pointerEvents: 'auto' }}
     >
-      <WwAvatar name={user.username} src={user.picture} size={96} ring />
       <Box
-        component="h1"
-        id="who"
-        sx={{
-          ...displaySx,
-          mt: 3,
-          fontSize: { xs: 44, md: 56 },
-          lineHeight: 1,
-          overflowWrap: 'anywhere',
-        }}
+        sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2.25, sm: 3 } }}
       >
-        {user.username}
+        <WwAvatar
+          name={user.username}
+          src={user.picture}
+          size={104}
+          ring
+          sx={{
+            width: { xs: 76, sm: 104 },
+            height: { xs: 76, sm: 104 },
+          }}
+        />
+        <Box sx={{ minWidth: 0 }}>
+          <Box
+            component="h1"
+            id="who"
+            sx={{
+              ...displaySx,
+              // A long name keeps to the side of the picture.
+              fontSize:
+                user.username.length > 11
+                  ? { xs: 28, md: 36 }
+                  : { xs: 38, md: 50 },
+              lineHeight: 1.05,
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {user.username}
+          </Box>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 0.75,
+              mt: 1.5,
+            }}
+          >
+            {editProps?.isLoadingFriends && <WwBone w={128} h={44} r={14} />}
+            {editProps && !editProps.isLoadingFriends && (
+              <WwButton
+                href="/users/community?tab=1"
+                size="sm"
+                startIcon={<LibraryIcon name="friends" />}
+                sx={{
+                  minHeight: 44,
+                  fontSize: 17,
+                  fontWeight: 600,
+                }}
+              >
+                {editProps.friendsCount === 1
+                  ? t('profile.header.friendOne')
+                  : t('profile.header.friends', {
+                      count: editProps.friendsCount,
+                    })}
+              </WwButton>
+            )}
+            {editProps && !editing && (
+              <>
+                <IconButton
+                  icon="edit"
+                  label={t('profile.hero.edit')}
+                  onClick={editProps.onEditProfile}
+                />
+                {editProps.onImportGoodreads && (
+                  <IconButton
+                    icon="import"
+                    label={t('profile.hero.import')}
+                    onClick={editProps.onImportGoodreads}
+                  />
+                )}
+              </>
+            )}
+            {visitorProps &&
+              (visitorProps.isFriend ? (
+                <>
+                  <Box
+                    component="span"
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      fontFamily: WW.serif,
+                      fontSize: 17,
+                      color: WW.lavender,
+                    }}
+                  >
+                    <LibraryIcon name="friends" />
+                    {t('community.discover.friendBadge')}
+                  </Box>
+                  <RemoveFriendButton
+                    name={user.username}
+                    onRemove={visitorProps.onRemoveFriend}
+                    disabled={visitorProps.isRemovingFriend}
+                  />
+                </>
+              ) : (
+                <WwButton
+                  size="sm"
+                  onClick={visitorProps.onAddFriend}
+                  disabled={visitorProps.isAddingFriend}
+                  startIcon={<LibraryIcon name="plus" />}
+                  sx={{ minHeight: 44 }}
+                >
+                  {t('profile.hero.addFriend')}
+                </WwButton>
+              ))}
+          </Box>
+        </Box>
       </Box>
 
       {editing && editProps ? (
@@ -75,7 +167,7 @@ export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({
             e.preventDefault();
             editProps.onBiographySave();
           }}
-          sx={{ mt: 2 }}
+          sx={{ mt: 3 }}
         >
           <Box
             component="textarea"
@@ -124,7 +216,7 @@ export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({
           <Box
             component="p"
             sx={{
-              m: '14px 0 0',
+              m: '24px 0 0',
               fontFamily: WW.serif,
               fontSize: 19,
               lineHeight: 1.5,
@@ -136,79 +228,16 @@ export const ProfileIdentity: React.FC<ProfileIdentityProps> = ({
         )
       )}
 
-      <Box
-        component="dl"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, minmax(0,1fr))',
-          gap: '18px 24px',
-          m: '30px 0 0',
-        }}
-      >
-        {stats.map((s) => (
-          <div key={s.label}>
-            <Box
-              component="dt"
-              sx={{ fontFamily: WW.serif, fontSize: 15, color: WW.mute }}
-            >
-              {s.label}
-            </Box>
-            <Box
-              component="dd"
-              sx={{
-                m: '2px 0 0',
-                fontFamily: WW.serif,
-                fontSize: 34,
-                fontWeight: 600,
-                color: s.color ?? WW.ink,
-              }}
-            >
-              {s.value.toLocaleString(locale)}
-            </Box>
-          </div>
-        ))}
-      </Box>
-
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, mt: 3.75 }}>
-        {editProps && !editing && (
-          <>
-            <WwButton onClick={editProps.onEditProfile}>
-              {t('profile.hero.edit')}
-            </WwButton>
-            {editProps.onImportGoodreads && (
-              <WwButton variant="outline" onClick={editProps.onImportGoodreads}>
-                {t('profile.hero.import')}
-              </WwButton>
-            )}
-          </>
-        )}
-        {visitorProps &&
-          (visitorProps.isFriend ? (
-            <WwButton
-              variant="outline"
-              onClick={visitorProps.onRemoveFriend}
-              disabled={visitorProps.isRemovingFriend}
-            >
-              {t('profile.hero.removeFriend')}
-            </WwButton>
-          ) : (
-            <WwButton
-              onClick={visitorProps.onAddFriend}
-              disabled={visitorProps.isAddingFriend}
-            >
-              {t('profile.hero.addFriend')}
-            </WwButton>
-          ))}
-      </Box>
-
-      <Box sx={{ mt: 4 }}>
-        <WwPills
-          label={t('profile.hero.filter')}
-          value={status}
-          onChange={onStatusChange}
-          options={statusOptions}
-        />
-      </Box>
+      {isCounting && <StatusBones />}
+      {statusOptions.length > 0 && (
+        <Box sx={{ mt: 3.5 }}>
+          <StatusFilter
+            value={status}
+            onChange={onStatusChange}
+            options={statusOptions}
+          />
+        </Box>
+      )}
     </Box>
   );
 };

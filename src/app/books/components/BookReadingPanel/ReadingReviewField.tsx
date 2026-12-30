@@ -33,7 +33,7 @@ export function ReadingReviewField({
         '& .MuiOutlinedInput-root': {
           p: 0,
           borderRadius: '12px',
-          background: 'rgba(255,255,255,0.04)',
+          background: 'rgba(192,132,252,0.07)',
           '& fieldset': { borderColor: 'rgba(192,132,252,0.18)' },
           '&:hover fieldset': { borderColor: 'rgba(192,132,252,0.32)' },
           '&.Mui-focused fieldset': { borderColor: '#9333ea', borderWidth: 1 },

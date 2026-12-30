@@ -31,7 +31,7 @@ const VISIBILITY_UI = {
     labelKey: 'lists.visibility.private',
     hintKey: 'lists.visibility.private.hint',
     color: WW.soft,
-    background: 'rgba(255,255,255,.1)',
+    background: 'rgba(192,132,252,0.18)',
   },
 } as const;
 

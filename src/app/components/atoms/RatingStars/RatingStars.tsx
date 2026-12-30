@@ -75,7 +75,7 @@ const RatingStars: React.FC<RatingStarsProps> = ({
             variant="rounded"
             {...getStarSize()}
             sx={{
-              bgcolor: 'rgba(255, 255, 255, 0.1)',
+              bgcolor: 'rgba(192,132,252,0.18)',
               borderRadius: '4px',
             }}
           />

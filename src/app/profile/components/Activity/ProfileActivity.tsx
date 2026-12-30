@@ -11,11 +11,12 @@ import { useHardcoverBatch } from '@/hooks/books/useHardcoverBatch';
 import { useActivities } from '@/hooks/useActivities';
 import { useTranslation } from '@/hooks/useTranslation';
 import { toSceneBook } from '@/utils/three/sceneBooks';
-import { Box, Skeleton } from '@mui/material';
+import { Box } from '@mui/material';
 import type { UUID } from 'crypto';
 import React, { useMemo, useState } from 'react';
 import { activityMonths } from '../../utils/activityMonths';
 import { EmptyShelf } from '@/app/components/ww/EmptyShelf';
+import { ActivityBones } from './ActivityBones';
 import { ActivityEntry } from './ActivityEntry';
 import { LikeControl } from './LikeControl';
 
@@ -63,19 +64,7 @@ export const ProfileActivity: React.FC<ProfileActivityProps> = ({
   const months = useMemo(() => activityMonths(visible), [visible]);
   const isOwn = !!user?.id && user.id === profileId;
 
-  if (isLoading)
-    return (
-      <Box aria-busy="true" sx={{ display: 'grid', gap: 1.5 }}>
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton
-            key={i}
-            variant="rounded"
-            height={170}
-            sx={{ bgcolor: WW.surface, borderRadius: '24px' }}
-          />
-        ))}
-      </Box>
-    );
+  if (isLoading) return <ActivityBones />;
   if (activities.length === 0)
     return (
       <EmptyShelf

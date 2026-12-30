@@ -1,23 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use server';
 
+import { GET as getBook } from '@/app/api/hardcover/[id]/route';
 import HardcoverBook from '@/domain/HardcoverBook';
 import { logger } from '@/utils/logger';
+import { NextRequest } from 'next/server';
 
 export default async function fetchBookById(
   id: string
 ): Promise<HardcoverBook> {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001';
-    const url = `${baseUrl}/api/hardcover/${id}`;
-
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      cache: 'no-store',
-    });
+    // The handler runs here, in process: calling our own URL over HTTP needs the
+    // right NEXT_PUBLIC_BASE_URL in every environment, and failed where it was missing.
+    const response = await getBook(
+      new NextRequest('http://localhost/api/hardcover'),
+      { params: Promise.resolve({ id }) }
+    );
 
     if (!response.ok) {
       const errorText = await response.text();

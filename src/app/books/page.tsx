@@ -1,7 +1,9 @@
 'use client';
 
 import { useTranslation } from '@/lib/i18n/I18nProvider';
-import { Box, Skeleton } from '@mui/material';
+import { Box } from '@mui/material';
+import { PageHeroBone } from '@/app/components/ww/skeletons/PageHeroBone';
+import { WwBone } from '@/app/components/ww/WwBone';
 import { WwPills } from '@/app/components/ww/WwPills';
 import { displaySx, pageSx, WW } from '@/app/components/ww/tokens';
 import { Suspense } from 'react';
@@ -100,6 +102,8 @@ function BooksContent() {
     setSearchMode,
     isLoading,
     hasSearched,
+    failed,
+    retry,
   } = useBooksSearch();
   const {
     filters,
@@ -117,11 +121,13 @@ function BooksContent() {
   const showBooksEmpty =
     searchMode === 'books' &&
     !isLoading &&
+    !failed &&
     hasSearched &&
     filteredBooks.length === 0;
   const showAuthorsEmpty =
     searchMode === 'authors' &&
     !isLoading &&
+    !failed &&
     hasSearched &&
     authors.length === 0;
 
@@ -143,7 +149,16 @@ function BooksContent() {
           gap: 2,
         }}
       >
-        {searchMode === 'books' && (hasSearched || isLoading) && (
+        {failed && (
+          <EmptyShelf
+            title={t('library.error.title')}
+            text={t('library.error.subtitle')}
+            action={t('library.error.retry')}
+            onAction={retry}
+          />
+        )}
+
+        {searchMode === 'books' && !failed && (hasSearched || isLoading) && (
           <BooksFilters
             filters={filters}
             filterOptions={filterOptions}
@@ -174,12 +189,20 @@ function BooksContent() {
           >
             {isLoading
               ? Array.from({ length: 8 }, (_, i) => (
-                  <Skeleton
+                  <Box
                     key={i}
-                    variant="rounded"
-                    height={250}
-                    sx={{ borderRadius: '24px', bgcolor: WW.surface }}
-                  />
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 2,
+                      p: 3,
+                    }}
+                  >
+                    <WwBone w={128} h={128} r="50%" />
+                    <WwBone w="70%" h={20} />
+                    <WwBone w="40%" h={15} />
+                  </Box>
                 ))
               : authors.map((author) => (
                   <AuthorCard key={author.id} author={author} />
@@ -211,9 +234,7 @@ function BooksContent() {
 
 export default function BooksPage() {
   return (
-    <Suspense
-      fallback={<Box sx={{ minHeight: '100vh', bgcolor: 'transparent' }} />}
-    >
+    <Suspense fallback={<PageHeroBone />}>
       <BooksContent />
     </Suspense>
   );

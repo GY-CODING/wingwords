@@ -4,7 +4,7 @@ import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
 import HardcoverBook from '@/domain/HardcoverBook';
 import { useFriendsActivityFeed } from '@/hooks/activities/useFriendsActivityFeed';
 import useLibrary from '@/hooks/books/useLibrary';
-import { useBookCovers } from '@/hooks/books/useBookCovers';
+import { useActivityLooks } from '@/hooks/activities/useActivityLooks';
 import { getBookDisplayData } from '@/hooks/useBookDisplay';
 import { EBookStatus } from '@gycoding/nebula';
 import { useRouter } from 'next/navigation';
@@ -34,9 +34,8 @@ export default function DashboardPage() {
     loadMore: activitiesLoadMore,
     hasNext: activitiesHasNext,
     isLoadingMore: activitiesLoadingMore,
-    bookIds: activityBookIds,
   } = useFriendsActivityFeed();
-  const activityCovers = useBookCovers(activityBookIds);
+  const activityLooks = useActivityLooks(activities);
 
   // 📊 Calcular libros actualmente en lectura
   const currentlyReadingBooks = useMemo<HardcoverBook[]>(() => {
@@ -62,7 +61,7 @@ export default function DashboardPage() {
       libraryBooks={books}
       booksLoading={booksLoading || userLoading}
       activities={activities}
-      activityCovers={activityCovers}
+      activityLooks={activityLooks}
       activitiesLoading={activitiesLoading}
       activitiesLoadMore={activitiesLoadMore}
       activitiesHasNext={activitiesHasNext}

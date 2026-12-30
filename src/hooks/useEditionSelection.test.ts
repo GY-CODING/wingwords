@@ -128,6 +128,7 @@ describe('useEditionSelection', () => {
     expect(useCacheSync().bookSaved).toHaveBeenCalledWith({
       id: '10',
       userData: { editionId: '2' },
+      editions: [expect.objectContaining({ id: 2 })],
     });
     expect(onEditionSaved).toHaveBeenCalledWith(true, expect.any(String));
   });

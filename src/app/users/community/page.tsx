@@ -3,7 +3,8 @@ import React, { Suspense } from 'react';
 import { useFriends } from '@/hooks/useFriends';
 import { Box } from '@mui/material';
 import { Friend } from '@/domain/friend.model';
-import { WwAvatar } from '@/app/components/ww/WwAvatar';
+import { FriendStrip } from '@/app/components/ww/FriendStrip';
+import { PageHeroBone } from '@/app/components/ww/skeletons/PageHeroBone';
 import { WwPills } from '@/app/components/ww/WwPills';
 import { displaySx, pageSx, WW } from '@/app/components/ww/tokens';
 
@@ -44,19 +45,27 @@ function CommunityHero({
         }}
       >
         {friends.length > 0 && (
-          <Box aria-hidden="true" sx={{ display: 'flex', mb: 3 }}>
-            {friends.slice(0, 7).map((f, i) => (
-              <WwAvatar
-                key={f.id}
-                name={f.username}
-                src={f.picture}
-                size={72}
-                sx={{
-                  ml: i ? '-18px' : 0,
-                  outline: `4px solid ${WW.bg}`,
-                }}
-              />
-            ))}
+          <Box sx={{ width: '100%', mb: 3 }}>
+            <Box
+              component="p"
+              sx={{
+                m: '0 0 4px',
+                fontFamily: WW.serif,
+                fontSize: 18,
+                color: WW.soft,
+              }}
+            >
+              {t('community.hero.yourFriends')}
+            </Box>
+            <FriendStrip
+              centered
+              label={t('community.hero.yourFriends')}
+              people={friends.map((f) => ({
+                id: f.id,
+                name: f.username,
+                picture: f.picture,
+              }))}
+            />
           </Box>
         )}
         <Box
@@ -169,9 +178,7 @@ function FriendsPageContent() {
 
 export default function FriendsPage() {
   return (
-    <Suspense
-      fallback={<Box sx={{ minHeight: '100vh', bgcolor: 'transparent' }} />}
-    >
+    <Suspense fallback={<PageHeroBone />}>
       <FriendsPageContent />
     </Suspense>
   );

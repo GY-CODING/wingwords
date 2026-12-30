@@ -1,25 +1,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use server';
 
+import { POST as searchBooks } from '@/app/api/hardcover/route';
 import HardcoverBook from '@/domain/HardcoverBook';
 import { Book } from '@gycoding/nebula';
 import { logger } from '@/utils/logger';
+import { NextRequest } from 'next/server';
 
 export default async function queryBooks(formData: FormData): Promise<Book[]> {
   const query = formData.get('title');
 
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3001';
-    const url = `${baseUrl}/api/hardcover`;
-
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ query }),
-      cache: 'no-store',
-    });
+    // The handler runs here, in process: calling our own URL over HTTP needs the
+    // right NEXT_PUBLIC_BASE_URL in every environment, and failed where it was missing.
+    const response = await searchBooks(
+      new NextRequest('http://localhost/api/hardcover', {
+        method: 'POST',
+        body: JSON.stringify({ query }),
+      })
+    );
 
     if (!response.ok) {
       const errorText = await response.text();

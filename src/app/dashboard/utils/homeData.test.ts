@@ -1,10 +1,11 @@
 import HardcoverBook from '@/domain/HardcoverBook';
 import {
+  activeFriends,
   activityTitle,
   finishedByDay,
   finishedInYear,
+  friendsOnBook,
   goalPace,
-  greetingKey,
   matchesFeedFilter,
   recentlyFinished,
   splitActivityText,
@@ -113,12 +114,46 @@ describe('homeData', () => {
     expect(splitActivityText('Ana leyó X', null, 'Circe').title).toBe('');
   });
 
-  it('reads the title and picks a greeting', () => {
+  it('reads the title', () => {
     expect(activityTitle('x "Dune" y')).toBe('Dune');
     expect(activityTitle('no title')).toBeNull();
-    expect(greetingKey(8)).toBe('morning');
-    expect(greetingKey(16)).toBe('afternoon');
-    expect(greetingKey(23)).toBe('evening');
-    expect(greetingKey(3)).toBe('evening');
+  });
+
+  it('lists each active friend once, up to a limit', () => {
+    const by = (profileId: string, username: string | null = profileId) => ({
+      profileId,
+      username,
+      userPicture: null,
+    });
+    const feed = [by('ana'), by('leo'), by('ana'), by('x', null), by('eva')];
+    expect(activeFriends(feed, 9).map((f) => f.id)).toEqual([
+      'ana',
+      'leo',
+      'eva',
+    ]);
+    expect(activeFriends(feed, 2)).toHaveLength(2);
+  });
+});
+
+describe('friendsOnBook', () => {
+  it('tells who has read the book from who is on it', () => {
+    const by = (who: string, message: string, bookId = '1') => ({
+      profileId: who,
+      username: who,
+      userPicture: null,
+      message,
+      bookId,
+    });
+    const feed = [
+      by('ana', 'ana has finished reading "X" by Y.'),
+      by('ana', 'ana has started reading "X" by Y.'),
+      by('leo', 'leo has made progress (4%) on "X" by Y.'),
+      by('eva', 'eva has added "X" by Y to their want to read list.'),
+      by('iago', 'iago has finished reading "Z" by Y.', '2'),
+    ];
+    expect(friendsOnBook(feed, '1', 5)).toEqual([
+      { id: 'ana', name: 'ana', picture: null, done: true },
+      { id: 'leo', name: 'leo', picture: null, done: false },
+    ]);
   });
 });

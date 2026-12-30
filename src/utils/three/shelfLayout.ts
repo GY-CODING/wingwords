@@ -30,6 +30,8 @@ const GAP = 0.015;
 const FACE_HEIGHT = 1.66;
 const COVER_RATIO = 2 / 3;
 const FACE_MARGIN = 0.07;
+/** The most a cover to the front is set apart from its neighbours. */
+const MAX_AIR = 0.4;
 /** One cover to the front for this many books. */
 const FACE_EVERY = 7;
 
@@ -118,6 +120,20 @@ export function layoutShelf(books: ShelfInput[], ratio = 1.2): ShelfLayout {
     rowEnds[row] = x;
   }
   const finalWidth = Math.max(width, ...rowEnds);
+  // What is left of a row goes around its covers: they are the ones on display.
+  for (let r = 0; r <= row; r++) {
+    const inRow = slots.filter((s) => s.row === r);
+    const faces = inRow.filter((s) => s.faceOut).length;
+    if (!faces) continue;
+    const air = Math.min(MAX_AIR, (finalWidth - rowEnds[r]) / (faces * 2));
+    let shift = 0;
+    for (const slot of inRow) {
+      if (slot.faceOut) shift += air;
+      slot.x += shift;
+      if (slot.faceOut) shift += air;
+    }
+  }
   for (const slot of slots) slot.x -= finalWidth / 2;
-  return { slots, rows, width: finalWidth };
+  // A narrow space can ask for more rows than the books fill.
+  return { slots, rows: row + 1, width: finalWidth };
 }

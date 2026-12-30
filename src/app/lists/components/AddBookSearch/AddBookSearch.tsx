@@ -138,7 +138,7 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
                     width={32}
                     height={44}
                     sx={{
-                      bgcolor: 'rgba(255,255,255,0.05)',
+                      bgcolor: 'rgba(192,132,252,0.09)',
                       borderRadius: '4px',
                       flexShrink: 0,
                     }}
@@ -147,7 +147,7 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
                     variant="text"
                     width="60%"
                     height={16}
-                    sx={{ bgcolor: 'rgba(255,255,255,0.05)' }}
+                    sx={{ bgcolor: 'rgba(192,132,252,0.09)' }}
                   />
                 </Box>
               ))}
@@ -179,7 +179,7 @@ export const AddBookSearch: React.FC<AddBookSearchProps> = ({
                       overflow: 'hidden',
                       flexShrink: 0,
                       position: 'relative',
-                      background: 'rgba(255,255,255,0.05)',
+                      background: 'rgba(192,132,252,0.09)',
                     }}
                   >
                     <Image

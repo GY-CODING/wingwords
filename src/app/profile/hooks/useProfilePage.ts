@@ -56,7 +56,7 @@ export function useProfilePage({
     data: books = [],
     isLoading: booksLoading,
     isDone,
-  } = useLibrary(userId, 50);
+  } = useLibrary(userId);
   const filters = useProfileFilters(basePath);
 
   const filterOptions = useMemo(

@@ -6,8 +6,9 @@ import type { UserProfileBook } from '@/domain/user.model';
 import { useHallOfFame } from '@/hooks/useHallOfFame';
 import { useTranslation } from '@/hooks/useTranslation';
 import { toSceneBook } from '@/utils/three/sceneBooks';
-import { Box, Skeleton } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useMemo } from 'react';
+import { HallBones } from './HallBones';
 import { HallQuote } from './HallQuote';
 import { HallStage } from './HallStage';
 
@@ -53,7 +54,11 @@ export const ProfileHallOfFame: React.FC<ProfileHallOfFameProps> = ({
       component="section"
       id="salon"
       aria-labelledby="hof"
-      sx={{ minWidth: 0 }}
+      sx={{
+        minWidth: 0,
+        background:
+          'radial-gradient(ellipse 60% 45% at 50% 62%, rgba(251,191,36,.13), rgba(251,191,36,.04) 50%, transparent 75%)',
+      }}
     >
       <Box
         component="h2"
@@ -61,6 +66,8 @@ export const ProfileHallOfFame: React.FC<ProfileHallOfFameProps> = ({
         sx={{
           ...displaySx,
           fontSize: { xs: 40, md: 72 },
+          color: WW.gold,
+          textShadow: '0 0 36px rgba(251,191,36,.35)',
           textAlign: 'center',
           mb: { xs: 2.5, md: 3 },
         }}
@@ -72,26 +79,7 @@ export const ProfileHallOfFame: React.FC<ProfileHallOfFameProps> = ({
           {t('hallOfFame.error.load')}
         </Box>
       ) : waiting ? (
-        <Box
-          aria-busy="true"
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 3,
-            height: { xs: 440, md: 620 },
-          }}
-        >
-          {[150, 210, 150].map((w, i) => (
-            <Skeleton
-              key={i}
-              variant="rounded"
-              width={w}
-              height={w * 1.5}
-              sx={{ bgcolor: WW.surface, borderRadius: '8px', flexShrink: 0 }}
-            />
-          ))}
-        </Box>
+        <HallBones />
       ) : (
         <>
           <HallQuote userId={userId} quote={quote} canEdit={canEdit} />

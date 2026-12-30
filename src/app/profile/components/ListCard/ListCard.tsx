@@ -3,8 +3,8 @@
 import React, { useMemo } from 'react';
 import { Box } from '@mui/material';
 import Link from 'next/link';
-import { WW } from '@/app/components/ww/tokens';
-import { luminance, parseHex, shade } from '@/utils/three/color';
+import { cardSx, GLOW_ON, WW } from '@/app/components/ww/tokens';
+import { WwRing } from '@/app/components/ww/WwRing';
 import { DEFAULT_COVER_IMAGE } from '@/utils/constants/constants';
 import { BookList, EListVisibility } from '@/domain/list.model';
 import { sortBooksByOrder } from '@/mapper/list.mapper';
@@ -13,7 +13,7 @@ import { useHardcoverBatch } from '@/hooks/books/useHardcoverBatch';
 import { useAppSelector } from '@/store/hooks';
 import HardcoverBook, { BookHelpers } from '@/domain/HardcoverBook';
 import { useTranslation } from '@/hooks/useTranslation';
-import { ListCoverFan } from './ListCoverFan';
+import { ListCoverSpread, SPREAD_COVERS } from './ListCoverSpread';
 import { listReadStats } from '@/utils/lists/listReadStats';
 
 interface ListCardProps {
@@ -23,8 +23,6 @@ interface ListCardProps {
   onVisibilityChange?: (list: BookList, visibility: EListVisibility) => void;
 }
 
-const MAX_COVERS = 5;
-
 export const ListCard: React.FC<ListCardProps> = ({
   list,
   href,
@@ -32,9 +30,8 @@ export const ListCard: React.FC<ListCardProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  // Covers for the fan
   const previewBooks = useMemo(
-    () => sortBooksByOrder(list.books).slice(0, MAX_COVERS),
+    () => sortBooksByOrder(list.books).slice(0, SPREAD_COVERS),
     [list.books]
   );
   const previewIds = useMemo(
@@ -83,20 +80,6 @@ export const ListCard: React.FC<ListCardProps> = ({
     [userMergedBooks, list.books]
   );
 
-  const tint = coverUrls.length
-    ? shade(
-        parseHex(
-          (hardcoverBooks ?? []).find(
-            (b: HardcoverBook) => String(b.id) === previewIds[0]
-          )?.cover?.color,
-          WW.raised
-        ),
-        -0.62
-      )
-    : WW.surface;
-  // A black cover would leave the card without an edge.
-  const color = luminance(tint) < 0.012 ? WW.raised : tint;
-
   return (
     <Box
       className="list-card"
@@ -104,24 +87,29 @@ export const ListCard: React.FC<ListCardProps> = ({
         position: 'relative',
         width: '100%',
         height: '100%',
-        minHeight: { xs: 190, sm: 250 },
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.05fr)',
-        borderRadius: '24px',
-        overflow: 'hidden',
-        background: color,
+        // The covers stand half out of the card, on its right.
+        pr: { xs: '10%', sm: '13%' },
+        boxSizing: 'border-box',
+        containerType: 'inline-size',
         fontFamily: WW.serif,
         color: WW.soft,
+        '&:hover, &:focus-within': { zIndex: 2 },
+        '&:hover .list-card-face': { boxShadow: GLOW_ON },
       }}
     >
       <Box
+        className="list-card-face"
         sx={{
+          ...cardSx,
+          height: '100%',
+          minHeight: { xs: 172, sm: '37cqw' },
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'flex-start',
-          minWidth: 0,
           p: { xs: 2, sm: 3.5 },
-          pr: { xs: 0, sm: 0 },
+          pr: { xs: '22cqw', sm: '33cqw' },
+          transition: 'box-shadow .3s',
         }}
       >
         <Box
@@ -130,14 +118,15 @@ export const ListCard: React.FC<ListCardProps> = ({
           draggable={false}
           sx={{
             color: WW.ink,
-            fontSize: { xs: 20, sm: 28 },
+            fontSize: { xs: 20, sm: 27 },
             fontWeight: 600,
-            lineHeight: 1.15,
+            // The box cuts what overflows: room for the tails of g and j.
+            lineHeight: 1.25,
             letterSpacing: '-.01em',
             textDecoration: 'none',
             overflowWrap: 'anywhere',
             display: '-webkit-box',
-            WebkitLineClamp: 3,
+            WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden',
             '&:focus-visible': { outline: 'none' },
@@ -151,7 +140,7 @@ export const ListCard: React.FC<ListCardProps> = ({
             },
             '&:focus-visible::after': {
               outline: `2px solid ${WW.lilac}`,
-              outlineOffset: '-2px',
+              outlineOffset: '2px',
             },
           }}
         >
@@ -165,7 +154,7 @@ export const ListCard: React.FC<ListCardProps> = ({
               fontSize: 16,
               lineHeight: 1.4,
               display: '-webkit-box',
-              WebkitLineClamp: 2,
+              WebkitLineClamp: { xs: 1, sm: 2 },
               WebkitBoxOrient: 'vertical',
               overflow: 'hidden',
             }}
@@ -173,16 +162,23 @@ export const ListCard: React.FC<ListCardProps> = ({
             {list.description}
           </Box>
         )}
-        {onVisibilityChange && (
-          <Box sx={{ position: 'relative', zIndex: 11, mt: 1.5 }}>
-            <ListVisibilityBadge
-              visibility={list.visibility}
-              onToggle={(next) => onVisibilityChange(list, next)}
-            />
-          </Box>
-        )}
-        <Box sx={{ mt: 'auto', pt: 2, width: '100%' }}>
-          <Box sx={{ fontSize: 16, color: WW.ink, mb: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 1.25,
+            mt: 'auto',
+            pt: 2,
+          }}
+        >
+          <WwRing
+            size={54}
+            ratio={readPercent / 100}
+            text={String(readPercent)}
+            label={`${readPercent} %`}
+          />
+          <Box component="span" sx={{ fontSize: 16, color: WW.ink, mr: 0.5 }}>
             {list.books.length === 0
               ? t('lists.card.books.plural', { count: 0 })
               : t('lists.card.read', {
@@ -190,31 +186,17 @@ export const ListCard: React.FC<ListCardProps> = ({
                   total: list.books.length,
                 })}
           </Box>
-          <Box
-            role="progressbar"
-            aria-label={list.name}
-            aria-valuenow={readPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            sx={{
-              height: 8,
-              borderRadius: '4px',
-              background: 'rgba(255,255,255,.14)',
-              overflow: 'hidden',
-            }}
-          >
-            <Box
-              sx={{
-                width: `${readPercent}%`,
-                height: '100%',
-                borderRadius: '4px',
-                background: WW.lilac,
-              }}
-            />
-          </Box>
+          {onVisibilityChange && (
+            <Box sx={{ position: 'relative', zIndex: 11 }}>
+              <ListVisibilityBadge
+                visibility={list.visibility}
+                onToggle={(next) => onVisibilityChange(list, next)}
+              />
+            </Box>
+          )}
         </Box>
       </Box>
-      <ListCoverFan coverUrls={coverUrls} />
+      <ListCoverSpread coverUrls={coverUrls} />
     </Box>
   );
 };

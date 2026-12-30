@@ -1,12 +1,13 @@
 'use client';
 
+import { CoverBones } from '@/app/components/ww/skeletons/CoverBones';
 import { WwCover } from '@/app/components/ww/WwCover';
 import { WwStars } from '@/app/components/ww/WwStars';
 import { WW } from '@/app/components/ww/tokens';
 import HardcoverBook from '@/domain/HardcoverBook';
 import { getBookDisplayData } from '@/hooks/useBookDisplay';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Box, Skeleton } from '@mui/material';
+import { Box } from '@mui/material';
 import Link from 'next/link';
 import React from 'react';
 
@@ -33,22 +34,7 @@ interface BooksGridProps {
 export const BooksGrid: React.FC<BooksGridProps> = ({ books, isLoading }) => {
   const { t } = useTranslation();
   if (isLoading) {
-    return (
-      <Box aria-busy="true" sx={GRID_SX}>
-        {Array.from({ length: 10 }, (_, i) => (
-          <Skeleton
-            key={i}
-            variant="rounded"
-            sx={{
-              height: 'auto',
-              aspectRatio: '2 / 3',
-              borderRadius: '6px',
-              bgcolor: WW.surface,
-            }}
-          />
-        ))}
-      </Box>
-    );
+    return <CoverBones count={10} gridSx={GRID_SX} />;
   }
 
   return (

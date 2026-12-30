@@ -3,7 +3,7 @@
 import { WW } from '@/app/components/ww/tokens';
 import type { UserProfileBook } from '@/domain/user.model';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Box, Skeleton } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useMemo, useState } from 'react';
 import type { ViewType } from '../../utils/profileTypes';
 import { BookFacts, bookFacts } from './bookFacts';
@@ -11,6 +11,8 @@ import { BookRow } from './BookRow';
 import { BookTile } from './BookTile';
 import { CalendarView } from './CalendarView';
 import { EmptyShelf } from '@/app/components/ww/EmptyShelf';
+import { CoverBones } from '@/app/components/ww/skeletons/CoverBones';
+import { LIBRARY_GRID_SX } from '@/app/components/ww/tokens';
 import { ReviewDialog } from './ReviewDialog';
 import { TimelineView } from './TimelineView';
 
@@ -23,19 +25,6 @@ interface LibraryViewProps {
   isOwnProfile: boolean;
   onClearFilters: () => void;
 }
-
-const gridSx = {
-  listStyle: 'none',
-  m: 0,
-  p: 0,
-  display: 'grid',
-  gridTemplateColumns: {
-    xs: 'repeat(2, minmax(0,1fr))',
-    sm: 'repeat(auto-fill, minmax(168px, 1fr))',
-    lg: 'repeat(6, minmax(0,1fr))',
-  },
-  gap: { xs: '32px 18px', md: '44px 28px' },
-} as const;
 
 export const LibraryView: React.FC<LibraryViewProps> = ({
   books,
@@ -55,22 +44,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   );
 
   if (loading && books.length === 0)
-    return (
-      <Box aria-busy="true" sx={gridSx}>
-        {Array.from({ length: 12 }, (_, i) => (
-          <Skeleton
-            key={i}
-            variant="rounded"
-            sx={{
-              height: 'auto',
-              aspectRatio: '2 / 3',
-              bgcolor: WW.surface,
-              borderRadius: '6px',
-            }}
-          />
-        ))}
-      </Box>
-    );
+    return <CoverBones count={12} gridSx={LIBRARY_GRID_SX} />;
   if (books.length === 0)
     return (
       <EmptyShelf
@@ -95,7 +69,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   return (
     <>
       {view === 'grid' ? (
-        <Box component="ul" sx={gridSx}>
+        <Box component="ul" sx={LIBRARY_GRID_SX}>
           {facts.map((book) => (
             <BookTile key={book.id} book={book} onReview={setReview} />
           ))}

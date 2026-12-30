@@ -169,7 +169,7 @@ export const ResultScreen = ({ p, covers }: ScreenProps) => {
           color: '#fff',
         }}
       >
-        <FavoriteIcon sx={{ color: '#f472b6', fontSize: 18 }} />
+        <FavoriteIcon sx={{ color: '#C084FC', fontSize: 18 }} />
         {t('landing.v2.tutorial.friendLiked')}
       </MotionBox>
     </Box>

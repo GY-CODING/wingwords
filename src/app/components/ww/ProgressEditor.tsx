@@ -13,12 +13,15 @@ import { WW, WW_STATUS } from './tokens';
 interface ProgressEditorProps {
   book: HardcoverBook;
   size?: 'lg' | 'sm';
+  /** Follows the bar while it moves, before anything is saved. 0..1 */
+  onPreview?: (ratio: number) => void;
 }
 
 /** How far you are, on a bar you drag: nothing is saved until you say so. */
 export const ProgressEditor: React.FC<ProgressEditorProps> = ({
   book,
   size = 'sm',
+  onPreview,
 }) => {
   const { t } = useTranslation();
   const { isSaving, failed, saveProgress, finish } = useSaveProgress(book);
@@ -30,6 +33,7 @@ export const ProgressEditor: React.FC<ProgressEditorProps> = ({
   );
   const [value, setValue] = useState(saved);
   useEffect(() => setValue(saved), [saved, book.id]);
+  useEffect(() => onPreview?.(value / max), [onPreview, value, max]);
 
   const large = size === 'lg';
   const percent =

@@ -68,7 +68,7 @@ export function HallOfFameToggle({
           ...(isInHallOfFame
             ? {
                 color: 'rgba(251,191,36,0.7)',
-                background: 'rgba(255,255,255,0.03)',
+                background: 'rgba(192,132,252,0.05)',
                 border: '1px dashed rgba(251,191,36,0.3)',
                 '&:hover': {
                   borderColor: 'rgba(248,113,113,0.6)',

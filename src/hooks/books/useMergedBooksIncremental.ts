@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 import type HardcoverBook from '../../domain/HardcoverBook';
-import { API_ROUTES } from '@/lib/apiRoutes';
+import { API_ROUTES, DEFAULT_LIBRARY_PAGE_SIZE } from '@/lib/apiRoutes';
 
 export type ProfileUserData = {
   editionId?: string;
@@ -27,19 +27,7 @@ type Result = {
   isDone: boolean;
 };
 
-/**
- * useMergedBooksIncremental
- *
- * Estrategia optimizada en 3 fases:
- * 1. Fase de resúmenes: recoge todas las páginas de summaries en paralelo
- *    (batches de CONCURRENT_PAGES). Estas son peticiones ligeras.
- * 2. Fase Hardcover: UNA sola petición batch con todos los IDs recogidos.
- *    Elimina el patrón anterior de N peticiones Hardcover (una por página).
- * 3. Merge: combina userData del backend con los datos ricos de Hardcover.
- */
-
-const CONCURRENT_PAGES = 5;
-const MAX_PAGES = 50; // guarda frente a bucles infinitos (~250 libros con pageSize 5)
+const MAX_PAGES = 50; // guarda frente a bucles infinitos
 const HARDCOVER_CHUNK_SIZE = 150; // límite seguro por petición a Hardcover
 
 async function fetchSummaryPage(
@@ -53,67 +41,48 @@ async function fetchSummaryPage(
   return Array.isArray(data) ? data : [];
 }
 
-async function fetchHardcoverChunk(ids: string[]): Promise<HardcoverBook[]> {
+async function fetchHardcoverChunk(
+  summaries: ProfileBookSummary[]
+): Promise<HardcoverBook[]> {
+  const editions = Object.fromEntries(
+    summaries.flatMap(({ id, userData }) =>
+      userData?.editionId ? [[id, userData.editionId]] : []
+    )
+  );
   const res = await fetch('/api/hardcover', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ids }),
+    body: JSON.stringify({ ids: summaries.map((s) => s.id), editions }),
   });
   if (!res.ok) throw new Error(`Hardcover HTTP ${res.status}`);
   return (await res.json()) as HardcoverBook[];
 }
 
+/**
+ * The reader's saved data plus what Hardcover knows of each book. Pages go one
+ * by one: nearly every library fits in the first, and asking ahead would load
+ * the back with empty pages.
+ */
 async function fetchAllMergedBooks(
   profileId: string,
   pageSize: number
 ): Promise<HardcoverBook[]> {
-  // Fase 1: recoger todos los summaries
   const allSummaries: ProfileBookSummary[] = [];
-
-  const firstPage = await fetchSummaryPage(profileId, 0, pageSize);
-  if (firstPage.length === 0) return [];
-  allSummaries.push(...firstPage);
-
-  if (firstPage.length >= pageSize) {
-    let pageIndex = 1;
-    let hasMore = true;
-
-    while (hasMore && pageIndex < MAX_PAGES) {
-      const pageNumbers = Array.from(
-        { length: Math.min(CONCURRENT_PAGES, MAX_PAGES - pageIndex) },
-        (_, i) => pageIndex + i
-      );
-
-      const pages = await Promise.all(
-        pageNumbers.map((p) => fetchSummaryPage(profileId, p, pageSize))
-      );
-
-      for (const page of pages) {
-        allSummaries.push(...page);
-        if (page.length < pageSize) {
-          hasMore = false;
-          break;
-        }
-      }
-
-      pageIndex += pageNumbers.length;
-    }
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const summaries = await fetchSummaryPage(profileId, page, pageSize);
+    allSummaries.push(...summaries.filter((s) => s.id));
+    if (summaries.length < pageSize) break;
   }
 
-  // Fase 2: única llamada batch a Hardcover (en chunks si hay muchos ids)
-  const ids = allSummaries.map((s) => s.id).filter(Boolean);
-  if (ids.length === 0) return [];
-
-  const chunks: string[][] = [];
-  for (let i = 0; i < ids.length; i += HARDCOVER_CHUNK_SIZE) {
-    chunks.push(ids.slice(i, i + HARDCOVER_CHUNK_SIZE));
+  const chunks: ProfileBookSummary[][] = [];
+  for (let i = 0; i < allSummaries.length; i += HARDCOVER_CHUNK_SIZE) {
+    chunks.push(allSummaries.slice(i, i + HARDCOVER_CHUNK_SIZE));
   }
 
   const hardcoverBooks = (
     await Promise.all(chunks.map(fetchHardcoverChunk))
   ).flat();
 
-  // Fase 3: merge userData de summaries → datos Hardcover
   const summaryById = new Map(allSummaries.map((s) => [s.id, s.userData]));
   return hardcoverBooks.map((hb) => ({
     ...hb,
@@ -133,7 +102,7 @@ export const isMergedBooksKeyOf = (profileId: string) => (key: unknown) =>
 
 export default function useMergedBooksIncremental(
   profileId?: string,
-  pageSize = 5
+  pageSize = DEFAULT_LIBRARY_PAGE_SIZE
 ): Result {
   const [isDone, setIsDone] = useState(false);
 

@@ -1,8 +1,7 @@
 'use client';
 
-import { pressSx, WW } from '@/app/components/ww/tokens';
+import { LikeHeart } from '@/app/components/ww/LikeHeart';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Box } from '@mui/material';
 import React, { useState } from 'react';
 
 interface LikeControlProps {
@@ -45,53 +44,18 @@ export const LikeControl: React.FC<LikeControlProps> = ({
   };
 
   return (
-    <Box
-      component="button"
-      type="button"
+    <LikeHeart
+      count={likes.length}
+      liked={liked}
+      popped={popped}
       disabled={!active}
       onClick={onClick}
-      aria-pressed={isOwn ? undefined : liked}
-      aria-label={
+      ariaPressed={isOwn ? undefined : liked}
+      label={
         isOwn
           ? t('activity.likes.show')
           : t('dashboard.feed.likeCount', { count: likes.length })
       }
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 1,
-        minWidth: 64,
-        minHeight: 44,
-        px: 1.75,
-        justifyContent: 'center',
-        border: 0,
-        borderRadius: '14px',
-        background: liked ? WW.tint : WW.raised,
-        color: liked ? WW.lavender : WW.mute,
-        fontFamily: WW.serif,
-        fontSize: 16,
-        fontVariantNumeric: 'tabular-nums',
-        cursor: active ? 'pointer' : 'default',
-        ...pressSx,
-        ...(!active && { '&:hover': {}, '&:active': {} }),
-      }}
-    >
-      <svg
-        className={popped && liked ? 'ww-pop' : undefined}
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"
-          fill={liked ? 'currentColor' : 'none'}
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-      </svg>
-      {likes.length}
-    </Box>
+    />
   );
 };

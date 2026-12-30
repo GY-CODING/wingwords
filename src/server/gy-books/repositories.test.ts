@@ -109,3 +109,30 @@ describe('data source selection', () => {
     expect(() => profileRepository.getOwn()).toThrow(/Invalid GY_DATA_SOURCE/);
   });
 });
+
+describe('bookRepository.editionsByProfile', () => {
+  beforeEach(() => mockGet.mockReset());
+
+  const page = (length: number, editionId?: string) =>
+    Array.from({ length }, (_, i) => ({ id: `${i}`, userData: { editionId } }));
+
+  it('stops at the first short page and keeps the chosen editions', async () => {
+    mockGet
+      .mockResolvedValueOnce(page(200))
+      .mockResolvedValueOnce([
+        { id: '1', userData: { editionId: '10' } },
+        { id: '2', userData: { editionId: '' } },
+        { id: '3' },
+      ]);
+    await expect(bookRepository.editionsByProfile('p')).resolves.toEqual({
+      '1': '10',
+    });
+    expect(mockGet).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up on a list that never ends', async () => {
+    mockGet.mockResolvedValue(page(200));
+    await expect(bookRepository.editionsByProfile('p')).resolves.toEqual({});
+    expect(mockGet).toHaveBeenCalledTimes(25);
+  });
+});

@@ -12,6 +12,10 @@ export interface Stage {
 export interface StageOptions {
   canvas: HTMLCanvasElement;
   fov?: number;
+  /** Sharper than usual, for a scene that is small or has text to read. */
+  maxPixelRatio?: number;
+  /** Drawn larger and scaled down on plain screens: small text stays clean. */
+  minPixelRatio?: number;
   onFrame: (dt: number, t: number) => void;
   onResize?: (width: number, height: number) => void;
 }
@@ -37,6 +41,8 @@ export function disposeObject(root: THREE.Object3D): void {
 export function createStage({
   canvas,
   fov = 32,
+  maxPixelRatio,
+  minPixelRatio = 1,
   onFrame,
   onResize,
 }: StageOptions): Stage | null {
@@ -61,7 +67,10 @@ export function createStage({
   const isCoarse = window.matchMedia('(pointer: coarse)').matches;
 
   renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, isCoarse ? 1.5 : 1.75)
+    Math.min(
+      Math.max(window.devicePixelRatio, minPixelRatio),
+      maxPixelRatio ?? (isCoarse ? 1.5 : 1.75)
+    )
   );
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

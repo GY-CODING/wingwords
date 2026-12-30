@@ -68,6 +68,25 @@ describe('useCacheSync', () => {
     expect(ids()).toEqual(['3', '1', '2']);
   });
 
+  it('keeps only the chosen edition of a saved book', async () => {
+    const { store, result } = setup();
+    const editions = [{ id: 7 }, { id: 8 }] as HardcoverBook['editions'];
+    const saved = (id: string) =>
+      store.getState().library.books.find((b) => b.id === id)?.editions;
+
+    await act(async () => {
+      await result.current.sync.bookSaved({
+        id: '1',
+        editions,
+        userData: { editionId: '8' } as HardcoverBook['userData'],
+      });
+      await result.current.sync.bookSaved({ id: '2', editions });
+    });
+
+    expect(saved('1')).toEqual([{ id: 8 }]);
+    expect(saved('2')).toEqual([]);
+  });
+
   it('reloads the library when a new book comes without its data', async () => {
     const { store, result } = setup();
 

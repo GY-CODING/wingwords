@@ -2,6 +2,10 @@
  * @jest-environment node
  */
 import { logger } from '@/utils/logger';
+import { POST as searchBooks } from '@/app/api/hardcover/route';
+import { GET as getBook } from '@/app/api/hardcover/[id]/route';
+import { POST as searchAuthors } from '@/app/api/hardcover/authors/route';
+import { GET as getAuthor } from '@/app/api/hardcover/authors/[id]/route';
 import fetchAuthorById from './fetchAuthorById';
 import fetchBookById from './fetchBookById';
 import queryAuthors from './queryAuthors';
@@ -9,34 +13,40 @@ import queryBooks from './queryBooks';
 
 jest.mock('@/utils/logger', () => ({ logger: { error: jest.fn() } }));
 
-const fetchMock = jest.fn();
+jest.mock('@/app/api/hardcover/route', () => ({ POST: jest.fn() }));
+jest.mock('@/app/api/hardcover/[id]/route', () => ({ GET: jest.fn() }));
+jest.mock('@/app/api/hardcover/authors/route', () => ({ POST: jest.fn() }));
+jest.mock('@/app/api/hardcover/authors/[id]/route', () => ({
+  GET: jest.fn(),
+}));
+
+const sent = async (handler: unknown) =>
+  (handler as jest.Mock).mock.calls[0][0].json();
 const ok = (body: unknown) => new Response(JSON.stringify(body));
 const fail = (status = 500) => new Response('nope', { status });
 
 beforeEach(() => {
   jest.clearAllMocks();
-  global.fetch = fetchMock;
-  delete process.env.NEXT_PUBLIC_BASE_URL;
+  global.fetch = jest.fn();
 });
 
 describe('fetchAuthorById', () => {
-  it('reads the author from the app API', async () => {
-    process.env.NEXT_PUBLIC_BASE_URL = 'https://ww.test';
-    fetchMock.mockResolvedValue(ok({ id: 1 }));
+  it('reads the author without going through HTTP', async () => {
+    (getAuthor as jest.Mock).mockResolvedValue(ok({ id: 1 }));
     await expect(fetchAuthorById(1)).resolves.toEqual({ id: 1 });
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      'https://ww.test/api/hardcover/authors/1'
-    );
+    const [, { params }] = (getAuthor as jest.Mock).mock.calls[0];
+    await expect(params).resolves.toEqual({ id: '1' });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it('returns null for an unknown author without logging', async () => {
-    fetchMock.mockResolvedValue(fail(404));
+    (getAuthor as jest.Mock).mockResolvedValue(fail(404));
     await expect(fetchAuthorById(1)).resolves.toBeNull();
     expect(logger.error).not.toHaveBeenCalled();
   });
 
   it('logs and returns null on other errors', async () => {
-    fetchMock.mockResolvedValue(fail());
+    (getAuthor as jest.Mock).mockResolvedValue(fail());
     await expect(fetchAuthorById(1)).resolves.toBeNull();
     expect(logger.error).toHaveBeenCalled();
   });
@@ -44,15 +54,14 @@ describe('fetchAuthorById', () => {
 
 describe('fetchBookById', () => {
   it('returns the mapped book', async () => {
-    fetchMock.mockResolvedValue(ok({ id: '7' }));
+    (getBook as jest.Mock).mockResolvedValue(ok({ id: '7' }));
     await expect(fetchBookById('7')).resolves.toEqual({ id: '7' });
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      'http://localhost:3001/api/hardcover/7'
-    );
+    const [, { params }] = (getBook as jest.Mock).mock.calls[0];
+    await expect(params).resolves.toEqual({ id: '7' });
   });
 
   it('throws with the upstream status', async () => {
-    fetchMock.mockResolvedValue(fail(502));
+    (getBook as jest.Mock).mockResolvedValue(fail(502));
     await expect(fetchBookById('7')).rejects.toThrow(
       'Failed to fetch books: HTTP error! status: 502 - nope'
     );
@@ -61,17 +70,16 @@ describe('fetchBookById', () => {
 
 describe('queryAuthors', () => {
   it('posts the query', async () => {
-    process.env.NEXT_PUBLIC_BASE_URL = 'https://ww.test';
-    fetchMock.mockResolvedValue(ok([{ id: 1 }]));
+    (searchAuthors as jest.Mock).mockResolvedValue(ok([{ id: 1 }]));
     await expect(queryAuthors('le guin')).resolves.toEqual([{ id: 1 }]);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+    expect(await sent(searchAuthors)).toEqual({
       query: 'le guin',
     });
   });
 
-  it('returns an empty list on errors', async () => {
-    fetchMock.mockResolvedValue(fail());
-    await expect(queryAuthors('x')).resolves.toEqual([]);
+  it('throws on errors, so the page can say so', async () => {
+    (searchAuthors as jest.Mock).mockResolvedValue(fail());
+    await expect(queryAuthors('x')).rejects.toThrow('500');
   });
 });
 
@@ -83,8 +91,7 @@ describe('queryBooks', () => {
   };
 
   it('puts the books with a series first', async () => {
-    process.env.NEXT_PUBLIC_BASE_URL = 'https://ww.test';
-    fetchMock.mockResolvedValue(
+    (searchBooks as jest.Mock).mockResolvedValue(
       ok([
         { id: 'a', series: [] },
         { id: 'b', series: [{ id: 1 }] },
@@ -94,7 +101,7 @@ describe('queryBooks', () => {
     );
     const books = await queryBooks(form('dune'));
     expect(books.map((b) => b.id)).toEqual(['b', 'd', 'a', 'c']);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+    expect(await sent(searchBooks)).toEqual({
       query: 'dune',
     });
   });
@@ -103,13 +110,13 @@ describe('queryBooks', () => {
     [[{ id: 'a' }, { id: 'b', series: [{ id: 1 }] }]],
     [[{ id: 'b', series: [{ id: 1 }] }, { id: 'a' }]],
   ])('sorts two books either way round', async (data) => {
-    fetchMock.mockResolvedValue(ok(data));
+    (searchBooks as jest.Mock).mockResolvedValue(ok(data));
     const books = await queryBooks(form('x'));
     expect(books.map((b) => b.id)).toEqual(['b', 'a']);
   });
 
   it('throws when the search fails', async () => {
-    fetchMock.mockResolvedValue(fail(500));
+    (searchBooks as jest.Mock).mockResolvedValue(fail(500));
     await expect(queryBooks(form('x'))).rejects.toThrow(
       'Failed to fetch books: HTTP error! status: 500'
     );

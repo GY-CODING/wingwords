@@ -182,7 +182,7 @@ export const BookLifeStage = ({
               gap: 0.75,
               fontFamily: font,
               fontSize: 14,
-              color: '#f472b6',
+              color: '#C084FC',
             }}
           >
             <FavoriteIcon sx={{ fontSize: 18 }} />

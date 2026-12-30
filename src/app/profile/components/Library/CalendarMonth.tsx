@@ -5,7 +5,7 @@ import { WW } from '@/app/components/ww/tokens';
 import { useTranslation } from '@/hooks/useTranslation';
 import { inkFor, luminance, shade } from '@/utils/three/color';
 import { Box } from '@mui/material';
-import { isToday } from 'date-fns';
+import { format, isToday } from 'date-fns';
 import Link from 'next/link';
 import React, { useMemo } from 'react';
 import { finishedOn, monthWeeks } from '../../utils/calendarMonth';
@@ -66,8 +66,12 @@ export const CalendarMonth: React.FC<CalendarMonthProps> = ({
                   gridColumn: i + 1,
                   gridRow: '1 / -1',
                   borderRadius: '14px',
-                  background: isToday(date) ? WW.tint : WW.surface,
-                  opacity: inMonth ? 1 : 0.35,
+                  // Not with opacity: it would lift the cell over the bars.
+                  background: isToday(date)
+                    ? 'rgba(147,51,234,.28)'
+                    : inMonth
+                      ? 'rgba(168,85,247,.07)'
+                      : 'rgba(168,85,247,.025)',
                 }}
               />
             ))}
@@ -88,7 +92,7 @@ export const CalendarMonth: React.FC<CalendarMonthProps> = ({
               >
                 <Box
                   component="time"
-                  dateTime={date.toISOString().slice(0, 10)}
+                  dateTime={format(date, 'yyyy-MM-dd')}
                   aria-current={isToday(date) ? 'date' : undefined}
                   sx={{
                     fontSize: { xs: 14, md: 17 },
@@ -154,8 +158,8 @@ export const CalendarMonth: React.FC<CalendarMonthProps> = ({
                   sx={{
                     gridColumn: `${from + 1} / ${to + 2}`,
                     gridRow: lane + 2,
-                    ml: s.starts ? { xs: '3px', md: '8px' } : '-3px',
-                    mr: s.ends ? { xs: '3px', md: '8px' } : '-3px',
+                    ml: s.starts ? { xs: '3px', md: '8px' } : 0,
+                    mr: s.ends ? { xs: '3px', md: '8px' } : 0,
                     borderRadius: `${s.starts ? 8 : 0}px ${s.ends ? 8 : 0}px ${s.ends ? 8 : 0}px ${s.starts ? 8 : 0}px`,
                     background: color,
                     boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)',
@@ -177,7 +181,7 @@ export const CalendarMonth: React.FC<CalendarMonthProps> = ({
                     component="span"
                     sx={{ display: { xs: 'none', md: 'inline' } }}
                   >
-                    {to > from ? span.title : ''}
+                    {span.title}
                   </Box>
                 </Box>
               );

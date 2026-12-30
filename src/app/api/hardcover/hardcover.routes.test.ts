@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { NextRequest } from 'next/server';
+import { catalogue } from '@/server/hardcover/catalogue';
 import { GET as getAuthor } from './authors/[id]/route';
 import { POST as searchAuthors } from './authors/route';
 import { GET as getBook } from './[id]/route';
@@ -14,10 +15,6 @@ jest.mock('@/utils/logger', () => ({
     info: jest.fn(),
     debug: jest.fn(),
   },
-}));
-jest.mock('@/mapper/mapHardcoverToBookToBook', () => ({
-  mapHardcoverBookToBook: (raw: unknown) => ({ mapped: raw }),
-  mapHardcoverBooksToList: (raws: unknown[]) => raws,
 }));
 jest.mock('@/mapper/mapHardcoverAuthorToAuthor', () => ({
   mapRawAuthorToAuthor: (raw: unknown) => ({ author: raw }),
@@ -40,6 +37,7 @@ const json = async (response: Response) => [
 
 beforeEach(() => {
   jest.clearAllMocks();
+  catalogue.clear();
   global.fetch = fetchMock;
   process.env.HARDCOVER_API_URL = 'https://hardcover.test/graphql';
   process.env.HARDCOVER_API_TOKEN = 'token';
@@ -62,10 +60,9 @@ describe('GET /api/hardcover/[id]', () => {
 
   it('maps the book', async () => {
     fetchMock.mockResolvedValue(gql({ data: { books_by_pk: { id: 1 } } }));
-    expect(await json(await getBook(req, params('1')))).toEqual([
-      200,
-      { mapped: { id: 1 } },
-    ]);
+    const [status, book] = await json(await getBook(req, params('1')));
+    expect(status).toBe(200);
+    expect(book).toMatchObject({ id: '1', editions: [] });
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).variables).toEqual({
       id: 1,
     });
@@ -84,6 +81,11 @@ describe('GET /api/hardcover/[id]', () => {
 
   it.each([
     ['an HTTP error', failed(), 'Hardcover API failed: Service Unavailable'],
+    [
+      'an HTTP error without text',
+      new Response('', { status: 429 }),
+      'Hardcover API failed: 429',
+    ],
     ['a GraphQL error', gql({ errors: [{ message: 'bad' }] }), 'bad'],
     ['an empty GraphQL error', gql({ errors: [{}] }), 'GraphQL error'],
     ['no GraphQL error', gql({ errors: [] }), 'GraphQL error'],
@@ -228,113 +230,54 @@ describe('POST /api/hardcover/authors', () => {
 });
 
 describe('POST /api/hardcover (search)', () => {
+  const idsOf = async (body: unknown) => {
+    const [status, books] = await json(await searchBooks(post(body)));
+    expect(status).toBe(200);
+    return books.map((b: { id: string }) => b.id);
+  };
+
   it('rejects a body without ids or query', async () => {
     expect((await searchBooks(post({ ids: [] }))).status).toBe(400);
   });
 
   it.each([
-    ['books', { books: [{ id: 1 }] }, [{ id: 1 }]],
     [
       'array results',
       { search: { results: [{ document: { id: 1 } }, { id: 2 }] } },
-      [{ id: 1 }, { id: 2 }],
+      ['1', '2'],
     ],
     [
       'hits',
       { search: { results: { hits: [{ document: { id: 1 } }, { id: 2 }] } } },
-      [{ id: 1 }, { id: 2 }],
+      ['1', '2'],
     ],
     ['empty results', { search: { results: {} } }, []],
-    ['a single book', { books_by_pk: { id: 1 } }, [{ id: 1 }]],
-    ['nothing', {}, []],
-  ])('reads %s from a query', async (_, data, expected) => {
+    ['nothing', undefined, []],
+  ])('reads %s', async (_, data, expected) => {
     fetchMock.mockResolvedValue(gql({ data }));
-    expect(await json(await searchBooks(post({ query: 'dune' })))).toEqual([
-      200,
-      expected,
-    ]);
+    expect(await idsOf({ query: 'dune' })).toEqual(expected);
   });
 
-  it('reads a response without data', async () => {
-    fetchMock.mockResolvedValue(gql({}));
-    expect((await json(await searchBooks(post({ query: 'dune' }))))[1]).toEqual(
-      []
+  it('gives each book only its chosen edition', async () => {
+    fetchMock.mockImplementation(async (_, init) =>
+      gql({
+        data: init.body.includes('GetEditionsByIds')
+          ? { editions: [{ id: 10, title: 'Circe (es)' }] }
+          : { books: [{ id: 1 }, { id: 2 }] },
+      })
     );
-  });
-
-  it.each([
-    [failed(), 'Hardcover API failed: Service Unavailable'],
-    [gql({ errors: [{ message: 'bad' }] }), 'bad'],
-    [gql({ errors: [] }), 'GraphQL error'],
-  ])('answers 500 when the query fails', async (response, message) => {
-    fetchMock.mockResolvedValue(response);
-    expect(await json(await searchBooks(post({ query: 'dune' })))).toEqual([
-      500,
-      { error: message },
-    ]);
-  });
-
-  it('fetches ids in batches of 50', async () => {
-    const ids = Array.from({ length: 51 }, (_, i) => String(i + 1));
-    fetchMock
-      .mockResolvedValueOnce(gql({ data: { books: [{ id: 1 }] } }))
-      .mockResolvedValueOnce(gql({ data: { books_by_pk: { id: 51 } } }));
-    const [status, body] = await json(await searchBooks(post({ ids })));
-    expect(status).toBe(200);
-    expect(body).toEqual([{ id: 1 }, { id: 51 }]);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body).variables).toEqual({
-      ids: [51],
-    });
-  });
-
-  it.each([
-    [
-      'array results',
-      { search: { results: [{ document: { id: 1 } }, { id: 2 }] } },
-      2,
-    ],
-    [
-      'hits',
-      { search: { results: { hits: [{ document: { id: 1 } }, { id: 2 }] } } },
-      2,
-    ],
-    ['empty results', { search: { results: {} } }, 0],
-    ['nothing', {}, 0],
-  ])('reads %s from an id batch', async (_, data, count) => {
-    fetchMock.mockResolvedValue(gql({ data }));
-    const [, body] = await json(await searchBooks(post({ ids: ['1'] })));
-    expect(body).toHaveLength(count);
-  });
-
-  it('reads a batch response without data', async () => {
-    fetchMock.mockResolvedValue(gql({}));
-    const [, body] = await json(await searchBooks(post({ ids: ['1'] })));
-    expect(body).toEqual([]);
-  });
-
-  it.each([
-    [failed(), 'Hardcover API failed: Service Unavailable'],
-    [gql({ errors: [{ message: 'bad' }] }), 'bad'],
-    [gql({ errors: [] }), 'GraphQL error'],
-  ])('answers 500 when a batch fails', async (response, message) => {
-    fetchMock.mockResolvedValue(response);
-    expect(await json(await searchBooks(post({ ids: ['1'] })))).toEqual([
-      500,
-      { error: message },
+    const [, books] = await json(
+      await searchBooks(post({ ids: ['2', '1'], editions: { '1': '10' } }))
+    );
+    expect(books).toMatchObject([
+      { id: '2', editions: [] },
+      { id: '1', editions: [{ id: 10, title: 'Circe (es)' }] },
     ]);
   });
 
   it('returns only the covers that exist', async () => {
     fetchMock.mockResolvedValue(
-      gql({
-        data: {
-          books: [
-            { id: 1, image: { url: 'a.jpg' } },
-            { id: 2, image: null },
-          ],
-        },
-      })
+      gql({ data: { books: [{ id: 1, image: { url: 'a.jpg' } }, { id: 2 }] } })
     );
     expect(
       await json(await searchBooks(post({ covers: true, ids: ['1', 'x', 2] })))
@@ -348,18 +291,12 @@ describe('POST /api/hardcover (search)', () => {
     [failed(), 'Hardcover API failed: Service Unavailable'],
     [gql({ errors: [{ message: 'bad' }] }), 'bad'],
     [gql({ errors: [] }), 'GraphQL error'],
-  ])('answers 500 when covers fail', async (response, message) => {
+  ])('answers 500 when Hardcover fails', async (response, message) => {
     fetchMock.mockResolvedValue(response);
-    expect(
-      await json(await searchBooks(post({ covers: true, ids: ['1'] })))
-    ).toEqual([500, { error: message }]);
-  });
-
-  it('answers an empty map without books', async () => {
-    fetchMock.mockResolvedValue(gql({}));
-    expect(
-      (await json(await searchBooks(post({ covers: true, ids: ['1'] }))))[1]
-    ).toEqual({});
+    expect(await json(await searchBooks(post({ query: 'dune' })))).toEqual([
+      500,
+      { error: message },
+    ]);
   });
 
   it('reports a thrown non-error', async () => {

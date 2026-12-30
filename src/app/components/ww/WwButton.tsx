@@ -26,19 +26,20 @@ const look: Record<Variant, object> = {
     background: WW.purple,
     color: '#fff',
     border: 0,
+    boxShadow: '0 4px 20px rgba(147,51,234,.35)',
     '&:hover': { background: WW.purpleHover },
   },
   outline: {
     background: 'transparent',
     color: WW.ink,
-    border: `1.5px solid ${WW.lineStrong}`,
+    border: '1.5px solid rgba(168,85,247,.35)',
     '&:hover': { borderColor: WW.lilac },
   },
   soft: {
     background: WW.raised,
     color: WW.ink,
     border: 0,
-    '&:hover': { background: '#231F2B' },
+    '&:hover': { background: WW.raised },
   },
   ghost: {
     background: 'transparent',

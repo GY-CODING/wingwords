@@ -1,5 +1,5 @@
 import { WwAvatar } from '@/app/components/ww/WwAvatar';
-import { WW } from '@/app/components/ww/tokens';
+import { cardSx, GLOW_ON, WW } from '@/app/components/ww/tokens';
 import { Box } from '@mui/material';
 import Link from 'next/link';
 import React from 'react';
@@ -19,11 +19,10 @@ export const PersonCard: React.FC<PersonCardProps> = ({ person, children }) => (
       gap: 2,
       minWidth: 0,
       p: 2,
-      borderRadius: '24px',
-      background: WW.surface,
+      ...cardSx,
       fontFamily: WW.serif,
-      transition: 'background-color .2s',
-      '&:hover': { background: WW.surfaceHover },
+      transition: 'box-shadow .2s',
+      '&:hover': { boxShadow: GLOW_ON },
     }}
   >
     <WwAvatar name={person.username} src={person.picture} size={64} />

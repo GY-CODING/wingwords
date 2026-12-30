@@ -2,51 +2,55 @@
 
 import { WwAvatar } from '@/app/components/ww/WwAvatar';
 import { WwButton } from '@/app/components/ww/WwButton';
+import { CoverBones } from '@/app/components/ww/skeletons/CoverBones';
+import { WwBone, WwBoneLines } from '@/app/components/ww/WwBone';
 import { WwCover } from '@/app/components/ww/WwCover';
 import { WwSection } from '@/app/components/ww/WwSection';
 import { displaySx, pageSx, pressSx, WW } from '@/app/components/ww/tokens';
 import { ListCoverFan } from '@/app/profile/components/ListCard/ListCoverFan';
 import { useAuthor } from '@/hooks/useAuthor';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Box, Skeleton } from '@mui/material';
+import { Box } from '@mui/material';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
 const STEP = 24;
-const bone = { bgcolor: WW.surface } as const;
+const BOOKS_GRID_SX = {
+  display: 'grid',
+  gridTemplateColumns: {
+    xs: 'repeat(2, minmax(0,1fr))',
+    sm: 'repeat(auto-fill, minmax(170px, 1fr))',
+  },
+  gap: { xs: '24px 16px', md: '40px 28px' },
+} as const;
 
 function AuthorSkeleton() {
   return (
-    <Box sx={{ ...pageSx, pt: { xs: 5, md: 10 } }}>
-      <Skeleton variant="circular" width={140} height={140} sx={bone} />
-      <Skeleton
-        variant="text"
-        width="50%"
-        height={88}
-        sx={{ ...bone, mt: 3 }}
-      />
-      <Skeleton variant="text" width="70%" height={28} sx={bone} />
+    <Box aria-busy="true" sx={{ width: '100%', pb: { xs: 14, md: 15 } }}>
       <Box
         sx={{
+          ...pageSx,
+          pt: { xs: 5, md: 10 },
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-          gap: 3,
-          mt: 8,
+          gridTemplateColumns: { xs: '1fr', md: '200px minmax(0,1fr)' },
+          gap: { xs: 3, md: 6 },
+          alignItems: 'start',
         }}
       >
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton
-            key={i}
-            variant="rounded"
-            sx={{
-              ...bone,
-              aspectRatio: '2 / 3',
-              height: 'auto',
-              borderRadius: '8px',
-            }}
-          />
-        ))}
+        <WwBone
+          r="50%"
+          sx={{ width: { xs: 120, md: 180 }, height: { xs: 120, md: 180 } }}
+        />
+        <Box sx={{ maxWidth: 820 }}>
+          <WwBone w="75%" r={14} sx={{ height: { xs: 46, md: 78 } }} />
+          <WwBone w={170} h={20} sx={{ mt: 2 }} />
+          <WwBoneLines lines={5} h={18} gap={1.75} sx={{ mt: 3 }} />
+        </Box>
+      </Box>
+      <Box sx={{ ...pageSx, pt: { xs: 8, md: 12 } }}>
+        <WwBone w={200} h={48} r={12} sx={{ mb: 4 }} />
+        <CoverBones count={12} gridSx={BOOKS_GRID_SX} />
       </Box>
     </Box>
   );
@@ -202,16 +206,7 @@ export default function AuthorPage() {
           </Box>
         ) : (
           <>
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: 'repeat(2, minmax(0,1fr))',
-                  sm: 'repeat(auto-fill, minmax(170px, 1fr))',
-                },
-                gap: { xs: '24px 16px', md: '40px 28px' },
-              }}
-            >
+            <Box sx={BOOKS_GRID_SX}>
               {books.slice(0, shown).map((b) => (
                 <Box
                   key={b.id}

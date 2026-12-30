@@ -120,7 +120,7 @@ export function ActivityLikesDialog({
             mx: 'auto',
             flexShrink: 0,
             borderRadius: 999,
-            background: 'rgba(255, 255, 255, 0.2)',
+            background: 'rgba(192,132,252,0.2)',
           }}
         />
         {content}

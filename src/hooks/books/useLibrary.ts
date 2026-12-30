@@ -1,4 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useGyCodingUser } from '@/contexts/GyCodingUserContext';
+import { DEFAULT_LIBRARY_PAGE_SIZE } from '@/lib/apiRoutes';
+import { librarySnapshot } from './librarySnapshot';
 import useMergedBooksIncremental from './useMergedBooksIncremental';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -26,12 +29,15 @@ interface UseLibraryResult {
  *   directly from the Redux store — zero extra network requests.
  * - If the userId changes (e.g. viewing another user's profile) the store is
  *   bypassed and a fresh fetch is triggered.
+ * - The own library is shown from this browser while the real one loads.
  */
 export default function useLibrary(
   userId?: string,
-  pageSize = 50
+  pageSize = DEFAULT_LIBRARY_PAGE_SIZE
 ): UseLibraryResult {
   const dispatch = useAppDispatch();
+  const { user } = useGyCodingUser();
+  const isOwn = !!userId && user?.id === userId;
   const { books, status } = useAppSelector((s) => s.library);
   const isCacheValid = useAppSelector((s) =>
     selectIsLibraryCacheValid(s, userId ?? null)
@@ -70,6 +76,20 @@ export default function useLibrary(
     status,
     dispatch,
   ]);
+
+  useEffect(() => {
+    if (isOwn && isCacheValid) librarySnapshot.save(userId, books);
+  }, [isOwn, isCacheValid, userId, books]);
+
+  const isWaiting = isOwn && !isCacheValid && (!fetchDone || !!error);
+  const saved = useMemo(
+    () => (isWaiting ? librarySnapshot.read(userId) : []),
+    [isWaiting, userId]
+  );
+
+  if (saved.length > 0) {
+    return { data: saved, isLoading: false, isDone: true, error: null };
+  }
 
   if (isCacheValid) {
     return { data: books, isLoading: false, isDone: true, error: null };

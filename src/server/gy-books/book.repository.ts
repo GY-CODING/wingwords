@@ -13,6 +13,10 @@ const getPublicBook = (bookId: string) =>
     auth: EAuthMode.NONE,
   });
 
+/** The iOS app reads the libraries with this same size. */
+const EDITIONS_PAGE_SIZE = 200;
+const EDITIONS_MAX_PAGES = 25;
+
 export const bookRepository = {
   /**
    * Book with the viewer's reading data when there is a session.
@@ -45,6 +49,22 @@ export const bookRepository = {
       auth: EAuthMode.OPTIONAL,
       query: { page, size },
     });
+  },
+
+  /** `{ [bookId]: editionId }` of the books whose edition the reader chose. */
+  async editionsByProfile(profileId: string): Promise<Record<string, string>> {
+    const editions: Record<string, string> = {};
+    for (let page = 0; page < EDITIONS_MAX_PAGES; page++) {
+      const books = await this.listByProfile(profileId, {
+        page,
+        size: EDITIONS_PAGE_SIZE,
+      });
+      for (const { id, userData } of books) {
+        if (userData?.editionId) editions[id] = userData.editionId;
+      }
+      if (books.length < EDITIONS_PAGE_SIZE) break;
+    }
+    return editions;
   },
 
   updateUserData(bookId: string, userData: Partial<UserData>): Promise<Book> {

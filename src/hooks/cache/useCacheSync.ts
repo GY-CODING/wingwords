@@ -29,6 +29,15 @@ const hasId = (id: string | number) => (b: { id: string | number }) =>
 const isOtherBook = (id: string) => (b: { id: string | number }) =>
   String(b.id) !== id;
 
+/** The library keeps one edition per book: a popular one has hundreds. */
+const withChosenEdition = (book: SavedBook): SavedBook =>
+  book.editions
+    ? {
+        ...book,
+        editions: book.editions.filter(hasId(book.userData?.editionId ?? '')),
+      }
+    : book;
+
 const mergeBook = (current: HardcoverBook, book: SavedBook) => ({
   ...current,
   ...book,
@@ -96,8 +105,9 @@ export function useCacheSync(): CacheSync {
     };
 
     return {
-      async bookSaved(book) {
+      async bookSaved(saved) {
         if (!ownId) return;
+        const book = withChosenEdition(saved);
         const { library } = store.getState();
         const current = library.books.find(hasId(book.id));
         let merged: HardcoverBook;

@@ -1,9 +1,12 @@
 'use client';
 
+import { WwBone, WwBoneLines } from '@/app/components/ww/WwBone';
+import { WwRing } from '@/app/components/ww/WwRing';
 import { WwStars } from '@/app/components/ww/WwStars';
 import { WwCover } from '@/app/components/ww/WwCover';
 import { cardSx, pressSx, WW } from '@/app/components/ww/tokens';
 import HardcoverBook from '@/domain/HardcoverBook';
+import { FriendActivity } from '@/hooks/activities/useFriendsActivityFeed';
 import { useReadingGoal } from '@/hooks/useReadingGoal';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { Box } from '@mui/material';
@@ -15,6 +18,7 @@ import {
   goalPace,
   recentlyFinished,
 } from '../../utils/homeData';
+import { HomeReading } from './HomeReading';
 
 const h2 = {
   m: '0 0 16px',
@@ -22,12 +26,6 @@ const h2 = {
   fontWeight: 600,
   fontSize: 24,
   color: WW.ink,
-} as const;
-const note = {
-  m: '14px 0 0',
-  fontFamily: WW.serif,
-  fontSize: 15,
-  color: WW.mute,
 } as const;
 
 const GoalCard: React.FC<{ books: HardcoverBook[]; now: Date }> = ({
@@ -39,7 +37,7 @@ const GoalCard: React.FC<{ books: HardcoverBook[]; now: Date }> = ({
   const [editing, setEditing] = useState(false);
   const done = finishedInYear(books, now.getFullYear());
   const pace = goalPace(done, goal, now);
-  const ratio = Math.min(1, done / goal);
+  const ratio = done / goal;
   const left = Math.max(0, goal - done);
   const paceText =
     pace > 0
@@ -54,46 +52,11 @@ const GoalCard: React.FC<{ books: HardcoverBook[]; now: Date }> = ({
       aria-labelledby="goal-title"
       sx={{ ...cardSx, p: 3.5, display: 'flex', alignItems: 'center', gap: 3 }}
     >
-      <svg
-        width="116"
-        height="116"
-        viewBox="0 0 120 120"
-        role="img"
-        aria-label={t('dashboard.goal.ring', { done, goal })}
-        style={{ flexShrink: 0 }}
-      >
-        <circle
-          cx="60"
-          cy="60"
-          r="50"
-          fill="none"
-          stroke={WW.track}
-          strokeWidth="10"
-        />
-        <circle
-          cx="60"
-          cy="60"
-          r="50"
-          fill="none"
-          stroke={WW.purple}
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeDasharray={`${ratio * 314} 314`}
-          transform="rotate(-90 60 60)"
-          style={{ transition: `stroke-dasharray .8s ${WW.ease}` }}
-        />
-        <text
-          x="60"
-          y="68"
-          textAnchor="middle"
-          fontFamily={WW.serif}
-          fontSize="28"
-          fontWeight="600"
-          fill={WW.ink}
-        >
-          {done}
-        </text>
-      </svg>
+      <WwRing
+        ratio={ratio}
+        text={String(done)}
+        label={t('dashboard.goal.ring', { done, goal })}
+      />
       <Box sx={{ minWidth: 0 }}>
         <Box component="h2" id="goal-title" sx={{ ...h2, mb: 0.75 }}>
           {t('dashboard.goal.title', { year: now.getFullYear() })}
@@ -173,7 +136,7 @@ const MonthCard: React.FC<{ books: HardcoverBook[]; now: Date }> = ({
   books,
   now,
 }) => {
-  const { t, locale } = useTranslation();
+  const { locale } = useTranslation();
   const days = useMemo(
     () => finishedByDay(books, now.getFullYear(), now.getMonth()),
     [books, now]
@@ -227,7 +190,13 @@ const MonthCard: React.FC<{ books: HardcoverBook[]; now: Date }> = ({
               component={Link}
               href={`/books/${b.id}`}
               aria-label={`${n}: ${b.title}`}
-              sx={{ ...cell, background: b.color, color: '#fff', ...pressSx }}
+              sx={{
+                ...cell,
+                background: b.color,
+                color: '#fff',
+                textDecoration: 'none',
+                ...pressSx,
+              }}
             >
               {b.coverUrl && (
                 <Box
@@ -259,7 +228,7 @@ const MonthCard: React.FC<{ books: HardcoverBook[]; now: Date }> = ({
               key={n}
               sx={{
                 ...cell,
-                background: today ? 'rgba(147,51,234,.25)' : '#19161E',
+                background: today ? 'rgba(147,51,234,.25)' : WW.raised,
                 color: today ? '#fff' : WW.faint,
               }}
             >
@@ -267,9 +236,6 @@ const MonthCard: React.FC<{ books: HardcoverBook[]; now: Date }> = ({
             </Box>
           );
         })}
-      </Box>
-      <Box component="p" sx={note}>
-        {t('dashboard.month.hint')}
       </Box>
     </Box>
   );
@@ -319,18 +285,60 @@ const RecentCard: React.FC<{ books: HardcoverBook[] }> = ({ books }) => {
   );
 };
 
-export const HomeAside: React.FC<{ books: HardcoverBook[] }> = ({ books }) => {
+const GoalBone: React.FC = () => (
+  <Box
+    aria-busy="true"
+    sx={{ ...cardSx, p: 3.5, display: 'flex', alignItems: 'center', gap: 3 }}
+  >
+    <WwBone w={112} h={112} r="50%" />
+    <Box sx={{ flex: 1 }}>
+      <WwBone w="80%" h={24} />
+      <WwBoneLines lines={2} sx={{ mt: 1.75 }} />
+    </Box>
+  </Box>
+);
+
+const RecentBone: React.FC = () => (
+  <Box aria-busy="true" sx={{ ...cardSx, p: 3.5 }}>
+    <WwBone w={190} h={24} sx={{ mb: 2 }} />
+    <Box sx={{ display: 'flex', gap: 1.5 }}>
+      {[0, 1, 2].map((i) => (
+        <WwBone key={i} r={6} sx={{ flex: 1, aspectRatio: '2 / 3' }} />
+      ))}
+    </Box>
+  </Box>
+);
+
+interface HomeAsideProps {
+  books: HardcoverBook[];
+  reading: HardcoverBook[];
+  activities: FriendActivity[];
+  isLoading: boolean;
+}
+
+export const HomeAside: React.FC<HomeAsideProps> = ({
+  books,
+  reading,
+  activities,
+  isLoading,
+}) => {
   const { t } = useTranslation();
   const now = useMemo(() => new Date(), []);
+  const waiting = isLoading && books.length === 0;
   return (
     <Box
       component="aside"
-      aria-label={t('dashboard.aside.label')}
+      aria-label={t('dashboard.side.you')}
       sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}
     >
-      <GoalCard books={books} now={now} />
+      <HomeReading
+        books={reading}
+        activities={activities}
+        isLoading={isLoading}
+      />
+      {waiting ? <GoalBone /> : <GoalCard books={books} now={now} />}
       <MonthCard books={books} now={now} />
-      <RecentCard books={books} />
+      {waiting ? <RecentBone /> : <RecentCard books={books} />}
     </Box>
   );
 };

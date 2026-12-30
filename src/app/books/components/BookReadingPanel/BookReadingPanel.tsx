@@ -33,7 +33,7 @@ interface BookReadingPanelProps extends BookRatingProps {
 const DATE_FIELD_SX = {
   flex: 1,
   '& .MuiOutlinedInput-root': {
-    background: 'rgba(255,255,255,0.05)',
+    background: 'rgba(192,132,252,0.09)',
     borderRadius: '10px',
     colorScheme: 'dark',
     '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },

@@ -1,5 +1,6 @@
 'use client';
 
+import { LikeHeart } from '@/app/components/ww/LikeHeart';
 import { WwAvatar } from '@/app/components/ww/WwAvatar';
 import { WwCover } from '@/app/components/ww/WwCover';
 import { WwStars } from '@/app/components/ww/WwStars';
@@ -10,6 +11,7 @@ import {
   formatRelativeDateI18n,
   translateActivityMessage,
 } from '@/hooks/activities/utils/activityHelpers';
+import type { ActivityLook } from '@/domain/activityLook.model';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
 import { Box } from '@mui/material';
 import Link from 'next/link';
@@ -18,13 +20,14 @@ import { activityTitle, splitActivityText } from '../../utils/homeData';
 
 interface FeedItemProps {
   activity: FriendActivity;
-  coverUrl?: string;
+  /** The book in the edition the friend reads. */
+  look?: ActivityLook;
   currentUserId?: string;
   onLike: (activityId: string, profileId: string) => Promise<string[] | null>;
 }
 
 export const FeedItem = React.memo<FeedItemProps>(
-  ({ activity, coverUrl, currentUserId, onLike }) => {
+  ({ activity, look, currentUserId, onLike }) => {
     const { t, locale } = useTranslation();
     const [likes, setLikes] = useState<string[]>(activity.likes ?? []);
     const [busy, setBusy] = useState(false);
@@ -38,6 +41,7 @@ export const FeedItem = React.memo<FeedItemProps>(
       activity.username,
       title
     );
+    const shownTitle = look?.title || title || '';
     const rating = extractRating(activity.message);
     const review = extractReview(activity.message);
     const userHref = `/users/${activity.userId || activity.profileId}`;
@@ -64,29 +68,41 @@ export const FeedItem = React.memo<FeedItemProps>(
           ...hoverCardSx,
           display: 'grid',
           gridTemplateColumns: {
-            xs: '40px minmax(0,1fr) 52px',
-            sm: '48px minmax(0,1fr) 64px',
+            xs: '44px minmax(0,1fr) 68px',
+            sm: '56px minmax(0,1fr) 92px',
           },
           gap: { xs: 1.5, sm: 2.25 },
           alignItems: 'start',
-          p: { xs: 2, sm: 2.5 },
+          p: { xs: 2, sm: 3 },
         }}
       >
         <Box
           component={Link}
           href={userHref}
           aria-label={name}
-          sx={{ borderRadius: '50%', ...pressSx }}
+          sx={{ borderRadius: '50%', textDecoration: 'none', ...pressSx }}
         >
-          <WwAvatar name={name} src={activity.userPicture} size={44} />
+          <WwAvatar
+            name={name}
+            src={activity.userPicture}
+            size={52}
+            sx={{ width: { xs: 44, sm: 52 }, height: { xs: 44, sm: 52 } }}
+          />
         </Box>
-        <Box sx={{ minWidth: 0 }}>
+        <Box
+          sx={{
+            minWidth: 0,
+            alignSelf: 'stretch',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           <Box
             component="p"
             sx={{
               m: 0,
               fontFamily: WW.serif,
-              fontSize: { xs: 16, sm: 18 },
+              fontSize: { xs: 17, sm: 20 },
               lineHeight: 1.45,
               color: WW.ink,
             }}
@@ -117,7 +133,7 @@ export const FeedItem = React.memo<FeedItemProps>(
                   '&:hover': { color: WW.lilac },
                 }}
               >
-                {parts.title}
+                {shownTitle}
               </Box>
             )}
             {parts.after}
@@ -128,7 +144,7 @@ export const FeedItem = React.memo<FeedItemProps>(
               sx={{
                 m: '10px 0 0',
                 fontFamily: WW.serif,
-                fontSize: 17,
+                fontSize: { xs: 16, sm: 18 },
                 fontStyle: 'italic',
                 lineHeight: 1.5,
                 color: WW.soft,
@@ -142,8 +158,9 @@ export const FeedItem = React.memo<FeedItemProps>(
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
-              gap: 1.75,
-              mt: 1.5,
+              gap: { xs: 1, sm: 1.75 },
+              mt: 'auto',
+              pt: 2,
             }}
           >
             {rating !== null && (
@@ -151,49 +168,20 @@ export const FeedItem = React.memo<FeedItemProps>(
             )}
             <Box
               component="span"
-              sx={{ fontFamily: WW.serif, fontSize: 14, color: WW.faint }}
+              sx={{ fontFamily: WW.serif, fontSize: 15, color: WW.mute }}
             >
               {formatRelativeDateI18n(activity.date, locale)}
             </Box>
-            <Box
-              component="button"
-              type="button"
-              onClick={toggle}
-              aria-pressed={liked}
-              aria-label={t('dashboard.feed.likeCount', {
-                count: likes.length,
-              })}
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.75,
-                minHeight: 36,
-                px: 1.5,
-                borderRadius: '14px',
-                border: 0,
-                background: liked ? 'rgba(147,51,234,.2)' : WW.raised,
-                color: liked ? WW.lavender : WW.soft,
-                font: `14px ${WW.serif}`,
-                cursor: currentUserId ? 'pointer' : 'default',
-                ...pressSx,
-              }}
-            >
-              <svg
-                className={popped && liked ? 'ww-pop' : undefined}
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"
-                  fill={liked ? 'currentColor' : 'none'}
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              {likes.length}
+            <Box sx={{ ml: 'auto' }}>
+              <LikeHeart
+                count={likes.length}
+                liked={liked}
+                popped={popped}
+                disabled={!currentUserId}
+                ariaPressed={liked}
+                onClick={toggle}
+                label={t('dashboard.feed.likeCount', { count: likes.length })}
+              />
             </Box>
           </Box>
         </Box>
@@ -201,10 +189,10 @@ export const FeedItem = React.memo<FeedItemProps>(
           <Box
             component={Link}
             href={`/books/${activity.bookId}`}
-            aria-label={title ?? ''}
+            aria-label={shownTitle}
             sx={{ ...pressSx, borderRadius: '5px' }}
           >
-            <WwCover src={coverUrl} title={title ?? ''} width="100%" />
+            <WwCover src={look?.coverUrl} title={shownTitle} width="100%" />
           </Box>
         ) : (
           <span />

@@ -72,7 +72,7 @@ export function ReadingProgress({
           gridTemplateColumns: '1fr 1fr',
           p: '3px',
           borderRadius: '11px',
-          background: 'rgba(255,255,255,0.05)',
+          background: 'rgba(192,132,252,0.09)',
         }}
       >
         <ButtonBase
@@ -104,7 +104,7 @@ export function ReadingProgress({
             mx: 1,
             width: 'auto',
             '& .MuiSlider-rail': {
-              background: 'rgba(255,255,255,0.12)',
+              background: 'rgba(192,132,252,0.2)',
               opacity: 1,
             },
             '& .MuiSlider-thumb': {

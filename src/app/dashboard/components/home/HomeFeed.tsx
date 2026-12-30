@@ -1,20 +1,30 @@
 'use client';
 
+import { FriendStrip } from '@/app/components/ww/FriendStrip';
+import {
+  FeedItemBone,
+  FriendStripBone,
+} from '@/app/components/ww/skeletons/FeedBones';
 import { WwPills } from '@/app/components/ww/WwPills';
 import { WwSection } from '@/app/components/ww/WwSection';
 import { cardSx, WW } from '@/app/components/ww/tokens';
 import { WwButton } from '@/app/components/ww/WwButton';
 import { useActivityLike } from '@/hooks/activities/useActivityLike';
 import { FriendActivity } from '@/hooks/activities/useFriendsActivityFeed';
+import { ActivityLook, readBookKey } from '@/domain/activityLook.model';
 import { useTranslation } from '@/lib/i18n/I18nProvider';
-import { Box, Skeleton } from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
-import { FeedFilter, matchesFeedFilter } from '../../utils/homeData';
+import { Box } from '@mui/material';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  activeFriends,
+  FeedFilter,
+  matchesFeedFilter,
+} from '../../utils/homeData';
 import { FeedItem } from './FeedItem';
 
 interface HomeFeedProps {
   activities: FriendActivity[];
-  covers: Record<string, string>;
+  looks: Record<string, ActivityLook>;
   isLoading: boolean;
   currentUserId?: string;
   loadMore?: () => void;
@@ -24,7 +34,7 @@ interface HomeFeedProps {
 
 export const HomeFeed: React.FC<HomeFeedProps> = ({
   activities,
-  covers,
+  looks,
   isLoading,
   currentUserId,
   loadMore,
@@ -36,6 +46,10 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({
   const [filter, setFilter] = useState<FeedFilter>('all');
   const sentinel = useRef<HTMLDivElement>(null);
   const shown = activities.filter((a) => matchesFeedFilter(a.message, filter));
+
+  const waiting = isLoading && activities.length === 0;
+
+  const friends = useMemo(() => activeFriends(activities, 12), [activities]);
 
   useEffect(() => {
     const el = sentinel.current;
@@ -52,7 +66,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({
     <WwSection
       id="feed-title"
       title={t('dashboard.feed.title')}
-      size="md"
+      heading="h1"
       action={
         <WwPills
           label={t('dashboard.feed.filter')}
@@ -67,21 +81,24 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({
         />
       }
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-        {isLoading && activities.length === 0
-          ? Array.from({ length: 4 }, (_, i) => (
-              <Skeleton
-                key={i}
-                variant="rounded"
-                height={132}
-                sx={{ bgcolor: WW.surface, borderRadius: '24px' }}
-              />
-            ))
+      {waiting && (
+        <Box sx={{ mt: -2, mb: 2 }}>
+          <FriendStripBone />
+        </Box>
+      )}
+      {friends.length > 1 && (
+        <Box sx={{ mt: -2, mb: 2 }}>
+          <FriendStrip people={friends} label={t('dashboard.friends.recent')} />
+        </Box>
+      )}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
+        {waiting
+          ? Array.from({ length: 4 }, (_, i) => <FeedItemBone key={i} />)
           : shown.map((a) => (
               <FeedItem
                 key={a.activityId ?? `${a.userId}-${String(a.date)}`}
                 activity={a}
-                coverUrl={a.bookId ? covers[a.bookId] : undefined}
+                look={looks[readBookKey(a)]}
                 currentUserId={currentUserId}
                 onLike={toggleLike}
               />
@@ -117,13 +134,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({
           </Box>
         )}
         <div ref={sentinel} />
-        {isLoadingMore && (
-          <Skeleton
-            variant="rounded"
-            height={132}
-            sx={{ bgcolor: WW.surface, borderRadius: '24px' }}
-          />
-        )}
+        {isLoadingMore && <FeedItemBone />}
       </Box>
     </WwSection>
   );

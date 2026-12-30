@@ -114,8 +114,56 @@ export function activityTitle(message: string): string | null {
   return /"([^"]+)"/.exec(message)?.[1] ?? null;
 }
 
-export function greetingKey(hour: number): 'morning' | 'afternoon' | 'evening' {
-  if (hour >= 6 && hour < 14) return 'morning';
-  if (hour >= 14 && hour < 21) return 'afternoon';
-  return 'evening';
+interface ActivityAuthor {
+  profileId: string;
+  username: string | null;
+  userPicture: string | null;
+}
+
+/** Who has done something lately, latest first and each one once. */
+export function activeFriends(activities: ActivityAuthor[], limit: number) {
+  const seen = new Map<
+    string,
+    { id: string; name: string; picture: string | null }
+  >();
+  for (const { profileId, username, userPicture } of activities) {
+    if (seen.size === limit) break;
+    if (!username || seen.has(profileId)) continue;
+    seen.set(profileId, {
+      id: profileId,
+      name: username,
+      picture: userPicture,
+    });
+  }
+  return [...seen.values()];
+}
+
+const READ_IT = [
+  ActivityType.FINISHED,
+  ActivityType.RATED,
+  ActivityType.REVIEWED,
+];
+const READING_IT = [ActivityType.STARTED, ActivityType.PROGRESS];
+
+/** Friends who have read this book or are on it, by the last thing they did. */
+export function friendsOnBook(
+  activities: (ActivityAuthor & { message: string; bookId?: string })[],
+  bookId: string,
+  limit: number
+) {
+  const about = activities.filter((a) => {
+    const type = getActivityType(a.message);
+    return (
+      a.bookId === bookId &&
+      (READ_IT.includes(type) || READING_IT.includes(type))
+    );
+  });
+  return activeFriends(about, limit).map((friend) => ({
+    ...friend,
+    done: about.some(
+      (a) =>
+        a.profileId === friend.id &&
+        READ_IT.includes(getActivityType(a.message))
+    ),
+  }));
 }

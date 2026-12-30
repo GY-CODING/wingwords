@@ -13,6 +13,8 @@ import React from 'react';
 
 interface ShelfBookCardProps {
   book: SceneBook;
+  /** Opposite the book, which would end up behind the card. */
+  side: 'left' | 'right';
   review: string | null;
   onReview: () => void;
   onClose: () => void;
@@ -26,6 +28,7 @@ const fmt = (n: number) =>
 
 export const ShelfBookCard: React.FC<ShelfBookCardProps> = ({
   book,
+  side,
   review,
   onReview,
   onClose,
@@ -41,9 +44,9 @@ export const ShelfBookCard: React.FC<ShelfBookCardProps> = ({
       className="ww-in"
       sx={{
         position: 'absolute',
-        right: 'clamp(16px, 4vw, 48px)',
-        bottom: 32,
-        width: 'min(340px, calc(100% - 32px))',
+        [side]: 0,
+        bottom: 0,
+        width: { xs: '100%', sm: 320 },
         boxSizing: 'border-box',
         p: 2.75,
         borderRadius: '24px',

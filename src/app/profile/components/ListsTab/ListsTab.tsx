@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, Skeleton, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { WwButton } from '@/app/components/ww/WwButton';
 import { WW } from '@/app/components/ww/tokens';
 import { useLists } from '@/hooks/useLists';
@@ -11,7 +11,12 @@ import { ListCard } from '../ListCard/ListCard';
 import { CreateListModal } from '../CreateListModal/CreateListModal';
 import { EmptyShelf } from '@/app/components/ww/EmptyShelf';
 import { LibraryIcon } from '../Library/icons';
-import { LIST_CARD_SX, SortableListsGrid } from './SortableListsGrid';
+import { ListCardBones } from '@/app/components/ww/skeletons/ListCardBones';
+import {
+  LIST_CARD_SX,
+  LISTS_GRID_SX,
+  SortableListsGrid,
+} from './SortableListsGrid';
 
 interface ListsTabProps {
   isOwnProfile: boolean;
@@ -52,27 +57,7 @@ function OwnLists() {
     setModalOpen(false);
   };
 
-  if (isLoading) {
-    return (
-      <Box
-        aria-busy="true"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-          gap: 3,
-        }}
-      >
-        {[0, 1].map((i) => (
-          <Skeleton
-            key={i}
-            variant="rounded"
-            height={250}
-            sx={{ bgcolor: WW.surface, borderRadius: '24px' }}
-          />
-        ))}
-      </Box>
-    );
-  }
+  if (isLoading) return <ListCardBones />;
 
   return (
     <>
@@ -90,7 +75,7 @@ function OwnLists() {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 2,
-              mb: 2,
+              mb: 3,
             }}
           >
             <Typography
@@ -138,7 +123,7 @@ interface ListsGridProps {
 
 function ListsGrid({ lists, getHref }: Readonly<ListsGridProps>) {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+    <Box sx={LISTS_GRID_SX}>
       {lists.map((list) => (
         <Box
           key={list.id}

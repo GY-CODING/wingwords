@@ -9,6 +9,8 @@ interface WwSectionProps {
   action?: React.ReactNode;
   children: React.ReactNode;
   size?: 'lg' | 'md';
+  /** `h1` when the section is what the page is about. */
+  heading?: 'h1' | 'h2';
   sx?: SxProps<Theme>;
 }
 
@@ -20,6 +22,7 @@ export const WwSection: React.FC<WwSectionProps> = ({
   action,
   children,
   size = 'lg',
+  heading = 'h2',
   sx,
 }) => (
   <Box
@@ -40,7 +43,7 @@ export const WwSection: React.FC<WwSectionProps> = ({
     >
       <Box sx={{ minWidth: 0 }}>
         <Box
-          component="h2"
+          component={heading}
           id={`${id}-title`}
           sx={{
             ...displaySx,

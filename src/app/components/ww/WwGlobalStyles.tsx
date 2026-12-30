@@ -14,6 +14,9 @@ export const WwGlobalStyles: React.FC = () => (
         from: { opacity: 0, transform: 'translateY(18px)' },
         to: { opacity: 1, transform: 'none' },
       },
+      '@keyframes wwShine': {
+        '60%, 100%': { transform: 'translateX(100%)' },
+      },
       '@keyframes wwPop': {
         '0%': { transform: 'scale(1)' },
         '40%': { transform: 'scale(1.35)' },

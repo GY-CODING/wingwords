@@ -49,7 +49,9 @@ export const WwAvatar: React.FC<WwAvatarProps> = ({
         fontWeight: 600,
         fontSize: size * 0.4,
         color: WW.bg,
-        boxShadow: ring ? `0 0 0 6px ${WW.bg}, 0 0 0 8px #3B2A55` : 'none',
+        boxShadow: ring
+          ? `0 0 0 3px ${WW.bg}, 0 0 0 5px ${WW.purple}, 0 0 ${size * 0.3}px rgba(147,51,234,.5)`
+          : 'none',
       },
       ...(Array.isArray(sx) ? sx : [sx]),
     ]}

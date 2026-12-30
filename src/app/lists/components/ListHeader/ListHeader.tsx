@@ -2,6 +2,7 @@
 
 import { ListVisibilityBadge } from '@/app/components/atoms/ListVisibilityBadge';
 import { WwButton } from '@/app/components/ww/WwButton';
+import { WwRing } from '@/app/components/ww/WwRing';
 import { displaySx, WW } from '@/app/components/ww/tokens';
 import { ListCoverFan } from '@/app/profile/components/ListCard/ListCoverFan';
 import { BookList, EListVisibility } from '@/domain/list.model';
@@ -71,32 +72,23 @@ export const ListHeader: React.FC<ListHeaderProps> = ({
           </Box>
         )}
         {total > 0 && (
-          <Box sx={{ mt: 3, maxWidth: 420 }}>
-            <Box sx={{ fontSize: 17, color: WW.ink, mb: 1 }}>
-              {t('lists.card.read', { done: readCount, total })}
-            </Box>
-            <Box
-              role="progressbar"
-              aria-label={list.name}
-              aria-valuenow={readPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              sx={{
-                height: 10,
-                borderRadius: '5px',
-                background: WW.track,
-                overflow: 'hidden',
-              }}
-            >
-              <Box
-                sx={{
-                  width: `${readPercent}%`,
-                  height: '100%',
-                  borderRadius: '5px',
-                  background: WW.purple,
-                }}
-              />
-            </Box>
+          <Box
+            sx={{
+              mt: 3,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              fontSize: 19,
+              color: WW.ink,
+            }}
+          >
+            <WwRing
+              size={76}
+              ratio={readPercent / 100}
+              text={String(readPercent)}
+              label={`${readPercent} %`}
+            />
+            {t('lists.card.read', { done: readCount, total })}
           </Box>
         )}
         <Box

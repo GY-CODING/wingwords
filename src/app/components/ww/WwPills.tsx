@@ -8,8 +8,6 @@ export interface WwPillOption<T extends string | number> {
   id: T;
   label: string;
   count?: number;
-  /** Tints the chip at rest and fills it when chosen. */
-  color?: string;
 }
 
 interface WwPillsProps<T extends string | number> {
@@ -19,7 +17,7 @@ interface WwPillsProps<T extends string | number> {
   label: string;
 }
 
-/** Filter chips: the chosen one is filled with its colour or ink, the rest are tinted or outlined. */
+/** Filter chips: the chosen one glows in purple, the rest are outlined. */
 export function WwPills<T extends string | number>({
   options,
   value,
@@ -45,13 +43,10 @@ export function WwPills<T extends string | number>({
               minHeight: 40,
               px: '14px',
               borderRadius: '14px',
-              border: `1px solid ${on ? (o.color ?? WW.ink) : o.color ? `${o.color}55` : WW.line}`,
-              background: on
-                ? (o.color ?? WW.ink)
-                : o.color
-                  ? `${o.color}14`
-                  : 'transparent',
-              color: on ? WW.bg : (o.color ?? WW.soft),
+              border: `1px solid ${on ? WW.violet : WW.line}`,
+              background: on ? 'rgba(147,51,234,.32)' : 'transparent',
+              boxShadow: on ? '0 0 20px rgba(147,51,234,.3)' : 'none',
+              color: on ? '#fff' : WW.soft,
               fontWeight: on ? 600 : 400,
               fontFamily: WW.serif,
               fontSize: 15,

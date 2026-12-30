@@ -70,7 +70,7 @@ export const CalendarView: React.FC<{ books: UserProfileBook[] }> = ({
             aria-live="polite"
             sx={{
               ...displaySx,
-              fontSize: { xs: 34, md: 52 },
+              fontSize: { xs: 30, md: 52 },
               mr: 'auto',
               '&::first-letter': { textTransform: 'uppercase' },
             }}
@@ -89,16 +89,18 @@ export const CalendarView: React.FC<{ books: UserProfileBook[] }> = ({
               {t('profile.calendar.today')}
             </WwButton>
           )}
-          <IconButton
-            icon="left"
-            label={t('profile.calendar.prev')}
-            onClick={() => setMonth((m) => addMonths(m, -1))}
-          />
-          <IconButton
-            icon="right"
-            label={t('profile.calendar.next')}
-            onClick={() => setMonth((m) => addMonths(m, 1))}
-          />
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <IconButton
+              icon="left"
+              label={t('profile.calendar.prev')}
+              onClick={() => setMonth((m) => addMonths(m, -1))}
+            />
+            <IconButton
+              icon="right"
+              label={t('profile.calendar.next')}
+              onClick={() => setMonth((m) => addMonths(m, 1))}
+            />
+          </Box>
         </Box>
         <CalendarMonth spans={spans} month={month} />
       </Box>
